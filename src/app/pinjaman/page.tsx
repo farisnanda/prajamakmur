@@ -17,6 +17,10 @@ import {
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
+import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
+import { ListFilters } from "@/components/shared/ListFilters";
+import { Pagination } from "@/components/shared/Pagination";
+import { clampPage, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 
 const rupiah = (value: number) =>
@@ -36,6 +40,9 @@ export default async function LoansPage({
     error?: string;
     required?: string;
     available?: string;
+    q?: string;
+    qp?: string;
+    ap?: string;
   }>;
 }) {
   const session = await getServerSession(authOptions);
@@ -75,24 +82,46 @@ export default async function LoansPage({
       : session.user.role === "KETUA_KOPERASI"
         ? rejectByChairman
         : undefined;
-  const [queue, active, cash, reserved] = await Promise.all([
-    prisma.loan.findMany({
-      where: { status: queueStatus },
-      include: { member: { select: { name: true, memberNumber: true } } },
-      orderBy: { applicationDate: "desc" },
-    }),
-    prisma.loan.findMany({
-      where: { status: "ACTIVE" },
-      include: { member: { select: { name: true, memberNumber: true } } },
-      orderBy: { startDate: "desc" },
-    }),
+  const search = (query.q ?? "").trim();
+  const searchWhere = search
+    ? {
+        OR: [
+          { loanNumber: { contains: search, mode: "insensitive" as const } },
+          { purpose: { contains: search, mode: "insensitive" as const } },
+          { member: { name: { contains: search, mode: "insensitive" as const } } },
+          { member: { memberNumber: { contains: search, mode: "insensitive" as const } } },
+        ],
+      }
+    : {};
+  const queueWhere = { status: queueStatus, ...searchWhere } as const;
+  const activeWhere = { status: "ACTIVE", ...searchWhere } as const;
+  const [queueTotal, activeTotal, activeAll, cash, reserved] = await Promise.all([
+    prisma.loan.count({ where: queueWhere }),
+    prisma.loan.count({ where: activeWhere }),
+    prisma.loan.count({ where: { status: "ACTIVE" } }),
     prisma.cashAccount.findUnique({
-      where: { code: "KAS_UMUM" },
+      where: { code: KAS_UMUM_BANK },
       select: { balance: true },
     }),
     prisma.loan.aggregate({
       where: { status: "FINAL_APPROVED" },
       _sum: { principalAmount: true },
+    }),
+  ]);
+  const queuePage = clampPage(parsePage(query.qp), queueTotal);
+  const activePage = clampPage(parsePage(query.ap), activeTotal);
+  const [queue, active] = await Promise.all([
+    prisma.loan.findMany({
+      where: queueWhere,
+      include: { member: { select: { name: true, memberNumber: true } } },
+      orderBy: [{ applicationDate: "desc" }, { id: "asc" }],
+      ...pageWindow(queuePage),
+    }),
+    prisma.loan.findMany({
+      where: activeWhere,
+      include: { member: { select: { name: true, memberNumber: true } } },
+      orderBy: [{ startDate: "desc" }, { id: "asc" }],
+      ...pageWindow(activePage),
     }),
   ]);
   return (
@@ -103,7 +132,7 @@ export default async function LoansPage({
         title="Pinjaman"
         subtitle="Approval berjenjang dan pencairan pinjaman anggota"
       />
-      <main className="ml-[280px] min-h-screen bg-slate-50 px-8 pb-10 pt-32">
+      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
         {query.success && (
           <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-700">
             Tahap pinjaman berhasil diproses.
@@ -118,16 +147,16 @@ export default async function LoansPage({
                 : "Pengajuan tidak ditemukan atau sudah diproses."}
           </div>
         )}
-        <section className="grid grid-cols-3 gap-5">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Summary
             label="Antrean Tahap Anda"
-            value={`${queue.length} pengajuan`}
+            value={`${queueTotal} pengajuan`}
             icon={Clock3}
             tone="amber"
           />
           <Summary
             label="Pinjaman Berjalan"
-            value={`${active.length} pinjaman`}
+            value={`${activeAll} pinjaman`}
             icon={BadgeCheck}
             tone="emerald"
           />
@@ -144,6 +173,13 @@ export default async function LoansPage({
             tone="blue"
           />
         </section>
+        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 pt-1 shadow-sm sm:p-7 sm:pt-2">
+          <ListFilters
+            basePath="/pinjaman"
+            q={search}
+            placeholder="Cari nama anggota, nomor anggota, nomor pinjaman, atau tujuan..."
+          />
+        </section>
         <section className="mt-6 space-y-6">
           <LoanList
             title={queueTitle}
@@ -152,8 +188,29 @@ export default async function LoansPage({
             rejectAction={rejectAction}
             buttonLabel={buttonLabel}
             requireReference={requireReference}
+            footer={
+              <Pagination
+                basePath="/pinjaman"
+                pageParam="qp"
+                query={{ q: search, ap: query.ap }}
+                page={queuePage}
+                total={queueTotal}
+              />
+            }
           />
-          <LoanList title="Pinjaman Berjalan" loans={active} />
+          <LoanList
+            title="Pinjaman Berjalan"
+            loans={active}
+            footer={
+              <Pagination
+                basePath="/pinjaman"
+                pageParam="ap"
+                query={{ q: search, qp: query.qp }}
+                page={activePage}
+                total={activeTotal}
+              />
+            }
+          />
         </section>
       </main>
     </>
@@ -174,6 +231,7 @@ function LoanList({
   rejectAction,
   buttonLabel,
   requireReference = false,
+  footer,
 }: {
   title: string;
   loans: LoanRow[];
@@ -181,11 +239,12 @@ function LoanList({
   rejectAction?: (formData: FormData) => Promise<void>;
   buttonLabel?: string;
   requireReference?: boolean;
+  footer?: React.ReactNode;
 }) {
   const pending = Boolean(action);
   return (
-    <div className="rounded-[28px] border border-slate-100 bg-white p-7 shadow-sm">
-      <h3 className="text-lg font-bold text-slate-900">{title}</h3>
+    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+      <h3 className="text-base font-semibold text-slate-900 sm:text-lg">{title}</h3>
       <p className="text-sm text-slate-500">
         {pending
           ? "Pengajuan yang menunggu tindakan Anda"
@@ -290,13 +349,14 @@ function LoanList({
             {!loans.length && (
               <tr>
                 <td colSpan={5} className="py-12 text-center text-slate-400">
-                  Belum ada data pada tahap ini.
+                  Tidak ada data yang sesuai.
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      {footer}
     </div>
   );
 }
@@ -317,11 +377,11 @@ function Summary({
     blue: "bg-blue-50 text-blue-600",
   };
   return (
-    <div className="rounded-[24px] border border-slate-100 bg-white p-6 shadow-sm">
+    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
         </div>
         <div
           className={`flex h-12 w-12 items-center justify-center rounded-2xl ${colors[tone]}`}

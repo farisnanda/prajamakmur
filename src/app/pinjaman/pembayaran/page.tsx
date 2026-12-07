@@ -19,7 +19,7 @@ import {
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 25;
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -164,7 +164,7 @@ export default async function LoanPaymentsPage({
     `/pinjaman/pembayaran?page=${target}${keyword ? `&q=${encodeURIComponent(keyword)}` : ""}${bulanFilter ? `&bulan=${bulanFilter}` : ""}`;
   const recentPayments = await prisma.loanPayment.findMany({
     where: paymentDateRange ? { paymentDate: paymentDateRange } : undefined,
-    take: bulanFilter ? 200 : 10,
+    take: bulanFilter ? 200 : 25,
     orderBy: { paymentDate: "desc" },
     select: {
       id: true,
@@ -192,7 +192,7 @@ export default async function LoanPaymentsPage({
         title="Pembayaran Pinjaman"
         subtitle="Daftar kewajiban dan pencatatan angsuran peminjam"
       />
-      <main className="ml-[280px] min-h-screen bg-slate-50 px-8 pb-10 pt-32">
+      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
         {query.success && (
           <Notice tone="success">
             {query.success === "bulk"
@@ -204,10 +204,12 @@ export default async function LoanPaymentsPage({
           <Notice tone="error">
             {query.error === "exceeds"
               ? "Nominal melebihi sisa kewajiban."
-              : "Data pembayaran tidak valid."}
+              : query.error === "conflict"
+                ? "Data pinjaman baru saja berubah (mungkin dicatat petugas lain). Muat ulang halaman lalu coba lagi."
+                : "Data pembayaran tidak valid."}
           </Notice>
         )}
-        <section className="grid grid-cols-3 gap-5">
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Stat
             label="Total Peminjam Aktif"
             value={`${totalBorrowers} anggota`}
@@ -224,14 +226,14 @@ export default async function LoanPaymentsPage({
             icon={CheckCircle2}
           />
         </section>
-        <section className="mt-6 rounded-[28px] border border-slate-100 bg-white p-7 shadow-sm">
+        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
                 Daftar Anggota yang Memiliki Kewajiban
               </h3>
               <p className="text-sm text-slate-500">
-                Maksimal 10 peminjam per halaman
+                Maksimal 25 peminjam per halaman
               </p>
             </div>
             <form className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4">
@@ -262,7 +264,7 @@ export default async function LoanPaymentsPage({
             </div>
           </div>
         </section>
-        <section className="mt-6 rounded-[28px] border border-slate-100 bg-white p-7 shadow-sm">
+        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h3 className="text-lg font-bold">Riwayat Pembayaran Pinjaman</h3>
@@ -403,11 +405,11 @@ function Stat({
   icon: typeof ReceiptText;
 }) {
   return (
-    <div className="rounded-[24px] border border-slate-100 bg-white p-6 shadow-sm">
+    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">{value}</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
         </div>
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
           <Icon size={23} />

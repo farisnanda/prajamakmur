@@ -114,6 +114,12 @@ export function SavingsForm({
             )}
           </select>
         </Field>
+        <Field label="Tempat Uang" error={state.errors?.cashChannel?.[0]}>
+          <select name="cashChannel" className={inputClass} defaultValue="BANK">
+            <option value="BANK">Rekening Bank</option>
+            <option value="TUNAI">Uang Tunai (Cash)</option>
+          </select>
+        </Field>
         <Field label="Nominal" error={state.errors?.amount?.[0]}>
           <MoneyInput
             key={`${type}-${fixedAmount ?? "free"}`}
@@ -168,7 +174,7 @@ export function SavingsForm({
       <div className="flex justify-end border-t border-slate-100 pt-6">
         <button
           disabled={pending || !members.length}
-          className="flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-lg shadow-blue-600/20 disabled:opacity-50"
+          className="flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-sm disabled:opacity-50"
         >
           {pending ? (
             <LoaderCircle size={18} className="animate-spin" />

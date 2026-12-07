@@ -5,7 +5,11 @@ import { ImagePlus, Newspaper, Trash2 } from "lucide-react";
 import { createNews, deleteNews } from "./actions";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
+import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { authOptions } from "@/lib/auth";
+import { ListFilters } from "@/components/shared/ListFilters";
+import { Pagination } from "@/components/shared/Pagination";
+import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import { mediaUrl } from "@/lib/landing";
 const input =
@@ -13,14 +17,39 @@ const input =
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string }>;
+  searchParams: Promise<{
+    success?: string;
+    error?: string;
+    q?: string;
+    from?: string;
+    to?: string;
+    page?: string;
+  }>;
 }) {
   const s = await getServerSession(authOptions);
   if (!s) redirect("/login");
   if (!["SUPER_ADMIN", "ADMIN_KOPERASI"].includes(s.user.role))
     redirect("/dashboard");
   const q = await searchParams,
-    posts = await prisma.newsPost.findMany({ orderBy: { eventDate: "desc" } });
+    search = firstParam(q.q),
+    from = firstParam(q.from),
+    to = firstParam(q.to),
+    where = {
+      eventDate: dateRange(from, to),
+      OR: search
+        ? [
+            { title: { contains: search, mode: "insensitive" as const } },
+            { excerpt: { contains: search, mode: "insensitive" as const } },
+          ]
+        : undefined,
+    },
+    total = await prisma.newsPost.count({ where }),
+    page = clampPage(parsePage(q.page), total),
+    posts = await prisma.newsPost.findMany({
+      where,
+      orderBy: [{ eventDate: "desc" }, { id: "asc" }],
+      ...pageWindow(page),
+    });
   return (
     <>
       <AppSidebar />
@@ -29,7 +58,7 @@ export default async function Page({
         title="Berita & Kegiatan"
         subtitle="Kelola publikasi kegiatan Koperasi Praja Makmur"
       />
-      <main className="ml-[280px] min-h-screen bg-slate-50 px-8 pb-10 pt-32">
+      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
         {q.success && (
           <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
             Berita berhasil diperbarui.
@@ -40,25 +69,9 @@ export default async function Page({
             Data belum valid. Foto maksimal 5 MB dan seluruh kolom wajib diisi.
           </div>
         )}
-        <div className="mb-6 flex gap-3">
-          <Link
-            href="/pengaturan"
-            className="rounded-xl border bg-white px-4 py-2 text-sm font-bold text-slate-600"
-          >
-            Konten Landing
-          </Link>
-          <span className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white">
-            Berita & Kegiatan
-          </span>
-          <Link
-            href="/pengaturan/akun"
-            className="rounded-xl border bg-white px-4 py-2 text-sm font-bold text-slate-600"
-          >
-            Pengaturan Akun
-          </Link>
-        </div>
-        <section className="grid grid-cols-12 gap-6">
-          <div className="col-span-5 rounded-[28px] bg-white p-7 shadow-sm">
+        <SettingsTabs active="berita" />
+        <section className="grid gap-6 xl:grid-cols-12">
+          <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7 xl:col-span-5">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
                 <ImagePlus />
@@ -120,11 +133,17 @@ export default async function Page({
               </button>
             </form>
           </div>
-          <div className="col-span-7 rounded-[28px] bg-white p-7 shadow-sm">
+          <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7 xl:col-span-7">
             <h3 className="font-bold">Berita Terbit</h3>
             <p className="text-sm text-slate-500">
-              {posts.length} berita dan kegiatan
+              {total.toLocaleString("id-ID")} berita dan kegiatan
             </p>
+            <ListFilters
+              basePath="/pengaturan/berita"
+              q={search}
+              placeholder="Cari judul atau ringkasan..."
+              dates={{ from, to }}
+            />
             <div className="mt-5 space-y-4">
               {posts.map((post) => (
                 <article
@@ -168,10 +187,20 @@ export default async function Page({
               {!posts.length && (
                 <div className="py-16 text-center text-slate-400">
                   <Newspaper className="mx-auto" />
-                  <p className="mt-3 text-sm">Belum ada berita.</p>
+                  <p className="mt-3 text-sm">
+                    {search || from || to
+                      ? "Tidak ada berita yang sesuai."
+                      : "Belum ada berita."}
+                  </p>
                 </div>
               )}
             </div>
+            <Pagination
+              basePath="/pengaturan/berita"
+              query={{ q: search, from, to }}
+              page={page}
+              total={total}
+            />
           </div>
         </section>
       </main>

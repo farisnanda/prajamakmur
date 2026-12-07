@@ -1,87 +1,78 @@
-import { Building2, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getServerSession } from "next-auth";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { authOptions } from "@/lib/auth";
+import { landingData, mediaUrl } from "@/lib/landing";
+import { prisma } from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
   const session = await getServerSession(authOptions);
   if (session) redirect("/dashboard");
 
+  // The same photo as the landing hero, when one is uploaded.
+  const row = await prisma.landingContent.findUnique({ where: { id: "default" } });
+  const { heroPhoto } = landingData(row?.content);
+
   return (
-    <main className="relative flex min-h-screen overflow-hidden bg-slate-50">
-      <section className="relative hidden w-[52%] overflow-hidden bg-blue-700 p-14 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="absolute -left-24 top-1/3 h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl" />
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-indigo-400/30 blur-3xl" />
-        <div className="absolute bottom-[-15%] right-[-5%] h-[420px] w-[420px] rounded-full border-[80px] border-white/5" />
+    <main className="landing-page flex min-h-screen bg-white">
+      <section className="landing-hero relative isolate hidden w-[46%] flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex xl:p-16">
+        {heroPhoto && (
+          <div aria-hidden="true" className="landing-photo absolute inset-0 -z-10">
+            {/* eslint-disable-next-line @next/next/no-img-element -- CMS-uploaded media */}
+            <img
+              src={mediaUrl(heroPhoto)}
+              alt=""
+              className="landing-photo-img h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/40" />
+          </div>
+        )}
 
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-blue-700 shadow-xl shadow-blue-950/20">
-            <Building2 size={25} />
-          </div>
-          <div>
-            <p className="text-xl font-bold">Praja Makmur</p>
-            <p className="text-sm text-blue-200">Koperasi Digital</p>
-          </div>
-        </div>
+        <Link href="/" className="flex items-center gap-3" aria-label="Praja Makmur, beranda">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[13px] font-bold text-slate-950">
+            PM
+          </span>
+          <span className="text-lg font-semibold">Praja Makmur</span>
+        </Link>
 
-        <div className="relative z-10 max-w-xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur">
-            <Sparkles size={16} /> Sistem Koperasi Terintegrasi
-          </div>
-          <h1 className="text-5xl font-bold leading-tight tracking-tight">
-            Kelola koperasi lebih mudah, transparan, dan terpercaya.
+        <div className="max-w-md">
+          <h1 className="text-4xl font-semibold leading-[1.1] tracking-[-0.03em] [text-wrap:balance] xl:text-5xl">
+            Simpanan dan pinjaman Anda, dalam satu akun.
           </h1>
-          <p className="mt-6 max-w-lg text-lg leading-8 text-blue-100">
-            Satu ruang kerja untuk anggota, simpanan, pinjaman, akuntansi, dan
-            laporan Praja Makmur.
+          <p className="mt-5 text-base leading-relaxed text-slate-300">
+            Pantau saldo simpanan, ajukan pinjaman, dan lihat riwayat angsuran kapan saja.
           </p>
-          <div className="mt-10 grid max-w-lg grid-cols-2 gap-4 text-sm font-semibold text-blue-50">
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={18} /> Data terpusat
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={18} /> Laporan real-time
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={18} /> Akses berbasis peran
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircle2 size={18} /> Transaksi tercatat
-            </span>
-          </div>
         </div>
 
-        <p className="relative z-10 text-sm text-blue-200">
-          © 2026 Koperasi Praja Makmur
-        </p>
+        <p className="text-sm text-slate-400">© {new Date().getFullYear()} Koperasi Pegawai Praja Makmur</p>
       </section>
 
-      <section className="flex flex-1 items-center justify-center px-6 py-12 sm:px-12">
-        <div className="w-full max-w-md">
-          <div className="mb-10 flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <Building2 size={23} />
-            </div>
-            <div>
-              <p className="font-bold text-slate-900">Praja Makmur</p>
-              <p className="text-xs text-slate-500">Koperasi Digital</p>
-            </div>
-          </div>
+      <section className="flex flex-1 flex-col px-6 py-8 sm:px-12">
+        <div className="flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 lg:hidden" aria-label="Praja Makmur, beranda">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-[13px] font-bold text-white">
+              PM
+            </span>
+            <span className="text-[15px] font-semibold">Praja Makmur</span>
+          </Link>
+          <Link
+            href="/"
+            className="lp-link ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-slate-950"
+          >
+            <ArrowLeft size={15} /> Beranda
+          </Link>
+        </div>
 
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <ShieldCheck size={24} />
-          </div>
-          <h2 className="mt-6 text-3xl font-bold tracking-tight text-slate-950">
-            Selamat datang kembali
-          </h2>
-          <p className="mt-2 text-slate-500">
-            Masuk menggunakan akun Praja Makmur Anda.
-          </p>
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+          <h2 className="text-3xl font-semibold tracking-[-0.025em] text-slate-950">Masuk</h2>
+          <p className="mt-2 text-slate-500">Gunakan NIP/NI dan kata sandi Anda.</p>
           <LoginForm />
-          <p className="mt-8 text-center text-xs leading-5 text-slate-400">
-            Dengan masuk, Anda menyetujui kebijakan keamanan dan penggunaan
-            sistem koperasi.
+          <p className="mt-8 text-sm leading-relaxed text-slate-500">
+            Lupa kata sandi atau belum punya akun? Hubungi pengurus koperasi.
           </p>
         </div>
       </section>

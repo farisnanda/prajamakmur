@@ -6,7 +6,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
+import { cashChannelCode } from "@/lib/cashAccounts";
+import { audit } from "@/lib/audit";
+import { logError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { recordPrincipalSavings } from "@/lib/principalSavings";
 
 export type SavingsFormState = {
   message?: string;
@@ -21,6 +25,7 @@ const schema = z.object({
   memberId: z.string().min(1, "Pilih anggota."),
   savingsType: z.enum(["POKOK", "WAJIB", "SUKARELA"]),
   transactionType: z.enum(["SETORAN", "PENARIKAN"]),
+  cashChannel: z.enum(["BANK", "TUNAI"]),
   amount: z.coerce.number().positive("Nominal harus lebih dari nol."),
   period: z.string().optional(),
   transactionDate: z.coerce.date(),
@@ -30,6 +35,7 @@ const schema = z.object({
 const bulkMandatorySchema = z.object({
   transactionDate: z.coerce.date(),
   period: z.string().regex(/^\d{4}-\d{2}$/, "Periode wajib diisi."),
+  cashChannel: z.enum(["BANK", "TUNAI"]),
   note: z.string().trim().optional(),
   memberIds: z.array(z.string().min(1)).min(1, "Pilih minimal satu anggota."),
 });
@@ -124,14 +130,14 @@ export async function createSavingsTransaction(
     const receiptNumber = `TRX-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
     await prisma.$transaction(async (tx) => {
       const cash = await tx.cashAccount.findUnique({
-        where: { code: "KAS_UMUM" },
+        where: { code: cashChannelCode(data.cashChannel) },
       });
-      if (!cash) throw new Error("Kas Umum belum tersedia.");
+      if (!cash) throw new Error("Rekening kas belum tersedia.");
       if (
         data.transactionType === "PENARIKAN" &&
         cash.balance.toNumber() < data.amount
       )
-        throw new Error("Saldo Kas Umum tidak mencukupi.");
+        throw new Error(`Saldo ${cash.name} tidak mencukupi.`);
       await tx.savingsTransaction.create({
         data: {
           receiptNumber,
@@ -146,12 +152,16 @@ export async function createSavingsTransaction(
         },
       });
       const incoming = data.transactionType === "SETORAN";
-      await tx.cashAccount.update({
-        where: { id: cash.id },
+      // Penarikan: kurangi hanya jika saldo cukup, dalam satu pernyataan atomik.
+      const moved = await tx.cashAccount.updateMany({
+        where: incoming
+          ? { id: cash.id }
+          : { id: cash.id, balance: { gte: new Prisma.Decimal(data.amount) } },
         data: {
           balance: { [incoming ? "increment" : "decrement"]: data.amount },
         },
       });
+      if (moved.count === 0) throw new Error(`Saldo ${cash.name} tidak mencukupi.`);
       await tx.cashTransaction.create({
         data: {
           reference: `KAS-${receiptNumber}`,
@@ -190,6 +200,9 @@ export async function createSavingsTransaction(
             : "Simpanan Wajib untuk periode tersebut sudah dibayar.",
       };
     }
+    if (error instanceof Error && error.message.startsWith("Saldo"))
+      return { message: error.message };
+    logError("create-savings", error, { memberId: data.memberId });
     return { message: "Transaksi belum dapat disimpan." };
   }
 
@@ -199,11 +212,85 @@ export async function createSavingsTransaction(
       : data.savingsType === "WAJIB"
         ? "/simpanan/wajib"
         : "/simpanan/sukarela";
+  await audit({
+    action: "SAVINGS_RECORD",
+    entity: "Member",
+    entityId: data.memberId,
+    summary: `${data.transactionType === "SETORAN" ? "Setoran" : "Penarikan"} simpanan ${data.savingsType} ${member.name} Rp${data.amount.toLocaleString("id-ID")} (kas ${data.cashChannel})`,
+  });
   revalidatePath("/simpanan");
   revalidatePath(destination);
   revalidatePath("/akuntansi/arus-kas");
   revalidatePath("/dashboard");
   redirect(`${destination}?success=created`);
+}
+
+const bulkPrincipalSchema = z.object({
+  transactionDate: z.coerce.date(),
+  cashChannel: z.enum(["BANK", "TUNAI"]),
+  note: z.string().trim().optional(),
+  memberIds: z.array(z.string().min(1)).min(1, "Pilih minimal satu anggota."),
+});
+
+/** Catat simpanan pokok sekaligus untuk banyak anggota (anggota yang sudah punya dilewati). */
+export async function createBulkPrincipalSavings(
+  _state: BulkMandatorySavingsState,
+  formData: FormData,
+): Promise<BulkMandatorySavingsState> {
+  const session = await requireSavingsAccess();
+  const parsed = bulkPrincipalSchema.safeParse({
+    transactionDate: formData.get("transactionDate"),
+    cashChannel: formData.get("cashChannel"),
+    note: formData.get("note"),
+    memberIds: formData.getAll("memberIds"),
+  });
+  if (!parsed.success) return { errors: parsed.error.flatten().fieldErrors };
+  const data = parsed.data;
+
+  const members = await prisma.member.findMany({
+    where: { id: { in: data.memberIds }, isActive: true },
+    select: { id: true, name: true },
+  });
+  if (!members.length)
+    return { message: "Tidak ada anggota aktif yang dipilih." };
+
+  let created = 0;
+  try {
+    const result = await prisma.$transaction(
+      (tx) =>
+        recordPrincipalSavings(tx, {
+          members,
+          createdById: session.user.id,
+          channel: data.cashChannel,
+          date: data.transactionDate,
+          note: data.note || "Simpanan pokok",
+        }),
+      { timeout: 120_000, maxWait: 10_000 },
+    );
+    created = result.count;
+  } catch (error) {
+    return {
+      message:
+        error instanceof Error && error.message.includes("kas")
+          ? error.message
+          : "Transaksi belum dapat disimpan.",
+    };
+  }
+  if (!created)
+    return { message: "Semua anggota terpilih sudah memiliki simpanan pokok." };
+
+  await audit({
+    action: "SAVINGS_RECORD",
+    summary: `Simpanan pokok serentak: ${created} anggota (kas ${data.cashChannel})`,
+    metadata: { created, channel: data.cashChannel },
+  });
+  revalidatePath("/simpanan");
+  revalidatePath("/simpanan/pokok");
+  revalidatePath("/akuntansi/arus-kas");
+  revalidatePath("/dashboard");
+  redirect(
+    `/simpanan/pokok?success=batch&created=${created}&skipped=${members.length - created}`,
+  );
 }
 
 export async function createBulkMandatorySavings(
@@ -214,6 +301,7 @@ export async function createBulkMandatorySavings(
   const parsed = bulkMandatorySchema.safeParse({
     transactionDate: formData.get("transactionDate"),
     period: formData.get("period"),
+    cashChannel: formData.get("cashChannel"),
     note: formData.get("note"),
     memberIds: formData.getAll("memberIds"),
   });
@@ -274,9 +362,9 @@ export async function createBulkMandatorySavings(
     batchRef = `WAJIB-${data.period}-${Date.now()}`;
   await prisma.$transaction(async (tx) => {
     const cash = await tx.cashAccount.findUnique({
-      where: { code: "KAS_UMUM" },
+      where: { code: cashChannelCode(data.cashChannel) },
     });
-    if (!cash) throw new Error("Kas Umum belum tersedia.");
+    if (!cash) throw new Error("Rekening kas belum tersedia.");
     await tx.savingsTransaction.createMany({ data: rows });
     await tx.cashAccount.update({
       where: { id: cash.id },
@@ -307,6 +395,11 @@ export async function createBulkMandatorySavings(
 
   const skippedCount = members.length - membersToCreate.length;
 
+  await audit({
+    action: "SAVINGS_RECORD",
+    summary: `Simpanan wajib serentak periode ${data.period}: ${membersToCreate.length} anggota (kas ${data.cashChannel})`,
+    metadata: { period: data.period, created: membersToCreate.length, channel: data.cashChannel },
+  });
   revalidatePath("/simpanan");
   revalidatePath("/simpanan/wajib");
   revalidatePath("/akuntansi/arus-kas");

@@ -6,40 +6,30 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
+import { allocatePayment } from "@/lib/annuity";
+import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
+import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 
-function allocateAnnuity(
-  principal: number,
-  annualRate: number,
-  monthlyPayment: number,
-  paidPrincipal: number,
-  amount: number,
+class PaymentConflict extends Error {}
+
+/**
+ * Kunci baris pinjaman lalu pastikan jumlah angsuran belum berubah sejak
+ * dibaca. Mencegah nomor angsuran ganda saat tombol ditekan dua kali atau
+ * dua petugas mencatat bersamaan.
+ */
+async function lockLoans(
+  tx: Prisma.TransactionClient,
+  expected: { loanId: string; paymentCount: number }[],
 ) {
-  let remainingPrincipal = Math.max(0, principal - paidPrincipal),
-    remainingPayment = amount,
-    principalComponent = 0,
-    interestComponent = 0;
-  const rate = annualRate / 100 / 12;
-  for (
-    let i = 0;
-    i < 100 && remainingPayment > 0.005 && remainingPrincipal > 0.005;
-    i++
-  ) {
-    const chunk = Math.min(
-        remainingPayment,
-        monthlyPayment || remainingPayment,
-      ),
-      interest = Math.min(chunk, remainingPrincipal * rate),
-      principalPart = Math.min(remainingPrincipal, chunk - interest);
-    interestComponent += interest;
-    principalComponent += principalPart;
-    remainingPrincipal -= principalPart;
-    remainingPayment -= chunk;
+  const ids = [...new Set(expected.map((item) => item.loanId))].sort();
+  for (const id of ids) {
+    await tx.$queryRaw`SELECT id FROM "loans" WHERE id = ${id} FOR UPDATE`;
   }
-  if (remainingPayment > 0) {
-    interestComponent += remainingPayment;
+  for (const item of expected) {
+    const count = await tx.loanPayment.count({ where: { loanId: item.loanId } });
+    if (count !== item.paymentCount) throw new PaymentConflict();
   }
-  return { principalComponent, interestComponent };
 }
 
 export async function createLoanInstallmentPayments(formData: FormData) {
@@ -65,7 +55,7 @@ export async function createLoanInstallmentPayments(formData: FormData) {
   if (!parsed.success) redirect("/pinjaman/pembayaran?error=invalid");
   const loan = await prisma.loan.findUnique({
     where: { id: parsed.data.loanId },
-    include: { payments: true },
+    include: { payments: true, member: { select: { name: true } } },
   });
   if (!loan || loan.status !== "ACTIVE" || !loan.monthlyPayment)
     redirect("/pinjaman/pembayaran?error=invalid");
@@ -75,8 +65,9 @@ export async function createLoanInstallmentPayments(formData: FormData) {
     (sum, payment) => sum + payment.amount.toNumber(),
     0,
   );
-  let paidPrincipal = loan.payments.reduce(
-    (sum, payment) => sum + payment.principalComponent.toNumber(),
+  // Seluruh bunga dibayar lebih dulu dari cicilan awal; sisanya mengurangi pokok.
+  let paidInterest = loan.payments.reduce(
+    (sum, payment) => sum + payment.interestComponent.toNumber(),
     0,
   );
   if (paid >= total - 1) redirect("/pinjaman/pembayaran?error=exceeds");
@@ -94,13 +85,13 @@ export async function createLoanInstallmentPayments(formData: FormData) {
     const outstanding = Math.max(0, total - paid);
     if (outstanding <= 0) break;
     const amount = Math.min(monthly, outstanding);
-    const { principalComponent, interestComponent } = allocateAnnuity(
-      loan.principalAmount.toNumber(),
-      loan.interestRate.toNumber(),
+    const { principalComponent, interestComponent } = allocatePayment({
+      principal: loan.principalAmount.toNumber(),
       monthly,
-      paidPrincipal,
+      months: loan.tenureMonths,
+      paidInterest,
       amount,
-    );
+    });
     rows.push({
       receiptNumber: `ANG-${Date.now()}-${i}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`,
       loanId: loan.id,
@@ -112,15 +103,17 @@ export async function createLoanInstallmentPayments(formData: FormData) {
       note: parsed.data.note || null,
     });
     paid += amount;
-    paidPrincipal += principalComponent;
+    paidInterest += interestComponent;
   }
   if (!rows.length) redirect("/pinjaman/pembayaran?error=exceeds");
   const totalAmount = rows.reduce((sum, row) => sum + row.amount.toNumber(), 0);
+  try {
   await prisma.$transaction(async (tx) => {
+    await lockLoans(tx, [{ loanId: loan.id, paymentCount: loan.payments.length }]);
     const cash = await tx.cashAccount.findUnique({
-      where: { code: "KAS_UMUM" },
+      where: { code: KAS_UMUM_BANK },
     });
-    if (!cash) throw new Error("Kas Umum belum tersedia.");
+    if (!cash) throw new Error("Kas Umum - Rekening Bank belum tersedia.");
     for (const row of rows) {
       const payment = await tx.loanPayment.create({ data: row });
       const interest = row.interestComponent.toNumber();
@@ -135,27 +128,51 @@ export async function createLoanInstallmentPayments(formData: FormData) {
             description: `Bunga jasa angsuran ${loan.loanNumber}`,
           },
         });
+      if (row.principalComponent.toNumber() > 0)
+        await tx.cashTransaction.create({
+          data: {
+            reference: `KAS-POKOK-${row.receiptNumber}`,
+            accountId: cash.id,
+            type: "INFLOW",
+            amount: row.principalComponent,
+            transactionDate: row.paymentDate,
+            description: `Pembayaran Pokok Pinjaman ${loan.member.name} angsuran ke-${row.installmentNumber}`,
+            note: row.note,
+          },
+        });
+      if (interest > 0)
+        await tx.cashTransaction.create({
+          data: {
+            reference: `KAS-BUNGA-${row.receiptNumber}`,
+            accountId: cash.id,
+            type: "INFLOW",
+            amount: row.interestComponent,
+            transactionDate: row.paymentDate,
+            description: `Pembayaran Bunga Pinjaman ${loan.member.name} angsuran ke-${row.installmentNumber}`,
+            note: row.note,
+          },
+        });
     }
     await tx.cashAccount.update({
       where: { id: cash.id },
       data: { balance: { increment: totalAmount } },
-    });
-    await tx.cashTransaction.create({
-      data: {
-        reference: `KAS-ANGSURAN-${loan.loanNumber}-${Date.now()}`,
-        accountId: cash.id,
-        type: "INFLOW",
-        amount: new Prisma.Decimal(totalAmount),
-        transactionDate: parsed.data.paymentDate,
-        description: `Pembayaran ${rows.length} angsuran pinjaman ${loan.loanNumber}`,
-        note: parsed.data.note || null,
-      },
     });
     if (paid >= total - 1)
       await tx.loan.update({
         where: { id: loan.id },
         data: { status: "LUNAS" },
       });
+  });
+  } catch (error) {
+    if (error instanceof PaymentConflict)
+      redirect("/pinjaman/pembayaran?error=conflict");
+    throw error;
+  }
+  await audit({
+    action: "LOAN_PAYMENT",
+    entity: "Loan",
+    entityId: loan.id,
+    summary: `Mencatat ${rows.length} angsuran pinjaman ${loan.loanNumber} (${loan.member.name}) total Rp${totalAmount.toLocaleString("id-ID")}`,
   });
   revalidatePath("/pinjaman/pembayaran");
   revalidatePath("/pengajuan-pinjaman");
@@ -196,7 +213,8 @@ export async function createBulkLoanPayments(formData: FormData) {
       interestRate: true,
       tenureMonths: true,
       monthlyPayment: true,
-      payments: { select: { amount: true, principalComponent: true } },
+      member: { select: { name: true } },
+      payments: { select: { amount: true, interestComponent: true } },
     },
   });
   const existing = await prisma.loanPayment.findMany({
@@ -214,18 +232,18 @@ export async function createBulkLoanPayments(formData: FormData) {
       0,
     );
     const outstanding = Math.max(0, monthly * loan.tenureMonths - paid);
-    const paidPrincipal = loan.payments.reduce(
-      (sum, payment) => sum + payment.principalComponent.toNumber(),
+    const paidInterest = loan.payments.reduce(
+      (sum, payment) => sum + payment.interestComponent.toNumber(),
       0,
     );
     const amount = Math.min(monthly, outstanding),
-      allocation = allocateAnnuity(
-        loan.principalAmount.toNumber(),
-        loan.interestRate.toNumber(),
+      allocation = allocatePayment({
+        principal: loan.principalAmount.toNumber(),
         monthly,
-        paidPrincipal,
+        months: loan.tenureMonths,
+        paidInterest,
         amount,
-      ),
+      }),
       interestComponent = allocation.interestComponent;
     return !existingIds.has(loan.id) && outstanding > 0
       ? [
@@ -246,11 +264,19 @@ export async function createBulkLoanPayments(formData: FormData) {
       : [];
   });
   if (rows.length)
+    try {
     await prisma.$transaction(async (tx) => {
+      await lockLoans(
+        tx,
+        rows.map((row) => ({
+          loanId: row.loanId,
+          paymentCount: loans.find((x) => x.id === row.loanId)!.payments.length,
+        })),
+      );
       const cash = await tx.cashAccount.findUnique({
-        where: { code: "KAS_UMUM" },
+        where: { code: KAS_UMUM_BANK },
       });
-      if (!cash) throw new Error("Kas Umum belum tersedia.");
+      if (!cash) throw new Error("Kas Umum - Rekening Bank belum tersedia.");
       let totalIn = 0;
       for (const row of rows) {
         const payment = await tx.loanPayment.create({ data: row });
@@ -265,6 +291,30 @@ export async function createBulkLoanPayments(formData: FormData) {
               amount: row.interestComponent,
               recognizedAt: row.paymentDate,
               description: `Bunga jasa angsuran pinjaman`,
+            },
+          });
+        if (row.principalComponent.toNumber() > 0)
+          await tx.cashTransaction.create({
+            data: {
+              reference: `KAS-POKOK-${row.receiptNumber}`,
+              accountId: cash.id,
+              type: "INFLOW",
+              amount: row.principalComponent,
+              transactionDate: row.paymentDate,
+              description: `Pembayaran Pokok Pinjaman ${loan.member.name} angsuran ke-${row.installmentNumber}`,
+              note: row.note,
+            },
+          });
+        if (row.interestComponent.toNumber() > 0)
+          await tx.cashTransaction.create({
+            data: {
+              reference: `KAS-BUNGA-${row.receiptNumber}`,
+              accountId: cash.id,
+              type: "INFLOW",
+              amount: row.interestComponent,
+              transactionDate: row.paymentDate,
+              description: `Pembayaran Bunga Pinjaman ${loan.member.name} angsuran ke-${row.installmentNumber}`,
+              note: row.note,
             },
           });
         const previous = loan.payments.reduce(
@@ -284,18 +334,17 @@ export async function createBulkLoanPayments(formData: FormData) {
         where: { id: cash.id },
         data: { balance: { increment: totalIn } },
       });
-      await tx.cashTransaction.create({
-        data: {
-          reference: `KAS-ANGSURAN-${parsed.data.period}-${Date.now()}`,
-          accountId: cash.id,
-          type: "INFLOW",
-          amount: new Prisma.Decimal(totalIn),
-          transactionDate: parsed.data.paymentDate,
-          description: `Pembayaran pinjaman serentak ${parsed.data.period}`,
-          note: parsed.data.note || null,
-        },
-      });
     });
+    } catch (error) {
+      if (error instanceof PaymentConflict)
+        redirect("/pinjaman/pembayaran?error=conflict");
+      throw error;
+    }
+  await audit({
+    action: "LOAN_PAYMENT",
+    summary: `Mencatat angsuran serentak periode ${parsed.data.period}: ${rows.length} pinjaman`,
+    metadata: { period: parsed.data.period, created: rows.length },
+  });
   revalidatePath("/pinjaman/pembayaran");
   revalidatePath("/pengajuan-pinjaman");
   revalidatePath("/dashboard");
