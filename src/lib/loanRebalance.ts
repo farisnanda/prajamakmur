@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import type { PrismaClient } from "@prisma/client";
 import { allocatePayment } from "@/lib/annuity";
 import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
+import { postCorrection } from "@/lib/ledger/post";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -96,6 +97,32 @@ export async function planRebalance(db: Db) {
   return { changes, loanCount: affectedLoans.size, totalLoans: loans.length };
 }
 
+/** Pure: selisih nilai baru dikurangi lama per komponen. Kas = selisih total pokok + bunga (0 pada rebalance normal). */
+export function rebalanceCorrection(change: RebalanceChange) {
+  const pokok = new Prisma.Decimal(change.newPrincipal).minus(change.oldPrincipal);
+  const bunga = new Prisma.Decimal(change.newInterest).minus(change.oldInterest);
+  return { cash: pokok.plus(bunga), pokok, bunga };
+}
+
+/** Catat jurnal koreksi hanya bila ada selisih. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function applyJournalForRebalance(tx: any, change: RebalanceChange, cashAccountId: string) {
+  const delta = rebalanceCorrection(change);
+  if (delta.cash.equals(0) && delta.pokok.equals(0) && delta.bunga.equals(0)) return;
+  // Pre-backfill payments have no ANGSURAN journal; backfill will post current (already corrected) values.
+  const original = await tx.journal.findUnique({
+    where: { sourceType_sourceId: { sourceType: "ANGSURAN", sourceId: change.paymentId } },
+  });
+  if (!original) return;
+  await postCorrection(tx, {
+    sourceId: `reb:${change.paymentId}:${Date.now()}`,
+    date: new Date(),
+    description: `Koreksi pembagian pokok/bunga angsuran ${change.receiptNumber}`,
+    cashAccountId,
+    deltas: { kas: delta.cash, pokok: delta.pokok, bunga: delta.bunga },
+  });
+}
+
 /** Terapkan hasil `planRebalance`: angsuran, pendapatan bunga, dan rincian kas. Jalankan di dalam transaksi. */
 export async function applyRebalance(tx: Prisma.TransactionClient, changes: RebalanceChange[]) {
   const bank = await tx.cashAccount.findUnique({ where: { code: KAS_UMUM_BANK } });
@@ -178,5 +205,6 @@ export async function applyRebalance(tx: Prisma.TransactionClient, changes: Reba
     };
     await sync(principalRow, principalRef, change.newPrincipal, "Pokok");
     await sync(interestRow, interestRef, change.newInterest, "Bunga");
+    await applyJournalForRebalance(tx, change, base.accountId);
   }
 }

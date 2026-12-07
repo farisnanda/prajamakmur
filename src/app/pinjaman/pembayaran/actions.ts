@@ -10,6 +10,12 @@ import { allocatePayment } from "@/lib/annuity";
 import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { LedgerError } from "@/lib/ledger/errors";
+import { postLoanPayment } from "@/lib/ledger/events";
+
+function ledgerRedirectUrl(error: LedgerError) {
+  return `/pinjaman/pembayaran?error=ledger&code=${encodeURIComponent(error.code)}`;
+}
 
 class PaymentConflict extends Error {}
 
@@ -152,6 +158,7 @@ export async function createLoanInstallmentPayments(formData: FormData) {
             note: row.note,
           },
         });
+      await postLoanPayment(tx, payment, cash.id);
     }
     await tx.cashAccount.update({
       where: { id: cash.id },
@@ -166,6 +173,7 @@ export async function createLoanInstallmentPayments(formData: FormData) {
   } catch (error) {
     if (error instanceof PaymentConflict)
       redirect("/pinjaman/pembayaran?error=conflict");
+    if (error instanceof LedgerError) redirect(ledgerRedirectUrl(error));
     throw error;
   }
   await audit({
@@ -317,6 +325,7 @@ export async function createBulkLoanPayments(formData: FormData) {
               note: row.note,
             },
           });
+        await postLoanPayment(tx, payment, cash.id);
         const previous = loan.payments.reduce(
           (n, p) => n + p.amount.toNumber(),
           0,
@@ -338,6 +347,7 @@ export async function createBulkLoanPayments(formData: FormData) {
     } catch (error) {
       if (error instanceof PaymentConflict)
         redirect("/pinjaman/pembayaran?error=conflict");
+      if (error instanceof LedgerError) redirect(ledgerRedirectUrl(error));
       throw error;
     }
   await audit({

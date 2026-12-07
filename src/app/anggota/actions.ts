@@ -8,6 +8,7 @@ import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { nextMemberNumber } from "@/lib/memberNumber";
+import { ledgerMessage } from "@/lib/ledger/post";
 import { recordPrincipalSavings } from "@/lib/principalSavings";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
@@ -113,6 +114,8 @@ export async function createMember(
         error.code === "P2002" &&
         JSON.stringify(error.meta ?? {}).includes("memberNumber");
       if (clash && attempt < 3) continue;
+      const ledger = ledgerMessage(error);
+      if (ledger) return { message: `Anggota belum dapat disimpan: ${ledger}` };
       return databaseError(error);
     }
   }

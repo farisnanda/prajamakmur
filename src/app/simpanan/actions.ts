@@ -10,6 +10,8 @@ import { cashChannelCode } from "@/lib/cashAccounts";
 import { audit } from "@/lib/audit";
 import { logError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { ledgerMessage } from "@/lib/ledger/post";
+import { postSavingsTransaction } from "@/lib/ledger/events";
 import { recordPrincipalSavings } from "@/lib/principalSavings";
 
 export type SavingsFormState = {
@@ -138,7 +140,7 @@ export async function createSavingsTransaction(
         cash.balance.toNumber() < data.amount
       )
         throw new Error(`Saldo ${cash.name} tidak mencukupi.`);
-      await tx.savingsTransaction.create({
+      const saving = await tx.savingsTransaction.create({
         data: {
           receiptNumber,
           memberId: data.memberId,
@@ -173,22 +175,22 @@ export async function createSavingsTransaction(
           note: data.note || null,
         },
       });
-      await tx.bookkeepingEntry.create({
-        data: {
-          reference: `BK-${receiptNumber}`,
-          transactionDate: data.transactionDate,
-          description: `${incoming ? "Setoran" : "Penarikan"} Simpanan ${data.savingsType} - ${member.name}`,
-          debitAccount: incoming
-            ? cash.name
-            : `Simpanan ${data.savingsType} Anggota`,
-          creditAccount: incoming
-            ? `Simpanan ${data.savingsType} Anggota`
-            : cash.name,
-          amount: new Prisma.Decimal(data.amount),
+      await postSavingsTransaction(
+        tx,
+        {
+          id: saving.id,
+          memberName: member.name,
+          savingsType: data.savingsType,
+          transactionType: data.transactionType,
+          amount: saving.amount,
+          transactionDate: saving.transactionDate,
         },
-      });
+        cash.id,
+      );
     });
   } catch (error) {
+    const ledger = ledgerMessage(error);
+    if (ledger) return { message: `Transaksi dibatalkan: ${ledger}` };
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
@@ -269,6 +271,8 @@ export async function createBulkPrincipalSavings(
     );
     created = result.count;
   } catch (error) {
+    const ledger = ledgerMessage(error);
+    if (ledger) return { message: `Transaksi dibatalkan: ${ledger}` };
     return {
       message:
         error instanceof Error && error.message.includes("kas")
@@ -313,7 +317,7 @@ export async function createBulkMandatorySavings(
     prisma.savingsSetting.findUnique({ where: { id: "default" } }),
     prisma.member.findMany({
       where: { id: { in: data.memberIds }, isActive: true },
-      select: { id: true, employmentStatus: true },
+      select: { id: true, name: true, employmentStatus: true },
     }),
     prisma.savingsTransaction.findMany({
       where: {
@@ -343,6 +347,7 @@ export async function createBulkMandatorySavings(
     };
   }
 
+  const nameById = new Map(membersToCreate.map((member) => [member.id, member.name]));
   const rows = membersToCreate.map((member, index) => ({
     receiptNumber: `TRX-${Date.now()}-${index}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
     memberId: member.id,
@@ -360,12 +365,16 @@ export async function createBulkMandatorySavings(
   }));
   const total = rows.reduce((sum, row) => sum + row.amount.toNumber(), 0),
     batchRef = `WAJIB-${data.period}-${Date.now()}`;
+  try {
   await prisma.$transaction(async (tx) => {
     const cash = await tx.cashAccount.findUnique({
       where: { code: cashChannelCode(data.cashChannel) },
     });
     if (!cash) throw new Error("Rekening kas belum tersedia.");
-    await tx.savingsTransaction.createMany({ data: rows });
+    const created = await tx.savingsTransaction.createManyAndReturn({
+      data: rows,
+      select: { id: true, memberId: true, amount: true },
+    });
     await tx.cashAccount.update({
       where: { id: cash.id },
       data: { balance: { increment: total } },
@@ -381,17 +390,27 @@ export async function createBulkMandatorySavings(
         note: data.note || null,
       },
     });
-    await tx.bookkeepingEntry.create({
-      data: {
-        reference: `BK-${batchRef}`,
-        transactionDate: data.transactionDate,
-        description: `Setoran Simpanan Wajib serentak ${data.period}`,
-        debitAccount: cash.name,
-        creditAccount: "Simpanan Wajib Anggota",
-        amount: new Prisma.Decimal(total),
-      },
-    });
-  });
+    // Satu jurnal per setoran wajib; LedgerError membatalkan seluruh batch.
+    for (const saving of created) {
+      await postSavingsTransaction(
+        tx,
+        {
+          id: saving.id,
+          memberName: nameById.get(saving.memberId) ?? "",
+          savingsType: "WAJIB",
+          transactionType: "SETORAN",
+          amount: saving.amount,
+          transactionDate: data.transactionDate,
+        },
+        cash.id,
+      );
+    }
+  }, { timeout: 120_000, maxWait: 10_000 });
+  } catch (error) {
+    const ledger = ledgerMessage(error);
+    if (ledger) return { message: `Transaksi dibatalkan: ${ledger}` };
+    throw error;
+  }
 
   const skippedCount = members.length - membersToCreate.length;
 

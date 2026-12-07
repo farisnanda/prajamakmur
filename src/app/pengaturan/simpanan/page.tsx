@@ -8,6 +8,7 @@ import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { authOptions } from "@/lib/auth";
 import { missingPrincipalWhere } from "@/lib/principalSavings";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { prisma } from "@/lib/prisma";
 
 const fields = [
@@ -37,7 +38,7 @@ const fields = [
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string; filled?: string }>;
+  searchParams: Promise<{ success?: string; error?: string; code?: string; filled?: string }>;
 }) {
   const s = await getServerSession(authOptions);
   if (!s) redirect("/login");
@@ -75,7 +76,9 @@ export default async function Page({
         )}
         {q.error && (
           <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
-            Nominal tidak valid. Isi angka bulat antara 0 dan 100.000.000.
+            {q.error === "ledger"
+              ? `Pengisian dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
+              : "Nominal tidak valid. Isi angka bulat antara 0 dan 100.000.000."}
           </div>
         )}
         <SettingsTabs active="simpanan" />

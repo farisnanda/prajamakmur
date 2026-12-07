@@ -7,6 +7,8 @@ import { authOptions } from "@/lib/auth";
 import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { LedgerError } from "@/lib/ledger/errors";
+import { postSavingsTransaction } from "@/lib/ledger/events";
 class TransferError extends Error {
   constructor(readonly kind: "invalid" | "cash") {
     super(kind);
@@ -34,6 +36,7 @@ export async function markWithdrawalTransferred(formData: FormData) {
   if (!request || request.status !== "SUBMITTED")
     redirect("/simpanan/sukarela/penarikan?error=invalid");
   let failure: "invalid" | "cash" | null = null;
+  let ledgerCode: string | null = null;
   try {
     await prisma.$transaction(async (tx) => {
       const cash = await tx.cashAccount.findUnique({
@@ -57,7 +60,7 @@ export async function markWithdrawalTransferred(formData: FormData) {
         data: { balance: { decrement: request.amount } },
       });
       if (debited.count === 0) throw new TransferError("cash");
-      await tx.savingsTransaction.create({
+      const saving = await tx.savingsTransaction.create({
         data: {
           receiptNumber: `TRX-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`,
           memberId: request.memberId,
@@ -80,21 +83,26 @@ export async function markWithdrawalTransferred(formData: FormData) {
           note: `Transfer ${data.transferReference}`,
         },
       });
-      await tx.bookkeepingEntry.create({
-        data: {
-          reference: `BK-${request.requestNumber}`,
-          transactionDate: data.transferDate,
-          description: `Penarikan Simpanan Sukarela ${request.member.name}`,
-          debitAccount: "Simpanan Sukarela Anggota",
-          creditAccount: cash.name,
+      await postSavingsTransaction(
+        tx,
+        {
+          id: saving.id,
+          memberName: request.member.name,
+          savingsType: "SUKARELA",
+          transactionType: "PENARIKAN",
           amount: request.amount,
+          transactionDate: data.transferDate,
         },
-      });
+        cash.id,
+      );
     });
   } catch (error) {
-    if (!(error instanceof TransferError)) throw error;
-    failure = error.kind;
+    if (error instanceof LedgerError) ledgerCode = error.code;
+    else if (error instanceof TransferError) failure = error.kind;
+    else throw error;
   }
+  if (ledgerCode)
+    redirect(`/simpanan/sukarela/penarikan?error=ledger&code=${encodeURIComponent(ledgerCode)}`);
   if (failure === "cash") redirect("/simpanan/sukarela/penarikan?error=cash");
   if (failure === "invalid") redirect("/simpanan/sukarela/penarikan?error=invalid");
   await audit({
