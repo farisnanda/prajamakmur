@@ -7,6 +7,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -28,6 +29,7 @@ export default async function Page({
   searchParams: Promise<{
     page?: string;
     error?: string;
+    code?: string;
     q?: string;
     from?: string;
     to?: string;
@@ -93,7 +95,9 @@ export default async function Page({
           <div role="alert" className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
             {q.error === "cash"
               ? "Saldo kas tidak mencukupi untuk transaksi ini."
-              : "Data belum valid. Periksa kembali isian Anda."}
+              : q.error === "ledger"
+                ? `Transaksi dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
+                : "Data belum valid. Periksa kembali isian Anda."}
           </div>
         )}
         <div className="rounded-2xl bg-blue-600 p-6 text-white">

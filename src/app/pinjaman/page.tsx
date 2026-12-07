@@ -5,6 +5,7 @@ import {
   Clock3,
   Landmark,
 } from "lucide-react";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import {
@@ -38,6 +39,7 @@ export default async function LoansPage({
   searchParams: Promise<{
     success?: string;
     error?: string;
+    code?: string;
     required?: string;
     available?: string;
     q?: string;
@@ -144,7 +146,9 @@ export default async function LoansPage({
               ? `Kas Umum tidak mencukupi. Dana tersedia ${rupiah(Number(query.available ?? 0))}, sedangkan pengajuan membutuhkan ${rupiah(Number(query.required ?? 0))}.`
               : query.error === "invalid-reference"
                 ? "Nomor referensi transfer wajib diisi minimal 3 karakter."
-                : "Pengajuan tidak ditemukan atau sudah diproses."}
+                : query.error === "ledger"
+                  ? `Pencairan dibatalkan: ${ledgerMessageByCode(query.code) ?? "jurnal gagal dicatat."}`
+                  : "Pengajuan tidak ditemukan atau sudah diproses."}
           </div>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

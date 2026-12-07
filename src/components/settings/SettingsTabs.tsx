@@ -4,6 +4,7 @@ const tabs = [
   { key: "landing", href: "/pengaturan", label: "Konten Landing" },
   { key: "simpanan", href: "/pengaturan/simpanan", label: "Nominal Simpanan" },
   { key: "pinjaman", href: "/pengaturan/pinjaman", label: "Aturan Pinjaman" },
+  { key: "akuntansi", href: "/pengaturan/akuntansi", label: "Akuntansi" },
   { key: "berita", href: "/pengaturan/berita", label: "Berita & Kegiatan" },
   { key: "akun", href: "/pengaturan/akun", label: "Akun Pengguna" },
   { key: "audit", href: "/pengaturan/audit", label: "Jejak Audit" },

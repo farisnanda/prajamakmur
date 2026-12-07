@@ -7,4 +7,4 @@ set -e
 mkdir -p /app/public/uploads/landing /app/public/uploads/news /app/.next/cache
 chown -R node:node /app/public/uploads /app/.next/cache
 
-exec env HOME=/home/node su-exec node:node sh -c "npx prisma migrate deploy && exec npm run start"
+exec env HOME=/home/node su-exec node:node sh -c "npx prisma migrate deploy && npx tsx scripts/ensure-ledger-seed.ts && exec npm run start"

@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
 import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { prisma } from "@/lib/prisma";
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -23,6 +24,7 @@ export default async function Page({
   searchParams: Promise<{
     success?: string;
     error?: string;
+    code?: string;
     q?: string;
     status?: string;
     from?: string;
@@ -78,7 +80,9 @@ export default async function Page({
           <div className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-bold text-red-700">
             {q.error === "cash"
               ? "Saldo Kas Umum – Rekening Bank tidak mencukupi untuk penarikan ini."
-              : "Pengajuan tidak ditemukan atau sudah diproses."}
+              : q.error === "ledger"
+                ? `Transfer dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
+                : "Pengajuan tidak ditemukan atau sudah diproses."}
           </div>
         )}
         {q.success && (

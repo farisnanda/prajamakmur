@@ -141,6 +141,10 @@ export default async function Page({
           />
         </section>
 
+        <p className="mt-3 text-xs text-slate-500">
+          SHU Neraca dihitung dari jurnal dan mencakup kas manual masuk/keluar; Hasil Usaha dari pendapatan &amp; belanja operasional.
+        </p>
+
         <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>

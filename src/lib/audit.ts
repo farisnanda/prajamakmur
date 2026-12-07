@@ -24,9 +24,12 @@ export const AUDIT_ACTIONS = {
   LOAN_REBALANCE: "Hitung ulang bunga dan pokok",
   WITHDRAWAL_TRANSFER: "Transfer penarikan sukarela",
   ACCOUNTING_ENTRY: "Catat kas atau belanja",
+  ACCOUNTING_CONFIG: "Ubah pengaturan akuntansi",
   SETTINGS_SAVINGS: "Ubah nominal simpanan",
   SETTINGS_LANDING: "Ubah konten landing",
   NEWS_CHANGE: "Berita",
+  NERACA_EXPORT: "Unduh Neraca (Excel)",
+  LEDGER_BACKFILL: "Backfill jurnal buku besar (skrip)",
 } as const;
 
 export type AuditAction = keyof typeof AUDIT_ACTIONS;

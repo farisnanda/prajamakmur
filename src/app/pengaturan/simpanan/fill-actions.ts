@@ -7,6 +7,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { LedgerError } from "@/lib/ledger/errors";
 import { missingPrincipalWhere, recordPrincipalSavings } from "@/lib/principalSavings";
 
 export async function fillPrincipalSavings(formData: FormData) {
@@ -22,7 +23,9 @@ export async function fillPrincipalSavings(formData: FormData) {
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) redirect("/pengaturan/simpanan?error=fill");
 
-  const result = await prisma.$transaction(
+  let result: Awaited<ReturnType<typeof recordPrincipalSavings>>;
+  try {
+    result = await prisma.$transaction(
     async (tx) => {
       const members = await tx.member.findMany({
         where: missingPrincipalWhere,
@@ -37,6 +40,11 @@ export async function fillPrincipalSavings(formData: FormData) {
     },
     { timeout: 120_000, maxWait: 10_000 },
   );
+  } catch (error) {
+    if (error instanceof LedgerError)
+      redirect(`/pengaturan/simpanan?error=ledger&code=${encodeURIComponent(error.code)}`);
+    throw error;
+  }
 
   await audit({
     action: "PRINCIPAL_FILL",

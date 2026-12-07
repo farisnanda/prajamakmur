@@ -10,6 +10,8 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "ledger:seed": "tsx scripts/ensure-ledger-seed.ts",
+    "ledger:backfill": "tsx scripts/backfill-ledger.ts",
     "test": "node --import tsx --test \"tests/*.test.ts\""
   },
   "dependencies": {

@@ -1,4 +1,5 @@
 import { getServerSession } from "next-auth";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { redirect } from "next/navigation";
 import { Info } from "lucide-react";
 import { rebalanceLoans } from "./actions";
@@ -17,7 +18,7 @@ const date = (value: Date) =>
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ done?: string; error?: string }>;
+  searchParams: Promise<{ done?: string; error?: string; code?: string }>;
 }) {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
@@ -46,6 +47,11 @@ export default async function Page({
             {Number(q.done) > 0
               ? `${Number(q.done).toLocaleString("id-ID")} angsuran berhasil dihitung ulang.`
               : "Semua angsuran sudah sesuai aturan."}
+          </div>
+        )}
+        {q.error === "ledger" && (
+          <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+            Perhitungan ulang dibatalkan: {ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}
           </div>
         )}
         {q.error === "confirm" && (

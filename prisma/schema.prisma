@@ -53,6 +53,7 @@ model CashAccount {
   code String @unique
   name String
   balance Decimal @default(0) @db.Decimal(18,2)
+  accountCode String?
   transactions CashTransaction[]
   expenses OperationalExpense[]
   createdAt DateTime @default(now())
@@ -322,4 +323,75 @@ model AuditLog {
   @@index([action, createdAt])
   @@index([actorId, createdAt])
   @@map("audit_logs")
+}
+
+enum AccountCategory {
+  ASET
+  KEWAJIBAN
+  EKUITAS
+  PENDAPATAN
+  BEBAN
+}
+enum NormalBalance {
+  DEBIT
+  KREDIT
+}
+enum ReportType {
+  NERACA
+  PHU
+}
+enum CashFlowCategory {
+  OPERASI
+  INVESTASI
+  PENDANAAN
+}
+model Account {
+  id String @id @default(cuid())
+  code String @unique
+  name String
+  category AccountCategory
+  normalBalance NormalBalance
+  reportType ReportType
+  isActive Boolean @default(true)
+  details JournalDetail[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("accounts")
+}
+model Journal {
+  id String @id @default(cuid())
+  transactionDate DateTime
+  referenceNo String @unique
+  description String
+  sourceType String
+  sourceId String?
+  ruleVersion Int
+  details JournalDetail[]
+  createdAt DateTime @default(now())
+  @@unique([sourceType,sourceId])
+  @@index([transactionDate])
+  @@map("journals")
+}
+model JournalDetail {
+  id String @id @default(cuid())
+  journalId String
+  journal Journal @relation(fields:[journalId],references:[id],onDelete:Restrict)
+  accountCode String
+  account Account @relation(fields:[accountCode],references:[code],onDelete:Restrict)
+  debit Decimal @default(0) @db.Decimal(18,2)
+  credit Decimal @default(0) @db.Decimal(18,2)
+  cashFlowCategory CashFlowCategory?
+  @@index([journalId])
+  @@index([accountCode])
+  @@map("journal_details")
+}
+model PostingRule {
+  id String @id @default(cuid())
+  eventType String @unique
+  cashFlowCategory CashFlowCategory?
+  lines Json
+  version Int @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@map("posting_rules")
 }

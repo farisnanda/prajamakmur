@@ -6,6 +6,7 @@ import {
   ReceiptText,
   Search,
 } from "lucide-react";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { getServerSession } from "next-auth";
 import { Prisma } from "@prisma/client";
 import Link from "next/link";
@@ -38,6 +39,7 @@ export default async function LoanPaymentsPage({
     created?: string;
     skipped?: string;
     error?: string;
+    code?: string;
   }>;
 }) {
   const session = await getServerSession(authOptions);
@@ -206,7 +208,9 @@ export default async function LoanPaymentsPage({
               ? "Nominal melebihi sisa kewajiban."
               : query.error === "conflict"
                 ? "Data pinjaman baru saja berubah (mungkin dicatat petugas lain). Muat ulang halaman lalu coba lagi."
-                : "Data pembayaran tidak valid."}
+                : query.error === "ledger"
+                  ? `Pembayaran dibatalkan: ${ledgerMessageByCode(query.code) ?? "jurnal gagal dicatat."}`
+                  : "Data pembayaran tidak valid."}
           </Notice>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
