@@ -97,7 +97,7 @@ export function ListFilters({
       }}
       className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center"
     >
-      <div className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-blue-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100">
+      <div className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-border bg-slate-50 px-4 transition focus-within:border-blue-300 focus-within:bg-card focus-within:ring-4 focus-within:ring-blue-100">
         {pending ? (
           <LoaderCircle
             size={18}

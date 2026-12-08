@@ -124,7 +124,7 @@ export default async function MembersPage({
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <CardTitle>Daftar Anggota</CardTitle>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {matched.toLocaleString("id-ID")} anggota
                 {query || employmentStatus || isActive !== undefined
                   ? " sesuai filter"
@@ -167,10 +167,10 @@ export default async function MembersPage({
           />
 
           <div className="mt-6 overflow-x-auto">
-            <Table className="w-full min-w-[720px] text-left text-sm">
+            <Table className="min-w-[720px]">
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs tracking-wider text-slate-400 uppercase">
-                  <TableHead className="py-4">Anggota</TableHead>
+                <TableRow>
+                  <TableHead>Anggota</TableHead>
                   <TableHead>Identitas</TableHead>
                   <TableHead>Kepegawaian</TableHead>
                   <TableHead>Bergabung</TableHead>
@@ -180,11 +180,8 @@ export default async function MembersPage({
               </TableHeader>
               <TableBody>
                 {members.map((member) => (
-                  <TableRow
-                    key={member.id}
-                    className="border-b border-slate-50 text-slate-600"
-                  >
-                    <TableCell className="py-4">
+                  <TableRow key={member.id}>
+                    <TableCell>
                       <Link
                         href={`/anggota/${member.id}`}
                         className="font-bold text-slate-900 hover:text-blue-600"
@@ -213,7 +210,7 @@ export default async function MembersPage({
                     </TableCell>
                     <TableCell>
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-bold ${member.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${member.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-muted-foreground"}`}
                       >
                         {member.isActive ? "Aktif" : "Nonaktif"}
                       </span>
@@ -239,7 +236,7 @@ export default async function MembersPage({
                   <TableRow>
                     <TableCell
                       colSpan={6}
-                      className="py-16 text-center text-sm text-slate-400"
+                      className="text-center text-sm text-slate-400"
                     >
                       Tidak ada anggota yang sesuai dengan pencarian atau
                       filter.

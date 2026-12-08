@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const rp = (v: number) =>
   `${v < 0 ? "-" : ""}Rp${Math.abs(Math.round(v)).toLocaleString("id-ID")}`;
@@ -177,7 +178,7 @@ export default async function Page({
           />
         </section>
 
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-muted-foreground">
           SHU Neraca dihitung dari jurnal dan mencakup kas manual masuk/keluar;
           Hasil Usaha dari pendapatan &amp; belanja operasional.
         </p>
@@ -186,7 +187,7 @@ export default async function Page({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <CardTitle>Bunga pinjaman berjalan</CardTitle>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 Seluruh bunga dibayar lebih dulu dari cicilan awal, lalu sisa
                 cicilan mengurangi pokok.
               </p>
@@ -201,7 +202,7 @@ export default async function Page({
             <Metric label="Belum dibayar" value={rp(remainingInterest)} />
           </dl>
           <div className="mt-5">
-            <div className="flex justify-between text-xs text-slate-500">
+            <div className="flex justify-between text-xs text-muted-foreground">
               <span>Bunga terbayar</span>
               <span className="tabular-nums">{Math.round(paidShare)}%</span>
             </div>
@@ -216,7 +217,7 @@ export default async function Page({
 
         <Card className="mt-6">
           <CardTitle>Riwayat Pendapatan Bunga</CardTitle>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Diakui saat angsuran diterima · {count.toLocaleString("id-ID")}{" "}
             catatan
           </p>
@@ -227,10 +228,10 @@ export default async function Page({
             dates={{ from, to }}
           />
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full min-w-[760px] text-left text-sm">
+            <Table className="min-w-[760px]">
               <TableHeader>
-                <TableRow className="border-b text-xs text-slate-400 uppercase">
-                  <TableHead className="py-3">Tanggal</TableHead>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
                   <TableHead>Anggota</TableHead>
                   <TableHead>Pinjaman</TableHead>
                   <TableHead>Angsuran</TableHead>
@@ -240,10 +241,8 @@ export default async function Page({
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <TableRow key={r.id} className="border-b border-slate-50">
-                    <TableCell className="py-4">
-                      {dateText(r.recognizedAt)}
-                    </TableCell>
+                  <TableRow key={r.id}>
+                    <TableCell>{dateText(r.recognizedAt)}</TableCell>
                     <TableCell>
                       <b>{r.loan.member.name}</b>
                       <p className="text-xs text-slate-400">
@@ -268,14 +267,9 @@ export default async function Page({
                   </TableRow>
                 ))}
                 {!rows.length && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="py-12 text-center text-slate-400"
-                    >
-                      Tidak ada pendapatan bunga yang sesuai.
-                    </TableCell>
-                  </TableRow>
+                  <TableEmpty colSpan={6}>
+                    Tidak ada pendapatan bunga yang sesuai.
+                  </TableEmpty>
                 )}
               </TableBody>
             </Table>

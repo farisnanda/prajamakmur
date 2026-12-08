@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -111,8 +112,8 @@ export default async function Page({
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {accounts.map((a) => (
-            <div key={a.id} className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">{a.name}</p>
+            <div key={a.id} className="rounded-2xl bg-card p-5 shadow-sm">
+              <p className="text-sm text-muted-foreground">{a.name}</p>
               <p className="mt-2 text-xl font-bold">
                 {rp(a.balance.toNumber())}
               </p>
@@ -123,7 +124,9 @@ export default async function Page({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold">Riwayat Arus Kas</h3>
-              <p className="text-sm text-slate-500">25 transaksi per halaman</p>
+              <p className="text-sm text-muted-foreground">
+                25 transaksi per halaman
+              </p>
             </div>
             <AccountingEntryModal kind="cash" accounts={options} />
           </div>
@@ -177,10 +180,10 @@ export default async function Page({
               Terapkan
             </Button>
           </form>
-          <Table className="mt-5 w-full text-left text-sm">
+          <Table className="mt-5">
             <TableHeader>
-              <TableRow className="border-b text-xs text-slate-400 uppercase">
-                <TableHead className="py-3">Tanggal</TableHead>
+              <TableRow>
+                <TableHead>Tanggal</TableHead>
                 <TableHead>Kas</TableHead>
                 <TableHead>Jenis</TableHead>
                 <TableHead>Keterangan</TableHead>
@@ -189,8 +192,8 @@ export default async function Page({
             </TableHeader>
             <TableBody>
               {txs.map((t) => (
-                <TableRow key={t.id} className="border-b">
-                  <TableCell className="py-4">
+                <TableRow key={t.id}>
+                  <TableCell>
                     {new Intl.DateTimeFormat("id-ID").format(t.transactionDate)}
                   </TableCell>
                   <TableCell>{t.account.name}</TableCell>
@@ -206,14 +209,7 @@ export default async function Page({
                 </TableRow>
               ))}
               {!txs.length && (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="py-14 text-center text-slate-400"
-                  >
-                    Belum ada transaksi.
-                  </TableCell>
-                </TableRow>
+                <TableEmpty colSpan={5}>Belum ada transaksi.</TableEmpty>
               )}
             </TableBody>
           </Table>
@@ -249,7 +245,7 @@ function Pager({
   };
   return (
     <div className="mt-5 flex justify-between border-t pt-5">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         Halaman {page} dari {pages}
       </p>
       <div className="flex gap-2">

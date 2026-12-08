@@ -27,6 +27,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const rp = (v: Prisma.Decimal) => (v.isZero() ? "" : formatRp(v));
 const day = new Intl.DateTimeFormat("id-ID", {
@@ -82,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
       <PageMain>
         <Card bordered={false}>
           <h3 className="text-lg font-bold">Jurnal Umum</h3>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Hanya baca. Koreksi dilakukan dengan jurnal balik. 25 jurnal per
             halaman.
           </p>
@@ -117,10 +118,10 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
           </form>
 
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full min-w-[820px] text-left text-sm">
+            <Table className="min-w-[820px]">
               <TableHeader>
-                <TableRow className="border-b text-xs text-slate-400 uppercase">
-                  <TableHead className="py-3">Tanggal</TableHead>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
                   <TableHead>Referensi</TableHead>
                   <TableHead>Keterangan</TableHead>
                   <TableHead>Akun</TableHead>
@@ -136,7 +137,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
                       key={d.id}
                       className={`text-slate-600 ${i === j.details.length - 1 ? "border-b" : ""}`}
                     >
-                      <TableCell className="py-2 align-top">
+                      <TableCell className="align-top">
                         {i === 0 ? day.format(j.transactionDate) : ""}
                       </TableCell>
                       <TableCell className="align-top font-mono text-xs">
@@ -164,14 +165,7 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
                   )),
                 )}
                 {journals.length === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="py-14 text-center text-slate-400"
-                    >
-                      Belum ada jurnal.
-                    </TableCell>
-                  </TableRow>
+                  <TableEmpty colSpan={7}>Belum ada jurnal.</TableEmpty>
                 )}
               </TableBody>
             </Table>

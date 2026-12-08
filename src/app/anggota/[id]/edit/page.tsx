@@ -36,11 +36,11 @@ export default async function EditMemberPage({
       <PageMain>
         <Link
           href="/anggota"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-blue-600"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-blue-600"
         >
           <ArrowLeft size={17} /> Kembali ke daftar anggota
         </Link>
-        <section className="rounded-card border border-slate-100 bg-white p-8 shadow-sm">
+        <section className="rounded-card border border-slate-100 bg-card p-8 shadow-sm">
           <div className="mb-8">
             <h3 className="text-xl font-bold text-slate-900">
               Informasi Anggota

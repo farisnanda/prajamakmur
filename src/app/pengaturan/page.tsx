@@ -81,7 +81,7 @@ export default async function Page({
         <form action={updateLanding} className="space-y-6">
           <Card>
             <h3 className="text-lg font-bold">Foto Showcase</h3>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Kosongkan input jika ingin mempertahankan gambar saat ini.
             </p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -117,7 +117,7 @@ export default async function Page({
                     name={name}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    className="mt-3 block w-full text-xs font-normal text-slate-500"
+                    className="mt-3 block w-full text-xs font-normal text-muted-foreground"
                   />
                   {c[name] && (
                     <span className="mt-3 flex items-center gap-2 text-xs font-normal text-slate-600">
@@ -136,7 +136,7 @@ export default async function Page({
           {groups.map((group) => (
             <section
               key={group.title}
-              className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7"
+              className="rounded-card border border-slate-200/70 bg-card p-5 shadow-sm sm:p-7"
             >
               <h3 className="text-lg font-bold">{group.title}</h3>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">

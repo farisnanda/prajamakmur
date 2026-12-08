@@ -122,10 +122,10 @@ export default async function Page({
             posting tidak bisa dinonaktifkan.
           </CardDescription>
           <div className="mt-4 overflow-x-auto">
-            <Table className="w-full min-w-[760px] text-left text-sm">
+            <Table className="min-w-[760px]">
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs tracking-wider text-slate-400 uppercase">
-                  <TableHead className="py-3">Kode</TableHead>
+                <TableRow>
+                  <TableHead>Kode</TableHead>
                   <TableHead>Nama</TableHead>
                   <TableHead>Kategori</TableHead>
                   <TableHead>Saldo normal</TableHead>
@@ -138,11 +138,8 @@ export default async function Page({
               </TableHeader>
               <TableBody>
                 {accounts.map((a) => (
-                  <TableRow
-                    key={a.id}
-                    className="border-b border-slate-50 text-slate-600"
-                  >
-                    <TableCell className="py-2 font-mono font-semibold text-slate-900">
+                  <TableRow key={a.id}>
+                    <TableCell className="font-mono font-semibold text-slate-900">
                       {a.code}
                     </TableCell>
                     <TableCell>

@@ -101,7 +101,7 @@ export default async function MemberLoanApplicationPage({
         <LoanSimulator />
 
         {pending && (
-          <section className="mt-6 rounded-card border border-blue-100 bg-white p-7 shadow-sm">
+          <section className="mt-6 rounded-card border border-blue-100 bg-card p-7 shadow-sm">
             <div className="flex items-start justify-between">
               <div>
                 <div className="flex items-center gap-2 text-blue-700">
@@ -110,7 +110,7 @@ export default async function MemberLoanApplicationPage({
                     Posisi Pengajuan Saat Ini
                   </h3>
                 </div>
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-muted-foreground">
                   {pending.loanNumber} ·{" "}
                   {rupiah(pending.principalAmount.toNumber())} ·{" "}
                   {pending.tenureMonths} bulan
@@ -123,7 +123,7 @@ export default async function MemberLoanApplicationPage({
             <Progress activeStep={statusInfo[pending.status].activeStep} />
             <div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm">
               <p className="font-bold text-slate-800">{pending.purpose}</p>
-              <p className="mt-1 text-slate-500">
+              <p className="mt-1 text-muted-foreground">
                 Diajukan{" "}
                 {new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(
                   pending.applicationDate,
@@ -142,7 +142,7 @@ export default async function MemberLoanApplicationPage({
               </div>
               <div>
                 <CardTitle>Ajukan Pinjaman Baru</CardTitle>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-muted-foreground">
                   Bunga tetap 10% per tahun, tenor maksimal 20 bulan.
                 </p>
               </div>
@@ -153,7 +153,7 @@ export default async function MemberLoanApplicationPage({
 
         <Card className="mt-6">
           <CardTitle>Kewajiban Pinjaman Saya</CardTitle>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Rincian total kewajiban, pembayaran, dan saldo yang belum dibayar
           </p>
           <div className="mt-5 space-y-4">
@@ -173,14 +173,14 @@ export default async function MemberLoanApplicationPage({
                 return (
                   <div
                     key={loan.id}
-                    className="rounded-2xl border border-slate-200 p-5"
+                    className="rounded-2xl border border-border p-5"
                   >
                     <div className="flex items-start justify-between">
                       <div>
                         <p className="font-bold text-slate-900">
                           {loan.loanNumber}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-muted-foreground">
                           Pokok {rupiah(loan.principalAmount.toNumber())} ·
                           Angsuran{" "}
                           {rupiah(loan.monthlyPayment?.toNumber() ?? 0)}/bulan
@@ -212,7 +212,7 @@ export default async function MemberLoanApplicationPage({
                         style={{ width: `${progress}%` }}
                       />
                     </div>
-                    <div className="mt-2 flex justify-between text-xs font-semibold text-slate-500">
+                    <div className="mt-2 flex justify-between text-xs font-semibold text-muted-foreground">
                       <span>{loan.payments.length} pembayaran tercatat</span>
                       <span>{progress.toFixed(0)}% lunas</span>
                     </div>
@@ -230,10 +230,10 @@ export default async function MemberLoanApplicationPage({
         <Card className="mt-6">
           <CardTitle>Riwayat Pengajuan</CardTitle>
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full text-left text-sm">
+            <Table>
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
-                  <TableHead className="py-4">Nomor</TableHead>
+                <TableRow>
+                  <TableHead>Nomor</TableHead>
                   <TableHead>Nominal</TableHead>
                   <TableHead>Tenor</TableHead>
                   <TableHead>Status</TableHead>
@@ -242,8 +242,8 @@ export default async function MemberLoanApplicationPage({
               </TableHeader>
               <TableBody>
                 {member.loans.map((loan) => (
-                  <TableRow key={loan.id} className="border-b border-slate-50">
-                    <TableCell className="py-4 font-bold text-slate-800">
+                  <TableRow key={loan.id}>
+                    <TableCell className="font-bold text-slate-800">
                       {loan.loanNumber}
                     </TableCell>
                     <TableCell>
@@ -279,7 +279,7 @@ function Progress({ activeStep }: { activeStep: number }) {
     <div className="mt-8 grid grid-cols-4">
       <div className="col-span-4 mx-[12.5%] mb-[-22px] h-1 bg-slate-200">
         <div
-          className="h-full bg-blue-600 transition-all"
+          className="h-full bg-primary transition-all"
           style={{ width: `${(activeStep / 3) * 100}%` }}
         />
       </div>
@@ -291,7 +291,7 @@ function Progress({ activeStep }: { activeStep: number }) {
             className="relative flex flex-col items-center text-center"
           >
             <div
-              className={`z-[1] flex h-11 w-11 items-center justify-center rounded-full border-4 border-white ${done ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-400"}`}
+              className={`z-[1] flex h-11 w-11 items-center justify-center rounded-full border-4 border-white ${done ? "bg-primary text-white" : "bg-slate-200 text-slate-400"}`}
             >
               {index < activeStep ? <Check size={19} /> : <Circle size={15} />}
             </div>
@@ -321,7 +321,7 @@ function Obligation({
     <div
       className={`rounded-xl p-4 ${positive ? "bg-emerald-50" : warning ? "bg-amber-50" : "bg-slate-50"}`}
     >
-      <p className="text-xs font-semibold text-slate-500">{label}</p>
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
       <p
         className={`mt-1 text-lg font-bold ${positive ? "text-emerald-700" : warning ? "text-amber-700" : "text-slate-900"}`}
       >

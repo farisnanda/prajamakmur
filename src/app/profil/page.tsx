@@ -82,7 +82,7 @@ export default async function ProfilePage() {
 
             <Card>
               <CardTitle>Data yang bisa Anda ubah</CardTitle>
-              <p className="mt-1 mb-6 text-sm text-slate-500">
+              <p className="mt-1 mb-6 text-sm text-muted-foreground">
                 NIK, nomor telepon, dan alamat.
               </p>
               <ProfileForm

@@ -19,6 +19,7 @@ import { Select } from "@/components/ui/select";
 import { Modal, ModalBody } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/shared/FormField";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 export type BorrowerPaymentRow = {
   id: string;
@@ -79,10 +80,10 @@ export function LoanPaymentsTable({
         </Button>
       </div>
       <div className="overflow-x-auto">
-        <Table className="w-full min-w-[1180px] text-left text-sm">
+        <Table className="min-w-[1180px]">
           <TableHeader>
-            <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
-              <TableHead className="py-4">Peminjam</TableHead>
+            <TableRow>
+              <TableHead>Peminjam</TableHead>
               <TableHead>Pinjaman</TableHead>
               <TableHead>Angsuran/Bulan</TableHead>
               <TableHead>Sudah Dibayar</TableHead>
@@ -93,17 +94,14 @@ export function LoanPaymentsTable({
           </TableHeader>
           <TableBody>
             {borrowers.map((borrower) => (
-              <TableRow
-                key={borrower.id}
-                className="border-b border-slate-50 align-top"
-              >
-                <TableCell className="py-5">
+              <TableRow key={borrower.id} className="align-top">
+                <TableCell>
                   <p className="font-bold text-slate-900">{borrower.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     {borrower.memberNumber}
                   </p>
                 </TableCell>
-                <TableCell className="py-5">
+                <TableCell>
                   <p className="font-semibold text-slate-800">
                     {borrower.loans.length} pinjaman aktif
                   </p>
@@ -111,10 +109,10 @@ export function LoanPaymentsTable({
                     {borrower.loans.map((loan) => loan.loanNumber).join(", ")}
                   </p>
                 </TableCell>
-                <TableCell className="py-5 font-bold text-blue-700">
+                <TableCell className="font-bold text-blue-700">
                   {rupiah(borrower.installment)}
                 </TableCell>
-                <TableCell className="py-5">
+                <TableCell>
                   <p className="font-bold text-emerald-700">
                     {rupiah(borrower.paid)}
                   </p>
@@ -122,10 +120,10 @@ export function LoanPaymentsTable({
                     {borrower.paymentCount} pembayaran
                   </p>
                 </TableCell>
-                <TableCell className="py-5 font-bold text-amber-700">
+                <TableCell className="font-bold text-amber-700">
                   {rupiah(borrower.outstanding)}
                 </TableCell>
-                <TableCell className="py-4">
+                <TableCell>
                   <button
                     type="button"
                     onClick={() => setDetail(borrower)}
@@ -135,7 +133,7 @@ export function LoanPaymentsTable({
                     Detail
                   </button>
                 </TableCell>
-                <TableCell className="py-4 text-right">
+                <TableCell className="text-right">
                   <Button
                     type="button"
                     onClick={() => setPayment(borrower)}
@@ -148,14 +146,9 @@ export function LoanPaymentsTable({
               </TableRow>
             ))}
             {!borrowers.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={7}
-                  className="py-16 text-center text-slate-400"
-                >
-                  Belum ada peminjam yang sesuai.
-                </TableCell>
-              </TableRow>
+              <TableEmpty colSpan={7}>
+                Belum ada peminjam yang sesuai.
+              </TableEmpty>
             )}
           </TableBody>
         </Table>
@@ -224,7 +217,7 @@ export function LoanPaymentsTable({
                 : "Centang Semua"}
             </button>
           </div>
-          <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-200">
+          <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-border">
             {borrowers.map((borrower) => (
               <label
                 key={borrower.id}
@@ -245,7 +238,7 @@ export function LoanPaymentsTable({
                 />
                 <div>
                   <p className="font-bold text-slate-900">{borrower.name}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted-foreground">
                     {borrower.memberNumber} · {borrower.loans.length} pinjaman ·{" "}
                     {rupiah(borrower.installment)}/bulan
                   </p>
@@ -284,7 +277,7 @@ export function LoanPaymentsTable({
               return (
                 <div
                   key={loan.id}
-                  className="rounded-2xl border border-slate-200 p-5"
+                  className="rounded-2xl border border-border p-5"
                 >
                   <div className="flex justify-between">
                     <div>
@@ -301,7 +294,7 @@ export function LoanPaymentsTable({
                   </div>
                   <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full bg-blue-600"
+                      className="h-full bg-primary"
                       style={{ width: `${progress}%` }}
                     />
                   </div>
@@ -427,7 +420,7 @@ function PayLoanModal({
                 : "Centang Semua"}
             </button>
           </div>
-          <div className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-slate-200">
+          <div className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-border">
             {installmentNumbers.map((installmentNumber, index) => (
               <label
                 key={installmentNumber}

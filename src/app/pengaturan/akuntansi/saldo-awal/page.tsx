@@ -264,21 +264,18 @@ export default async function Page({
               </div>
             </dl>
             <div className="mt-4 overflow-x-auto">
-              <Table className="w-full min-w-[520px] text-left text-sm">
+              <Table className="min-w-[520px]">
                 <TableHeader>
-                  <TableRow className="border-b border-slate-100 text-xs tracking-wider text-slate-400 uppercase">
-                    <TableHead className="py-3">Akun</TableHead>
+                  <TableRow>
+                    <TableHead>Akun</TableHead>
                     <TableHead className="text-right">Debit</TableHead>
                     <TableHead className="text-right">Kredit</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {preview.lines.map((l, i) => (
-                    <TableRow
-                      key={i}
-                      className="border-b border-slate-50 text-slate-600"
-                    >
-                      <TableCell className="py-2">
+                    <TableRow key={i}>
+                      <TableCell>
                         {l.accountCode} {nameOf.get(l.accountCode)}
                       </TableCell>
                       <TableCell className="text-right">
@@ -291,7 +288,7 @@ export default async function Page({
                   ))}
                   {preview.lines.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={3} className="py-3 text-slate-400">
+                      <TableCell colSpan={3} className="text-slate-400">
                         Belum ada saldo.
                       </TableCell>
                     </TableRow>
@@ -337,7 +334,7 @@ export default async function Page({
               </div>
             )}
             {state.activeJournalId && (
-              <p className="mt-3 text-sm text-slate-500">
+              <p className="mt-3 text-sm text-muted-foreground">
                 Saldo awal sudah diposting. Batalkan dahulu untuk memposting
                 ulang.
               </p>

@@ -180,13 +180,13 @@ export function LoanSimulator() {
           value={rupiah(Math.max(0, Math.ceil(totalPayment - safeAmount)))}
         />
       </div>
-      <div className="mt-6 overflow-hidden rounded-2xl border border-white/20 bg-white text-slate-900">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div className="mt-6 overflow-hidden rounded-2xl border border-white/20 bg-card text-slate-900">
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h4 className="font-bold text-slate-900">
               Tabel Simulasi Angsuran
             </h4>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Bunga dibayar lebih dulu dari cicilan awal, sisanya mengurangi
               pokok
             </p>
@@ -196,35 +196,31 @@ export function LoanSimulator() {
           </span>
         </div>
         <div className="max-h-[520px] overflow-auto">
-          <Table className="w-full min-w-[760px] text-right text-sm">
+          <Table className="min-w-[760px] text-right">
             <TableHeader className="sticky top-0 bg-blue-900 text-xs tracking-wide text-white uppercase">
               <TableRow>
-                <TableHead className="px-4 py-3 text-left">Periode</TableHead>
-                <TableHead className="px-4 py-3">Angsuran Bunga</TableHead>
-                <TableHead className="px-4 py-3">Angsuran Pokok</TableHead>
-                <TableHead className="px-4 py-3">Total Angsuran</TableHead>
-                <TableHead className="px-4 py-3">Sisa Pinjaman</TableHead>
+                <TableHead className="text-left">Periode</TableHead>
+                <TableHead>Angsuran Bunga</TableHead>
+                <TableHead>Angsuran Pokok</TableHead>
+                <TableHead>Total Angsuran</TableHead>
+                <TableHead>Sisa Pinjaman</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {schedule.map((row, index) => (
                 <TableRow
                   key={`${row.period}-${index}`}
-                  className={index % 2 === 0 ? "bg-white" : "bg-blue-50/70"}
+                  className={index % 2 === 0 ? "bg-card" : "bg-blue-50/70"}
                 >
-                  <TableCell className="border-b border-blue-100 px-4 py-3 text-left font-semibold">
+                  <TableCell className="text-left font-semibold">
                     {row.period}
                   </TableCell>
-                  <TableCell className="border-b border-blue-100 px-4 py-3">
-                    {rupiahDecimal(row.interest)}
-                  </TableCell>
-                  <TableCell className="border-b border-blue-100 px-4 py-3">
-                    {rupiahDecimal(row.principal)}
-                  </TableCell>
-                  <TableCell className="border-b border-blue-100 px-4 py-3 font-semibold">
+                  <TableCell>{rupiahDecimal(row.interest)}</TableCell>
+                  <TableCell>{rupiahDecimal(row.principal)}</TableCell>
+                  <TableCell className="font-semibold">
                     {rupiahDecimal(row.payment)}
                   </TableCell>
-                  <TableCell className="border-b border-blue-100 px-4 py-3 font-semibold">
+                  <TableCell className="font-semibold">
                     {rupiahDecimal(row.balance)}
                   </TableCell>
                 </TableRow>
@@ -232,17 +228,11 @@ export function LoanSimulator() {
             </TableBody>
             <TableFooter className="bg-cyan-100 font-bold text-slate-900">
               <TableRow>
-                <TableCell className="px-4 py-3 text-left">Total</TableCell>
-                <TableCell className="px-4 py-3">
-                  {rupiahDecimal(scheduleTotals.interest)}
-                </TableCell>
-                <TableCell className="px-4 py-3">
-                  {rupiahDecimal(scheduleTotals.principal)}
-                </TableCell>
-                <TableCell className="px-4 py-3">
-                  {rupiahDecimal(scheduleTotals.payment)}
-                </TableCell>
-                <TableCell className="px-4 py-3">—</TableCell>
+                <TableCell className="text-left">Total</TableCell>
+                <TableCell>{rupiahDecimal(scheduleTotals.interest)}</TableCell>
+                <TableCell>{rupiahDecimal(scheduleTotals.principal)}</TableCell>
+                <TableCell>{rupiahDecimal(scheduleTotals.payment)}</TableCell>
+                <TableCell>—</TableCell>
               </TableRow>
             </TableFooter>
           </Table>

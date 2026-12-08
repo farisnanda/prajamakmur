@@ -142,7 +142,7 @@ export default async function Page({
             </span>
             <div>
               <h3 className="font-bold">Buat Akun Anggota</h3>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {members.length} anggota aktif ber-NIP/NI belum memiliki akun
               </p>
             </div>
@@ -166,7 +166,7 @@ export default async function Page({
               Buat Akun Anggota
             </Button>
           </form>
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-muted-foreground">
             Login memakai NIP/NI. Kata sandi awal sama dengan NIP/NI, dan
             anggota wajib menggantinya saat masuk pertama kali. Anggota tanpa
             NIP/NI tidak muncul di daftar ini.
@@ -177,7 +177,7 @@ export default async function Page({
             <Users className="text-blue-600" />
             <div>
               <h3 className="font-bold">Daftar Akun</h3>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {userCount.toLocaleString("id-ID")} akun
               </p>
             </div>
@@ -208,12 +208,12 @@ export default async function Page({
             ]}
           />
           {!isSuper && (
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-muted-foreground">
               Role hanya dapat diubah oleh Super Admin.
             </p>
           )}
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full min-w-[1100px] text-left text-sm">
+            <Table className="min-w-[1100px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>NIP/NI</TableHead>

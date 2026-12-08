@@ -107,7 +107,7 @@ export default async function Page({
 
         <form
           action={updateSavingsSetting}
-          className="max-w-2xl rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7"
+          className="max-w-2xl rounded-card border border-slate-200/70 bg-card p-5 shadow-sm sm:p-7"
         >
           <CardTitle>Besar simpanan anggota</CardTitle>
           <CardDescription>
@@ -122,7 +122,7 @@ export default async function Page({
                 className="block text-sm font-semibold text-slate-700"
               >
                 {field.label}
-                <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
+                <div className="mt-2 flex h-12 items-center rounded-xl border border-border bg-card focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
                   <span className="pl-4 text-slate-400">Rp</span>
                   <input
                     name={field.name}
@@ -138,7 +138,7 @@ export default async function Page({
                     className="h-full w-full bg-transparent px-3 font-normal text-slate-900 tabular-nums outline-none"
                   />
                 </div>
-                <span className="mt-1.5 block text-xs font-normal text-slate-500">
+                <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
                   {field.hint}
                 </span>
               </label>

@@ -130,10 +130,10 @@ export default async function Page({
               </dl>
 
               <div className="overflow-x-auto">
-                <Table className="w-full min-w-[640px] text-left text-sm">
+                <Table className="min-w-[640px]">
                   <TableHeader>
-                    <TableRow className="border-b border-slate-100 text-xs tracking-wider text-slate-400 uppercase">
-                      <TableHead className="py-3">Anggota</TableHead>
+                    <TableRow>
+                      <TableHead>Anggota</TableHead>
                       <TableHead>Angsuran</TableHead>
                       <TableHead className="text-right">Bunga</TableHead>
                       <TableHead className="text-right">Pokok</TableHead>
@@ -141,11 +141,8 @@ export default async function Page({
                   </TableHeader>
                   <TableBody>
                     {preview.map((change) => (
-                      <TableRow
-                        key={change.paymentId}
-                        className="border-b border-slate-50 text-slate-600"
-                      >
-                        <TableCell className="py-3">
+                      <TableRow key={change.paymentId}>
+                        <TableCell>
                           <p className="font-semibold text-slate-900">
                             {change.memberName}
                           </p>

@@ -81,7 +81,7 @@ export function KasRekonsiliasiInfo({ sheet }: { sheet: BalanceSheet }) {
   if (!k) return null;
   if (!k.berlaku)
     return (
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-3 text-sm text-muted-foreground">
         Rekonsiliasi dengan saldo rekening kas hanya ditampilkan untuk tanggal
         hari ini atau setelahnya.
       </p>
@@ -97,7 +97,7 @@ export function KasRekonsiliasiInfo({ sheet }: { sheet: BalanceSheet }) {
           Pengaturan &gt; Akuntansi.
         </Alert>
       )}
-      <p className="mt-3 text-sm text-slate-500">
+      <p className="mt-3 text-sm text-muted-foreground">
         Rekonsiliasi kas: buku besar{" "}
         <span className="font-bold text-slate-700 tabular-nums">
           Rp {rp(k.ledger)}

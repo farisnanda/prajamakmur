@@ -25,8 +25,8 @@ export function SettingsTabs({ active }: { active: SettingsTab }) {
           aria-current={tab.key === active ? "page" : undefined}
           className={`shrink-0 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
             tab.key === active
-              ? "border-blue-600 bg-blue-600 text-white"
-              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900"
+              ? "border-blue-600 bg-primary text-white"
+              : "border-border bg-card text-slate-600 hover:border-slate-300 hover:text-slate-900"
           }`}
         >
           {tab.label}

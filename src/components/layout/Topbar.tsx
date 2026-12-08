@@ -32,21 +32,21 @@ export function Topbar({
           {title}
         </h1>
         {subtitle && (
-          <p className="hidden truncate text-sm text-slate-500 sm:block">
+          <p className="hidden truncate text-sm text-muted-foreground sm:block">
             {subtitle}
           </p>
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-slate-200/80 bg-white py-1 pr-1 pl-1 shadow-sm sm:gap-3 sm:pr-1.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white">
+      <div className="flex shrink-0 items-center gap-1 rounded-2xl border border-slate-200/80 bg-card py-1 pr-1 pl-1 shadow-sm sm:gap-3 sm:pr-1.5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-sm font-semibold text-white">
           {initial}
         </div>
         <div className="hidden max-w-[180px] min-w-0 md:block">
           <p className="truncate text-sm leading-tight font-semibold text-slate-900">
             {user.name}
           </p>
-          <p className="truncate text-xs text-slate-500">
+          <p className="truncate text-xs text-muted-foreground">
             {roleLabels[user.role]}
           </p>
         </div>

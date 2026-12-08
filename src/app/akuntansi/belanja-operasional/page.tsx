@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -114,7 +115,7 @@ export default async function Page({
                 : "Data belum valid. Periksa kembali isian Anda."}
           </Alert>
         )}
-        <div className="rounded-2xl bg-blue-600 p-6 text-white">
+        <div className="rounded-2xl bg-primary p-6 text-white">
           <p className="text-sm text-blue-100">Total Belanja Operasional</p>
           <p className="mt-2 text-3xl font-bold">
             {rp(total._sum.amount?.toNumber() ?? 0)}
@@ -124,7 +125,9 @@ export default async function Page({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold">Riwayat Belanja</h3>
-              <p className="text-sm text-slate-500">25 transaksi per halaman</p>
+              <p className="text-sm text-muted-foreground">
+                25 transaksi per halaman
+              </p>
             </div>
             <AccountingEntryModal
               kind="expense"
@@ -188,10 +191,10 @@ export default async function Page({
               Terapkan
             </Button>
           </form>
-          <Table className="mt-5 w-full text-left text-sm">
+          <Table className="mt-5">
             <TableHeader>
-              <TableRow className="border-b text-xs text-slate-400 uppercase">
-                <TableHead className="py-3">Tanggal</TableHead>
+              <TableRow>
+                <TableHead>Tanggal</TableHead>
                 <TableHead>Kategori</TableHead>
                 <TableHead>Sumber Kas</TableHead>
                 <TableHead>Keterangan</TableHead>
@@ -200,8 +203,8 @@ export default async function Page({
             </TableHeader>
             <TableBody>
               {expenses.map((e) => (
-                <TableRow key={e.id} className="border-b">
-                  <TableCell className="py-4">
+                <TableRow key={e.id}>
+                  <TableCell>
                     {new Intl.DateTimeFormat("id-ID").format(e.transactionDate)}
                   </TableCell>
                   <TableCell>{labels[e.category]}</TableCell>
@@ -213,19 +216,14 @@ export default async function Page({
                 </TableRow>
               ))}
               {!expenses.length && (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="py-14 text-center text-slate-400"
-                  >
-                    Belum ada belanja operasional.
-                  </TableCell>
-                </TableRow>
+                <TableEmpty colSpan={5}>
+                  Belum ada belanja operasional.
+                </TableEmpty>
               )}
             </TableBody>
           </Table>
           <div className="mt-5 flex justify-between border-t pt-5">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Halaman {page} dari {pages} · {count} transaksi
             </p>
             <div className="flex gap-2">

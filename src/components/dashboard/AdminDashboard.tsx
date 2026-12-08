@@ -240,7 +240,7 @@ export async function AdminDashboard({
       v: loans.filter((x) => x.status === "FINAL_APPROVED").length,
       c: "bg-violet-500",
     },
-    { l: "Berjalan", v: activeLoans.length, c: "bg-blue-600" },
+    { l: "Berjalan", v: activeLoans.length, c: "bg-primary" },
     {
       l: "Ditolak",
       v: loans.filter((x) => x.status === "REJECTED").length,
@@ -336,7 +336,7 @@ export async function AdminDashboard({
             <div className="flex items-start justify-between">
               <div>
                 <CardTitle>Perkembangan Keuangan 12 Bulan</CardTitle>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-muted-foreground">
                   Simpanan bersih serta arus kas masuk dan keluar
                 </p>
               </div>
@@ -348,7 +348,7 @@ export async function AdminDashboard({
           </Card>
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-4">
             <CardTitle>Pekerjaan Menunggu</CardTitle>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Tindakan yang perlu segera diselesaikan
             </p>
             <div className="mt-5 space-y-3">
@@ -388,7 +388,7 @@ export async function AdminDashboard({
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-5">
             <CardTitle>Komposisi Simpanan</CardTitle>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Saldo bersih per jenis simpanan
             </p>
             <div className="mt-6 space-y-5">
@@ -400,7 +400,7 @@ export async function AdminDashboard({
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-blue-600"
+                      className="h-full rounded-full bg-primary"
                       style={{
                         width: `${totalSavings ? Math.max(2, (x.value / totalSavings) * 100) : 0}%`,
                       }}
@@ -412,7 +412,7 @@ export async function AdminDashboard({
           </Card>
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-7">
             <CardTitle>Kondisi Pinjaman</CardTitle>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Posisi seluruh proses pinjaman
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -420,7 +420,7 @@ export async function AdminDashboard({
                 <div key={x.l} className="rounded-2xl bg-slate-50 p-4">
                   <div className={`mb-4 h-2 w-8 rounded-full ${x.c}`} />
                   <p className="text-2xl font-bold">{x.v}</p>
-                  <p className="mt-1 text-xs text-slate-500">{x.l}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{x.l}</p>
                 </div>
               ))}
             </div>
@@ -436,7 +436,7 @@ export async function AdminDashboard({
           <div className="flex justify-between">
             <div>
               <CardTitle>Aktivitas Simpanan Terbaru</CardTitle>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 Enam transaksi terakhir yang tercatat
               </p>
             </div>
@@ -445,10 +445,10 @@ export async function AdminDashboard({
             </Link>
           </div>
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full min-w-[640px] text-left text-sm">
+            <Table className="min-w-[640px]">
               <TableHeader>
-                <TableRow className="border-b text-xs text-slate-400 uppercase">
-                  <TableHead className="py-3">Anggota</TableHead>
+                <TableRow>
+                  <TableHead>Anggota</TableHead>
                   <TableHead>Jenis</TableHead>
                   <TableHead>Tanggal</TableHead>
                   <TableHead>Transaksi</TableHead>
@@ -457,8 +457,8 @@ export async function AdminDashboard({
               </TableHeader>
               <TableBody>
                 {recentSavings.map((x) => (
-                  <TableRow key={x.id} className="border-b border-slate-50">
-                    <TableCell className="py-4">
+                  <TableRow key={x.id}>
+                    <TableCell>
                       <b>{x.member.name}</b>
                       <p className="text-xs text-slate-400">
                         {x.member.memberNumber}
@@ -513,7 +513,9 @@ function Stat({
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
         <Icon size={21} />
       </div>
-      <p className="mt-4 text-xs font-semibold text-slate-500">{label}</p>
+      <p className="mt-4 text-xs font-semibold text-muted-foreground">
+        {label}
+      </p>
       <p className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums">
         {value}
       </p>
@@ -566,7 +568,7 @@ function Task({
         <Clock3 size={18} className="text-blue-600" />
         {label}
       </span>
-      <b className="rounded-full bg-blue-600 px-3 py-1 text-xs text-white">
+      <b className="rounded-full bg-primary px-3 py-1 text-xs text-white">
         {value}
       </b>
     </Link>
@@ -591,7 +593,7 @@ function TrendChart({
   return (
     <div className="mt-6">
       <div className="flex gap-5 text-xs font-semibold">
-        <Legend c="bg-blue-600" t="Simpanan bersih" />
+        <Legend c="bg-primary" t="Simpanan bersih" />
         <Legend c="bg-emerald-500" t="Kas masuk" />
         <Legend c="bg-orange-500" t="Kas keluar" />
       </div>

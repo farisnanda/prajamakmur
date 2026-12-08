@@ -176,7 +176,7 @@ export function BulkMandatorySavingsForm({
               </FormField>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5">
+            <div className="rounded-3xl border border-border bg-slate-50/70 p-5">
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-3 text-sm text-slate-600">
                   <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
@@ -219,7 +219,7 @@ export function BulkMandatorySavingsForm({
                 </div>
               </div>
 
-              <div className="mt-5 max-h-[360px] overflow-y-auto rounded-2xl border border-slate-200 bg-white">
+              <div className="mt-5 max-h-[360px] overflow-y-auto rounded-2xl border border-border bg-card">
                 {filteredMembers.length ? (
                   <div className="divide-y divide-slate-100">
                     {filteredMembers.map((member) => {
@@ -242,7 +242,7 @@ export function BulkMandatorySavingsForm({
                             <p className="font-bold text-slate-900">
                               {member.name}
                             </p>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                               {member.memberNumber} ·{" "}
                               {employmentLabel[member.employmentStatus]}
                             </p>
@@ -252,7 +252,7 @@ export function BulkMandatorySavingsForm({
                     })}
                   </div>
                 ) : (
-                  <div className="px-6 py-12 text-center text-sm font-medium text-slate-500">
+                  <div className="px-6 py-12 text-center text-sm font-medium text-muted-foreground">
                     Tidak ada anggota yang cocok dengan pencarian.
                   </div>
                 )}
@@ -266,7 +266,7 @@ export function BulkMandatorySavingsForm({
           </div>
 
           <div className="flex items-center justify-between border-t border-slate-100 px-7 py-5">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               {principal
                 ? "Hanya anggota aktif yang belum memiliki simpanan pokok yang ditampilkan."
                 : "Anggota yang sudah tercatat pada periode yang sama akan otomatis dilewati."}

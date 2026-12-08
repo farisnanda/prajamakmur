@@ -29,6 +29,7 @@ import {
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/shared/StatCard";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -264,16 +265,16 @@ function LoanList({
   return (
     <Card>
       <CardTitle>{title}</CardTitle>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         {pending
           ? "Pengajuan yang menunggu tindakan Anda"
           : "Pinjaman yang telah dicairkan"}
       </p>
       <div className="mt-5 overflow-x-auto">
-        <Table className="w-full text-left text-sm">
+        <Table>
           <TableHeader>
-            <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
-              <TableHead className="py-4">Anggota</TableHead>
+            <TableRow>
+              <TableHead>Anggota</TableHead>
               <TableHead>Pinjaman</TableHead>
               <TableHead>Tenor</TableHead>
               <TableHead>{pending ? "Diajukan" : "Angsuran"}</TableHead>
@@ -282,29 +283,26 @@ function LoanList({
           </TableHeader>
           <TableBody>
             {loans.map((loan) => (
-              <TableRow
-                key={loan.id}
-                className="border-b border-slate-50 align-top"
-              >
-                <TableCell className="py-4">
+              <TableRow key={loan.id} className="align-top">
+                <TableCell>
                   <p className="font-bold text-slate-900">{loan.member.name}</p>
                   <p className="text-xs text-slate-400">
                     {loan.member.memberNumber} · {loan.loanNumber}
                   </p>
                 </TableCell>
-                <TableCell className="py-4">
+                <TableCell>
                   <p className="font-bold text-slate-800">
                     {rupiah(loan.principalAmount.toNumber())}
                   </p>
                   <p className="text-xs text-slate-400">{loan.purpose}</p>
                 </TableCell>
-                <TableCell className="py-4">
+                <TableCell>
                   <p className="font-semibold">{loan.tenureMonths} bulan</p>
                   <p className="text-xs text-slate-400">
                     {loan.interestRate.toNumber()}%/tahun
                   </p>
                 </TableCell>
-                <TableCell className="py-4">
+                <TableCell>
                   {pending ? (
                     date(loan.applicationDate)
                   ) : (
@@ -316,7 +314,7 @@ function LoanList({
                     </p>
                   )}
                 </TableCell>
-                <TableCell className="py-4 text-right">
+                <TableCell className="text-right">
                   {action ? (
                     <div className="space-y-2">
                       <form
@@ -330,7 +328,7 @@ function LoanList({
                             name="transferReference"
                             required
                             minLength={3}
-                            className="h-9 w-40 rounded-lg border border-slate-200 px-3 text-xs text-slate-900"
+                            className="h-9 w-40 rounded-lg border border-border px-3 text-xs text-slate-900"
                             placeholder="No. referensi transfer"
                           />
                         )}
@@ -377,14 +375,7 @@ function LoanList({
               </TableRow>
             ))}
             {!loans.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={5}
-                  className="py-12 text-center text-slate-400"
-                >
-                  Tidak ada data yang sesuai.
-                </TableCell>
-              </TableRow>
+              <TableEmpty colSpan={5}>Tidak ada data yang sesuai.</TableEmpty>
             )}
           </TableBody>
         </Table>

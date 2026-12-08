@@ -67,7 +67,7 @@ export function Pagination({
       aria-label="Halaman"
       className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row"
     >
-      <p className="text-sm text-slate-500 tabular-nums">
+      <p className="text-sm text-muted-foreground tabular-nums">
         {total === 0 ? (
           "Tidak ada data"
         ) : (
@@ -91,7 +91,7 @@ export function Pagination({
             <Link
               href={hrefFor(basePath, query, page - 1, pageParam)}
               aria-label="Halaman sebelumnya"
-              className={`${link} border-slate-200 text-slate-600 hover:bg-slate-50`}
+              className={`${link} border-border text-slate-600 hover:bg-slate-50`}
             >
               <ChevronLeft size={16} />
             </Link>
@@ -116,8 +116,8 @@ export function Pagination({
                 aria-current={item === page ? "page" : undefined}
                 className={`${link} tabular-nums ${
                   item === page
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "border-blue-600 bg-primary text-white"
+                    : "border-border text-slate-600 hover:bg-slate-50"
                 }`}
               >
                 {item}
@@ -129,7 +129,7 @@ export function Pagination({
             <Link
               href={hrefFor(basePath, query, page + 1, pageParam)}
               aria-label="Halaman berikutnya"
-              className={`${link} border-slate-200 text-slate-600 hover:bg-slate-50`}
+              className={`${link} border-border text-slate-600 hover:bg-slate-50`}
             >
               <ChevronRight size={16} />
             </Link>

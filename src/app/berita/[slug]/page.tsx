@@ -13,10 +13,10 @@ export default async function Page({
   if (!post || !post.isPublished) notFound();
   return (
     <main className="min-h-screen bg-slate-50">
-      <header className="border-b bg-white">
+      <header className="border-b bg-card">
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
           <Link href="/" className="flex items-center gap-3 font-bold">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-white">
               PM
             </span>
             Praja Makmur
@@ -50,7 +50,7 @@ export default async function Page({
           {post.content}
         </div>
       </article>
-      <footer className="border-t bg-white py-8 text-center text-sm text-slate-500">
+      <footer className="border-t bg-card py-8 text-center text-sm text-muted-foreground">
         © 2026 Koperasi Praja Makmur
       </footer>
     </main>

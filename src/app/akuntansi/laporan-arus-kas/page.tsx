@@ -56,22 +56,22 @@ function Section({
   return (
     <TableBody>
       <TableRow>
-        <TableHead
+        <th
           scope="colgroup"
           colSpan={2}
           className="border-b pt-5 pb-1 text-xs font-bold text-slate-400 uppercase"
         >
           {title}
-        </TableHead>
+        </th>
       </TableRow>
       {lines.map((l) => (
-        <TableRow key={l.accountCode} className="text-slate-600">
-          <TableHead scope="row" className="py-1.5 pr-3 pl-3 font-normal">
+        <TableRow key={l.accountCode}>
+          <th scope="row" className="py-1.5 pr-3 pl-3 font-normal">
             <span className="mr-2 font-mono text-xs text-slate-400">
               {l.accountCode}
             </span>
             {l.name}
-          </TableHead>
+          </th>
           <TableCell className="text-right tabular-nums">
             {rp(l.amount)}
           </TableCell>
@@ -79,15 +79,15 @@ function Section({
       ))}
       {lines.length === 0 && (
         <TableRow>
-          <TableCell colSpan={2} className="py-1.5 pl-3 text-slate-400">
+          <TableCell colSpan={2} className="text-slate-400">
             Tidak ada pergerakan kas.
           </TableCell>
         </TableRow>
       )}
-      <TableRow className="border-t font-bold text-slate-900">
-        <TableHead scope="row" className="py-2 text-left">
+      <TableRow className="font-bold text-slate-900">
+        <th scope="row" className="py-2 text-left">
           {subtotalLabel}
-        </TableHead>
+        </th>
         <TableCell className="text-right tabular-nums">
           {rp(subtotal)}
         </TableCell>
@@ -143,12 +143,12 @@ export default async function Page({
       <PageMain printable>
         <Card bordered={false}>
           <h3 className="text-lg font-bold">Laporan Arus Kas</h3>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Periode {formatDate(dari)} sampai {formatDate(sampai)}
           </p>
 
           <form className="mt-5 flex flex-wrap items-end gap-3 print:hidden">
-            <label className="grid gap-1 text-xs font-bold text-slate-500">
+            <label className="grid gap-1 text-xs font-bold text-muted-foreground">
               Dari tanggal
               <Input
                 name="dari"
@@ -158,7 +158,7 @@ export default async function Page({
                 surface="plain"
               />
             </label>
-            <label className="grid gap-1 text-xs font-bold text-slate-500">
+            <label className="grid gap-1 text-xs font-bold text-muted-foreground">
               Sampai tanggal
               <Input
                 name="sampai"
@@ -189,7 +189,7 @@ export default async function Page({
           )}
 
           <div className="mt-4 overflow-x-auto">
-            <Table className="w-full min-w-[480px] text-left text-sm">
+            <Table className="min-w-[480px]">
               <caption className="sr-only">
                 Arus kas {formatDate(dari)} sampai {formatDate(sampai)}
               </caption>
@@ -226,29 +226,26 @@ export default async function Page({
                 />
               )}
               <TableFooter>
-                <TableRow className="border-t-2 font-bold text-slate-900">
-                  <TableHead scope="row" className="pt-4 text-left">
+                <TableRow className="font-bold text-slate-900">
+                  <th scope="row" className="pt-4 text-left">
                     Kenaikan / (Penurunan) Kas Bersih
-                  </TableHead>
-                  <TableCell className="pt-4 text-right tabular-nums">
+                  </th>
+                  <TableCell className="text-right tabular-nums">
                     {rp(flow.kenaikan)}
                   </TableCell>
                 </TableRow>
-                <TableRow className="text-slate-600">
-                  <TableHead
-                    scope="row"
-                    className="py-1.5 text-left font-normal"
-                  >
+                <TableRow>
+                  <th scope="row" className="py-1.5 text-left font-normal">
                     Saldo kas awal ({formatDate(dari)})
-                  </TableHead>
+                  </th>
                   <TableCell className="text-right tabular-nums">
                     {rp(flow.saldoAwal)}
                   </TableCell>
                 </TableRow>
-                <TableRow className="border-t font-bold text-slate-900">
-                  <TableHead scope="row" className="py-2 text-left">
+                <TableRow className="font-bold text-slate-900">
+                  <th scope="row" className="py-2 text-left">
                     Saldo kas akhir ({formatDate(sampai)})
-                  </TableHead>
+                  </th>
                   <TableCell className="text-right tabular-nums">
                     {rp(flow.saldoAkhir)}
                   </TableCell>

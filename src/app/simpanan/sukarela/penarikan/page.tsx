@@ -27,6 +27,7 @@ import {
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -136,10 +137,10 @@ export default async function Page({
             ]}
           />
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full text-left text-sm">
+            <Table>
               <TableHeader>
-                <TableRow className="border-b text-xs text-slate-400 uppercase">
-                  <TableHead className="py-4">Anggota</TableHead>
+                <TableRow>
+                  <TableHead>Anggota</TableHead>
                   <TableHead>Nominal</TableHead>
                   <TableHead>Rekening</TableHead>
                   <TableHead>Status</TableHead>
@@ -148,28 +149,28 @@ export default async function Page({
               </TableHeader>
               <TableBody>
                 {requests.map((r) => (
-                  <TableRow key={r.id} className="border-b align-top">
-                    <TableCell className="py-4">
+                  <TableRow key={r.id} className="align-top">
+                    <TableCell>
                       <b>{r.member.name}</b>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {r.member.memberNumber} · {r.requestNumber}
                       </p>
                     </TableCell>
-                    <TableCell className="py-4 font-bold">
+                    <TableCell className="font-bold">
                       {rp(r.amount.toNumber())}
                     </TableCell>
-                    <TableCell className="py-4">
+                    <TableCell>
                       {r.bankName} · {r.accountNumber}
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {r.accountHolder}
                       </p>
                     </TableCell>
-                    <TableCell className="py-4">
+                    <TableCell>
                       {r.status === "TRANSFERRED"
                         ? "Sudah Ditransfer"
                         : "Menunggu"}
                     </TableCell>
-                    <TableCell className="py-4 text-right">
+                    <TableCell className="text-right">
                       {r.status === "SUBMITTED" ? (
                         <form
                           data-financial-transaction
@@ -195,7 +196,7 @@ export default async function Page({
                           </Button>
                         </form>
                       ) : (
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted-foreground">
                           {r.transferReference}
                         </span>
                       )}
@@ -203,14 +204,9 @@ export default async function Page({
                   </TableRow>
                 ))}
                 {!requests.length && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={5}
-                      className="py-12 text-center text-slate-400"
-                    >
-                      Tidak ada pengajuan yang sesuai.
-                    </TableCell>
-                  </TableRow>
+                  <TableEmpty colSpan={5}>
+                    Tidak ada pengajuan yang sesuai.
+                  </TableEmpty>
                 )}
               </TableBody>
             </Table>

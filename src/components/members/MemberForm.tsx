@@ -64,7 +64,7 @@ export function MemberForm({
               />
               <span
                 id="member-number-hint"
-                className="mt-1.5 block text-xs text-slate-500"
+                className="mt-1.5 block text-xs text-muted-foreground"
               >
                 Dibuat otomatis saat disimpan, melanjutkan nomor terakhir.
               </span>

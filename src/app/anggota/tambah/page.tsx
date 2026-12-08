@@ -42,7 +42,7 @@ export default async function AddMemberPage({
       <PageMain>
         <Link
           href="/anggota"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-blue-600"
         >
           <ArrowLeft size={17} /> Kembali ke daftar anggota
         </Link>
@@ -55,8 +55,8 @@ export default async function AddMemberPage({
               aria-current={item.key === mode ? "page" : undefined}
               className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
                 item.key === mode
-                  ? "border-blue-600 bg-blue-600 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  ? "border-blue-600 bg-primary text-white"
+                  : "border-border bg-card text-slate-600 hover:border-slate-300"
               }`}
             >
               {item.label}

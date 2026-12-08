@@ -74,7 +74,7 @@ export default async function Page({
         <section className="mt-6 grid grid-cols-2 gap-6">
           <Card padding="none" bordered={false} className="p-7">
             <h3 className="text-lg font-bold">Ajukan Penarikan</h3>
-            <p className="mb-6 text-sm text-slate-500">
+            <p className="mb-6 text-sm text-muted-foreground">
               Dana akan diverifikasi dan ditransfer Bendahara.
             </p>
             <WithdrawalRequestForm max={available} />
@@ -87,7 +87,7 @@ export default async function Page({
                   <div className="flex justify-between">
                     <div>
                       <b>{rp(r.amount.toNumber())}</b>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {r.requestNumber}
                       </p>
                     </div>
@@ -100,7 +100,7 @@ export default async function Page({
                     </span>
                   </div>
                   {r.transferReference && (
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       Ref: {r.transferReference}
                     </p>
                   )}

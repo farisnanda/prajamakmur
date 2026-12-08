@@ -90,7 +90,7 @@ export default async function Page({
               </span>
               <div>
                 <h3 className="font-bold">Tambah Berita</h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted-foreground">
                   Publikasikan kegiatan terbaru
                 </p>
               </div>
@@ -147,7 +147,7 @@ export default async function Page({
           </Card>
           <Card className="xl:col-span-7">
             <h3 className="font-bold">Berita Terbit</h3>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               {total.toLocaleString("id-ID")} berita dan kegiatan
             </p>
             <ListFilters
@@ -174,7 +174,7 @@ export default async function Page({
                       }).format(post.eventDate)}
                     </p>
                     <h4 className="mt-1 truncate font-bold">{post.title}</h4>
-                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                    <p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
                       {post.excerpt}
                     </p>
                     <Link

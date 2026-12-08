@@ -10,7 +10,7 @@ export function TableEmpty({
 }) {
   return (
     <TableRow>
-      <TableCell colSpan={colSpan} className="py-12 text-center text-slate-400">
+      <TableCell colSpan={colSpan} className="text-center text-slate-400">
         {children}
       </TableCell>
     </TableRow>

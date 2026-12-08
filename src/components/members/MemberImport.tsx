@@ -28,13 +28,13 @@ export function MemberImport() {
           htmlFor="member-file"
           className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center transition-colors hover:border-blue-400 hover:bg-blue-50/40 has-[:focus-visible]:border-blue-500"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-card text-blue-600 shadow-sm">
             {fileName ? <FileSpreadsheet size={24} /> : <Upload size={24} />}
           </span>
           <span className="text-sm font-semibold text-slate-800">
             {fileName || "Pilih file Excel (.xlsx)"}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-muted-foreground">
             Maksimal 500 baris dan 2 MB. Gunakan template agar kolom sesuai.
           </span>
           <input
@@ -60,7 +60,7 @@ export function MemberImport() {
             <span className="block font-semibold text-slate-900">
               Buat akun login untuk anggota yang punya NIP/NI
             </span>
-            <span className="mt-0.5 block text-slate-500">
+            <span className="mt-0.5 block text-muted-foreground">
               Login dengan NIP/NI. Kata sandi awal sama dengan NIP/NI, dan
               anggota wajib menggantinya saat masuk pertama kali.
             </span>
@@ -153,7 +153,7 @@ export function MemberImport() {
         >
           <Download size={16} /> Unduh template
         </a>
-        <p className="mt-5 text-xs leading-relaxed text-slate-500">
+        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
           Wajib diisi: Nama dan Status Kepegawaian. Nomor Anggota dikosongkan
           saja, nanti dibuat otomatis berurutan. NIK boleh kosong dan dilengkapi
           nanti oleh anggota atau pengurus. Isi NIP/NI agar akun login ikut

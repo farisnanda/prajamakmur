@@ -38,7 +38,7 @@ export function ProfileForm({
             {err("nik")}
           </span>
         ) : (
-          <span className="mt-1.5 block text-xs font-normal text-slate-500">
+          <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
             Lengkapi NIK Anda jika belum terisi.
           </span>
         )}

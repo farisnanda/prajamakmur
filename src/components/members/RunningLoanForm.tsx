@@ -67,7 +67,7 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <Label>
           Jumlah pinjaman (pokok)
-          <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
+          <div className="mt-2 flex h-12 items-center rounded-xl border border-border bg-card focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
             <span className="pl-4 text-slate-400">Rp</span>
             <input
               name="principalAmount"
@@ -121,7 +121,7 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
             surface="plain"
             className="mt-2 font-normal"
           />
-          <span className="mt-1.5 block text-xs font-normal text-slate-500">
+          <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
             Bulan angsuran ke-1 jatuh tempo.
           </span>
           {err("startMonth") && (
@@ -144,7 +144,7 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
             surface="plain"
             className="mt-2 font-normal"
           />
-          <span className="mt-1.5 block text-xs font-normal text-slate-500">
+          <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
             Jumlah angsuran yang sudah lunas sampai hari ini. Isi 0 jika belum
             ada.
           </span>

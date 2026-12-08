@@ -23,6 +23,7 @@ import { Card } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const SIZE = 25,
   labels = { POKOK: "Pokok", WAJIB: "Wajib", SUKARELA: "Sukarela" };
@@ -171,7 +172,9 @@ export async function SavingsLedger({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold">Transaksi {title}</h3>
-              <p className="text-sm text-slate-500">25 transaksi per halaman</p>
+              <p className="text-sm text-muted-foreground">
+                25 transaksi per halaman
+              </p>
             </div>
             {type === "WAJIB" ? (
               <BulkMandatorySavingsForm members={members} />
@@ -237,10 +240,10 @@ export async function SavingsLedger({
             <Button variant="dark">Terapkan</Button>
           </form>
           <div className="mt-6 overflow-x-auto">
-            <Table className="w-full text-left text-sm">
+            <Table>
               <TableHeader>
-                <TableRow className="border-b text-xs text-slate-400 uppercase">
-                  <TableHead className="py-4">Anggota</TableHead>
+                <TableRow>
+                  <TableHead>Anggota</TableHead>
                   <TableHead>Tanggal</TableHead>
                   <TableHead>Jenis</TableHead>
                   <TableHead>Transaksi</TableHead>
@@ -250,8 +253,8 @@ export async function SavingsLedger({
               </TableHeader>
               <TableBody>
                 {transactions.map((t) => (
-                  <TableRow key={t.id} className="border-b">
-                    <TableCell className="py-4">
+                  <TableRow key={t.id}>
+                    <TableCell>
                       <b>{t.member.name}</b>
                       <p className="text-xs text-slate-400">
                         {t.member.memberNumber}
@@ -275,20 +278,13 @@ export async function SavingsLedger({
                   </TableRow>
                 ))}
                 {!transactions.length && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className="py-14 text-center text-slate-400"
-                    >
-                      Belum ada transaksi.
-                    </TableCell>
-                  </TableRow>
+                  <TableEmpty colSpan={6}>Belum ada transaksi.</TableEmpty>
                 )}
               </TableBody>
             </Table>
           </div>
           <div className="mt-5 flex justify-between border-t pt-5">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Halaman {page} dari {pages} · {count} transaksi
             </p>
             <div className="flex gap-2">

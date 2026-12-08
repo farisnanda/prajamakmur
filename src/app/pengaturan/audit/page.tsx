@@ -25,6 +25,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const stamp = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "medium",
@@ -86,7 +87,7 @@ export default async function Page({
 
         <Card>
           <CardTitle>Riwayat aksi</CardTitle>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             {total.toLocaleString("id-ID")} catatan
           </p>
           <ListFilters
@@ -106,10 +107,10 @@ export default async function Page({
             ]}
           />
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full min-w-[820px] text-left text-sm">
+            <Table className="min-w-[820px]">
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs tracking-wider text-slate-400 uppercase">
-                  <TableHead className="py-3">Waktu</TableHead>
+                <TableRow>
+                  <TableHead>Waktu</TableHead>
                   <TableHead>Pelaku</TableHead>
                   <TableHead>Aksi</TableHead>
                   <TableHead>Keterangan</TableHead>
@@ -117,11 +118,8 @@ export default async function Page({
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow
-                    key={row.id}
-                    className="border-b border-slate-50 align-top text-slate-600"
-                  >
-                    <TableCell className="py-3.5 whitespace-nowrap">
+                  <TableRow key={row.id} className="align-top">
+                    <TableCell className="whitespace-nowrap">
                       {stamp.format(row.createdAt)}
                     </TableCell>
                     <TableCell>
@@ -141,14 +139,9 @@ export default async function Page({
                   </TableRow>
                 ))}
                 {!rows.length && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={4}
-                      className="py-12 text-center text-slate-400"
-                    >
-                      Belum ada catatan yang sesuai.
-                    </TableCell>
-                  </TableRow>
+                  <TableEmpty colSpan={4}>
+                    Belum ada catatan yang sesuai.
+                  </TableEmpty>
                 )}
               </TableBody>
             </Table>

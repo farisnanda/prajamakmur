@@ -58,7 +58,7 @@ export function ChangePasswordForm() {
           required
           className="mt-2 font-normal"
         />
-        <span className="mt-1.5 block text-xs font-normal text-slate-500">
+        <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
           Minimal 8 karakter dan bukan NIP/NI atau NIK Anda.
         </span>
       </Label>
@@ -89,7 +89,7 @@ export function ChangePasswordForm() {
 
       <button
         disabled={pending || state.ok}
-        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-300"
+        className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-300"
       >
         {(pending || state.ok) && (
           <LoaderCircle size={18} className="animate-spin" />

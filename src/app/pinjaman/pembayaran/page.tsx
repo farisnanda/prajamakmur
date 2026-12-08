@@ -32,6 +32,7 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { StatCard } from "@/components/shared/StatCard";
 import { Input } from "@/components/ui/input";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const PAGE_SIZE = 25;
 const rupiah = (value: number) =>
@@ -247,11 +248,11 @@ export default async function LoanPaymentsPage({
           <div className="flex items-center justify-between">
             <div>
               <CardTitle>Daftar Anggota yang Memiliki Kewajiban</CardTitle>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 Maksimal 25 peminjam per halaman
               </p>
             </div>
-            <form className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4">
+            <form className="flex h-11 items-center gap-2 rounded-xl border border-border bg-slate-50 px-4">
               <Search size={17} className="text-slate-400" />
               <input
                 name="q"
@@ -266,7 +267,7 @@ export default async function LoanPaymentsPage({
             <LoanPaymentsTable borrowers={borrowers} />
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Halaman {page} dari {totalPages} · {totalBorrowers} peminjam
             </p>
             <div className="flex gap-2">
@@ -283,7 +284,7 @@ export default async function LoanPaymentsPage({
           <div className="flex items-center justify-between gap-4">
             <div>
               <h3 className="text-lg font-bold">Riwayat Pembayaran Pinjaman</h3>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {bulanFilter
                   ? `Transaksi pembayaran pada periode ${bulanFilter}`
                   : "10 transaksi pembayaran terakhir beserta tanggal pencatatan"}
@@ -304,7 +305,7 @@ export default async function LoanPaymentsPage({
               {bulanFilter && (
                 <Link
                   href={`/pinjaman/pembayaran${keyword ? `?q=${encodeURIComponent(keyword)}` : ""}`}
-                  className="text-xs font-bold text-slate-500"
+                  className="text-xs font-bold text-muted-foreground"
                 >
                   Reset
                 </Link>
@@ -312,7 +313,7 @@ export default async function LoanPaymentsPage({
             </form>
           </div>
           <div className="mt-5 overflow-x-auto">
-            <Table className="w-full text-left text-sm">
+            <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Tanggal</TableHead>
@@ -361,15 +362,10 @@ export default async function LoanPaymentsPage({
                   </TableRow>
                 ))}
                 {!recentPayments.length && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={7}
-                      className="py-12 text-center text-slate-400"
-                    >
-                      Tidak ada transaksi pembayaran
-                      {bulanFilter ? ` pada periode ${bulanFilter}.` : "."}
-                    </TableCell>
-                  </TableRow>
+                  <TableEmpty colSpan={7}>
+                    Tidak ada transaksi pembayaran
+                    {bulanFilter ? ` pada periode ${bulanFilter}.` : "."}
+                  </TableEmpty>
                 )}
               </TableBody>
             </Table>

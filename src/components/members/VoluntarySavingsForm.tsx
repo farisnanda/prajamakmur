@@ -33,7 +33,7 @@ export function VoluntarySavingsForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <Label>
           Saldo simpanan sukarela
-          <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
+          <div className="mt-2 flex h-12 items-center rounded-xl border border-border bg-card focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
             <span className="pl-4 text-slate-400">Rp</span>
             <input
               name="amount"
@@ -61,7 +61,7 @@ export function VoluntarySavingsForm({
             surface="plain"
             className="mt-2 font-normal"
           />
-          <span className="mt-1.5 block text-xs font-normal text-slate-500">
+          <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
             Tanggal saldo ini berlaku (mis. akhir bulan data Excel).
           </span>
           {err("transactionDate") && (

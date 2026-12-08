@@ -80,7 +80,7 @@ export function MandatorySavingsForm({
         </Label>
         <Label>
           Per bulan
-          <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
+          <div className="mt-2 flex h-12 items-center rounded-xl border border-border bg-card focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
             <span className="pl-4 text-slate-400">Rp</span>
             <input
               name="amount"

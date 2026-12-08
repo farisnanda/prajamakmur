@@ -165,19 +165,19 @@ export function AppSidebar() {
       <aside
         id="app-sidebar"
         aria-label="Navigasi utama"
-        className={`fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col border-r border-slate-200/80 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col border-r border-slate-200/80 bg-card transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         <div className="flex h-16 shrink-0 items-center gap-3 px-6 lg:h-20">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-[13px] font-bold tracking-tight text-white shadow-sm shadow-blue-600/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-[13px] font-bold tracking-tight text-white shadow-sm shadow-blue-600/30">
             PM
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] leading-tight font-semibold text-slate-900">
               Praja Makmur
             </p>
-            <p className="text-xs text-slate-500">Koperasi Digital</p>
+            <p className="text-xs text-muted-foreground">Koperasi Digital</p>
           </div>
           <button
             type="button"
@@ -307,7 +307,7 @@ function SidebarGroup({
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="my-1 ml-[21px] space-y-0.5 border-l border-slate-200 pl-3">
+          <div className="my-1 ml-[21px] space-y-0.5 border-l border-border pl-3">
             {group.children.map((child) => {
               const childActive = pathname === child.href;
               return (
@@ -318,8 +318,8 @@ function SidebarGroup({
                   aria-current={childActive ? "page" : undefined}
                   className={`relative flex h-9 items-center rounded-lg px-3 text-[13px] transition-colors ${
                     childActive
-                      ? "bg-blue-50 font-semibold text-blue-700 before:absolute before:-left-[13px] before:h-5 before:w-0.5 before:rounded-full before:bg-blue-600"
-                      : "font-medium text-slate-500 hover:bg-slate-100/70 hover:text-slate-900"
+                      ? "bg-blue-50 font-semibold text-blue-700 before:absolute before:-left-[13px] before:h-5 before:w-0.5 before:rounded-full before:bg-primary"
+                      : "font-medium text-muted-foreground hover:bg-slate-100/70 hover:text-slate-900"
                   }`}
                 >
                   {child.title}

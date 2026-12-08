@@ -52,8 +52,8 @@ function Side({
   total: string;
 }) {
   return (
-    <Table className="w-full text-left text-sm">
-      <caption className="pb-2 text-left text-xs font-bold tracking-wide text-slate-500 uppercase">
+    <Table>
+      <caption className="pb-2 text-left text-xs font-bold tracking-wide text-muted-foreground uppercase">
         {caption}
       </caption>
       <TableHeader className="sr-only">
@@ -65,17 +65,17 @@ function Side({
       {groupLines(lines).map((g) => (
         <TableBody key={g.title}>
           <TableRow>
-            <TableHead
+            <th
               scope="colgroup"
               colSpan={2}
               className="border-b pt-4 pb-1 text-xs font-bold text-slate-400 uppercase"
             >
               {g.title}
-            </TableHead>
+            </th>
           </TableRow>
           {g.lines.map((l) => (
-            <TableRow key={l.code} className="text-slate-600">
-              <TableHead scope="row" className="py-1.5 pr-3 font-normal">
+            <TableRow key={l.code}>
+              <th scope="row" className="py-1.5 pr-3 font-normal">
                 <span className="mr-2 font-mono text-xs text-slate-400">
                   {l.code}
                 </span>
@@ -85,7 +85,7 @@ function Side({
                     (berjalan sampai tanggal ini)
                   </span>
                 )}
-              </TableHead>
+              </th>
               <TableCell
                 className={`text-right tabular-nums ${l.amount.lt(0) ? "text-red-600" : ""}`}
               >
@@ -96,13 +96,11 @@ function Side({
         </TableBody>
       ))}
       <TableFooter>
-        <TableRow className="border-t-2 font-bold text-slate-900">
-          <TableHead scope="row" className="pt-3 text-left">
+        <TableRow className="font-bold text-slate-900">
+          <th scope="row" className="pt-3 text-left">
             {totalLabel}
-          </TableHead>
-          <TableCell className="pt-3 text-right tabular-nums">
-            {total}
-          </TableCell>
+          </th>
+          <TableCell className="text-right tabular-nums">{total}</TableCell>
         </TableRow>
       </TableFooter>
     </Table>
@@ -142,10 +140,12 @@ export default async function Page({
           <h3 className="text-lg font-bold">
             Neraca Koperasi (Unit Simpan Pinjam)
           </h3>
-          <p className="text-sm text-slate-500">Per {formatDate(tanggal)}</p>
+          <p className="text-sm text-muted-foreground">
+            Per {formatDate(tanggal)}
+          </p>
 
           <form className="mt-5 flex flex-wrap items-end gap-3 print:hidden">
-            <label className="grid gap-1 text-xs font-bold text-slate-500">
+            <label className="grid gap-1 text-xs font-bold text-muted-foreground">
               Per tanggal
               <Input
                 name="tanggal"
@@ -201,14 +201,14 @@ export default async function Page({
               total={rp(sheet.totalKewajibanEkuitas)}
             />
           </div>
-          <p className="mt-6 text-sm text-slate-500">
+          <p className="mt-6 text-sm text-muted-foreground">
             Total kas dan bank (1101 + 1102):{" "}
             <span className="font-bold text-slate-700 tabular-nums">
               Rp {rp(kas)}
             </span>
             . Nilai dalam kurung (merah) mengurangi total.
           </p>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-muted-foreground">
             SHU Neraca dihitung dari jurnal dan mencakup kas manual
             masuk/keluar; Hasil Usaha dari pendapatan &amp; belanja operasional.
           </p>
