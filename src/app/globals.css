@@ -1,30 +1,21 @@
 @import "tailwindcss";
+@import "../styles/landing.css";
 
-/* ------------------------------------------------------------------
+/* ==================================================================
    Praja Makmur design tokens
-   Mood: trust, calm, clarity (financial co-op for civil servants).
-   One accent (refined royal blue) + neutral slate. Status colours
-   (emerald / amber / red) keep Tailwind's defaults.
-   ------------------------------------------------------------------ */
-:root {
-  --background: oklch(0.985 0.003 260);
-  --foreground: oklch(0.21 0.02 262);
+   ------------------------------------------------------------------
+   Satu-satunya tempat warna, radius, bayangan dan font didefinisikan.
+   Untuk merombak tampilan cukup ubah nilai di file ini:
+     1. Palet merek       -> --color-blue-* / --color-slate-50 (@theme)
+     2. Token semantik    -> --primary, --border, --ring, ... (:root)
+     3. Bentuk & bayangan -> --radius-*, --shadow-* (@theme)
+   Komponen di src/components/ui memakai token semantik (bg-primary,
+   text-muted-foreground, ...); halaman memakai palet slate/blue yang
+   nilainya juga berasal dari token di bawah.
+   ================================================================== */
 
-  --sidebar-width: 280px;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
+/* ---- Palet merek (mengganti skala bawaan Tailwind) ---- */
 @theme {
-  /* Brand accent: deeper and calmer than stock Tailwind blue, so every
-     existing bg-blue-*, text-blue-* and ring-blue-* in the app shifts
-     together. 600 is the primary action colour (AA with white text). */
   --color-blue-50: oklch(0.972 0.013 262);
   --color-blue-100: oklch(0.938 0.028 262);
   --color-blue-200: oklch(0.882 0.054 262);
@@ -37,19 +28,97 @@
   --color-blue-900: oklch(0.31 0.098 264);
   --color-blue-950: oklch(0.225 0.07 265);
 
-  /* Page canvas: a hair cooler than stock slate-50 so white cards lift. */
+  /* Kanvas halaman: sedikit lebih dingin dari slate-50 bawaan. */
   --color-slate-50: oklch(0.977 0.004 260);
 
-  /* Shared card radius (was a mix of 24px / 28px). */
+  /* Bentuk */
   --radius-card: 1.25rem;
 
-  /* Softer, layered elevation. */
+  /* Bayangan berlapis yang lembut */
   --shadow-sm: 0 1px 2px oklch(0.25 0.03 262 / 0.04),
     0 1px 3px oklch(0.25 0.03 262 / 0.04);
   --shadow-md: 0 2px 4px oklch(0.25 0.03 262 / 0.04),
     0 8px 24px -6px oklch(0.25 0.03 262 / 0.1);
 }
 
+/* ---- Token semantik (nama standar shadcn/ui) ---- */
+:root {
+  --background: oklch(0.985 0.003 260);
+  --foreground: oklch(0.21 0.02 262);
+
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  --primary: var(--color-blue-600);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--color-slate-900);
+  --secondary-foreground: oklch(1 0 0);
+
+  --muted: var(--color-slate-100);
+  --muted-foreground: var(--color-slate-500);
+  --accent: var(--color-blue-50);
+  --accent-foreground: var(--color-blue-700);
+
+  --destructive: var(--color-red-600);
+  --destructive-foreground: oklch(1 0 0);
+
+  --border: var(--color-slate-200);
+  --input: var(--color-slate-200);
+  --ring: var(--color-blue-500);
+
+  /* Status */
+  --success: var(--color-emerald-600);
+  --success-soft: var(--color-emerald-50);
+  --success-soft-foreground: var(--color-emerald-700);
+  --warning: var(--color-amber-600);
+  --warning-soft: var(--color-amber-50);
+  --warning-soft-foreground: var(--color-amber-900);
+  --danger-soft: var(--color-red-50);
+  --danger-soft-foreground: var(--color-red-700);
+
+  /* Tata letak */
+  --sidebar-width: 280px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --spacing-sidebar: var(--sidebar-width);
+}
+
+/* ---- Dasar (sengaja di luar @layer agar menang atas utilitas, seperti sebelumnya) ---- */
 body {
   background: var(--background);
   color: var(--foreground);
@@ -65,9 +134,9 @@ h3 {
   text-wrap: balance;
 }
 
-/* Clear, consistent keyboard focus across the whole app. */
+/* Fokus keyboard konsisten di seluruh aplikasi. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--color-blue-500);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
   border-radius: 0.5rem;
 }
@@ -77,78 +146,7 @@ h3 {
   color: var(--color-blue-900);
 }
 
-/* ------------------------------------------------------------------
-   Shared data tables. Filters, search, pagination and actions remain
-   page-owned. Numbers line up via tabular figures.
-   ------------------------------------------------------------------ */
-main table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  color: var(--color-slate-600);
-  font-variant-numeric: tabular-nums;
-}
-
-main table thead th {
-  background: var(--color-slate-50);
-  border-block: 1px solid var(--color-slate-200);
-  padding: 0.75rem 1rem;
-  color: var(--color-slate-500);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  line-height: 1.25rem;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-main table thead th:first-child {
-  border-left: 1px solid var(--color-slate-200);
-  border-radius: 0.75rem 0 0 0.75rem;
-}
-
-main table thead th:last-child {
-  border-right: 1px solid var(--color-slate-200);
-  border-radius: 0 0.75rem 0.75rem 0;
-}
-
-main table tbody td {
-  border-bottom: 1px solid var(--color-slate-100);
-  padding: 0.875rem 1rem;
-  vertical-align: middle;
-  transition: background-color 160ms ease;
-}
-
-main table tbody tr:hover td {
-  background-color: var(--color-blue-50);
-}
-
-main table tbody tr:last-child td {
-  border-bottom-color: transparent;
-}
-
-main table tbody td:first-child {
-  border-radius: 0.625rem 0 0 0.625rem;
-}
-
-main table tbody td:last-child {
-  border-radius: 0 0.625rem 0.625rem 0;
-}
-
-main table tbody b,
-main table tbody strong {
-  color: var(--color-slate-900);
-  font-weight: 600;
-}
-
-/* Money and counters read best with aligned digits. */
-.tabular-nums,
-main [class*="text-2xl"],
-main [class*="text-3xl"] {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Mobile navigation drawer (sidebar) */
+/* Drawer navigasi mobile mengunci scroll body. */
 @media (max-width: 1023px) {
   body[data-nav-open="true"] {
     overflow: hidden;
@@ -161,334 +159,4 @@ main [class*="text-3xl"] {
   *::after {
     transition-duration: 0.01ms !important;
   }
-}
-
-
-/* ------------------------------------------------------------------
-   Public landing page. One restrained motion: the hero enters once on
-   load; nothing else moves on scroll. Everything is static under reduced motion.
-   ------------------------------------------------------------------ */
-@keyframes landing-rise {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.landing-page .landing-hero > * {
-  animation: landing-rise 0.9s var(--ease-out) both;
-}
-.landing-page .landing-hero > *:nth-child(2) {
-  animation-delay: 0.12s;
-}
-
-.landing-page .landing-card {
-  transition:
-    transform 0.4s var(--ease-out),
-    box-shadow 0.4s var(--ease-out),
-    border-color 0.4s var(--ease-out);
-}
-@media (hover: hover) {
-  .landing-page .landing-card:hover {
-    transform: translateY(-2px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-page *,
-  .landing-page *::before,
-  .landing-page *::after {
-    animation: none !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-html:has(.landing-page) {
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
-}
-
-/* Landing loan simulator sliders */
-.landing-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--color-blue-600) var(--fill, 50%),
-    var(--color-slate-200) var(--fill, 50%)
-  );
-  cursor: pointer;
-}
-.landing-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: white;
-  border: 2px solid var(--color-blue-600);
-  box-shadow: 0 2px 6px oklch(0.25 0.03 262 / 0.2);
-  transition: transform 150ms var(--ease-out);
-}
-.landing-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: white;
-  border: 2px solid var(--color-blue-600);
-  box-shadow: 0 2px 6px oklch(0.25 0.03 262 / 0.2);
-}
-.landing-range:active::-webkit-slider-thumb {
-  transform: scale(1.12);
-}
-
-/* FAQ disclosure */
-.landing-faq summary::-webkit-details-marker {
-  display: none;
-}
-.landing-faq[open] .landing-faq-icon {
-  transform: rotate(45deg);
-}
-
-/* ------------------------------------------------------------------
-   Landing hover layer (inspired by lue.studio): soft glass-like buttons
-   whose inner glow strengthens on hover, surfaces that fade in a faint
-   tint, an underline that draws, a rule that draws across a card, and
-   media that zooms 2% inside an inside-border frame. 0.4s ease; the
-   press answers in 0.2s. Pointer devices only; rests under reduced
-   motion.
-   ------------------------------------------------------------------ */
-.landing-page {
-  --lp-ease: ease;
-}
-
-.landing-page .lp-btn {
-  position: relative;
-  isolation: isolate;
-  transition:
-    box-shadow 0.4s var(--lp-ease),
-    background-color 0.4s var(--lp-ease),
-    border-color 0.4s var(--lp-ease),
-    color 0.4s var(--lp-ease),
-    scale 0.2s var(--lp-ease);
-}
-.landing-page .lp-btn:active {
-  scale: 0.97;
-}
-
-.landing-page .lp-btn-primary {
-  background-color: var(--color-blue-600);
-  color: white;
-  box-shadow:
-    inset 0 -12px 16px oklch(1 0 0 / 0.06),
-    inset 0 4px 16px oklch(1 0 0 / 0.14),
-    inset 0 0.75px 0.25px oklch(1 0 0 / 0.14),
-    inset 0 0.25px 0.25px oklch(1 0 0 / 0.32),
-    0 10px 10px oklch(0.3 0.12 262 / 0.1),
-    0 3px 6px oklch(0.3 0.12 262 / 0.16),
-    0 0 0 0.75px oklch(0.4 0.15 262 / 0.7);
-}
-.landing-page .lp-btn-ghost {
-  border: 1px solid var(--color-slate-200);
-  background-color: white;
-  color: var(--color-slate-700);
-  box-shadow: inset 0 4px 16px oklch(0.6 0.02 262 / 0), 0 1px 2px oklch(0.25 0.03 262 / 0.04);
-}
-.landing-page .lp-btn-light {
-  background-color: white;
-  color: var(--color-slate-950);
-  box-shadow: inset 0 -12px 16px oklch(0.5 0.02 262 / 0.05), 0 6px 14px oklch(0 0 0 / 0.18);
-}
-.landing-page .lp-btn-outline {
-  border: 1px solid oklch(1 0 0 / 0.25);
-  color: white;
-}
-
-@media (hover: hover) {
-  .landing-page .lp-btn-primary:hover {
-    background-color: var(--color-blue-500);
-    box-shadow:
-      inset 0 -12px 16px oklch(1 0 0 / 0.08),
-      inset 0 6px 20px oklch(1 0 0 / 0.26),
-      inset 0 0.75px 0.25px oklch(1 0 0 / 0.2),
-      inset 0 0.25px 0.25px oklch(1 0 0 / 0.4),
-      0 23px 14px oklch(0.3 0.12 262 / 0.1),
-      0 10px 10px oklch(0.3 0.12 262 / 0.14),
-      0 3px 6px oklch(0.3 0.12 262 / 0.16),
-      0 0 0 0.75px oklch(0.4 0.15 262 / 0.7);
-  }
-  .landing-page .lp-btn-ghost:hover {
-    background-color: var(--color-slate-50);
-    border-color: var(--color-slate-300);
-    box-shadow: inset 0 4px 16px oklch(0.6 0.02 262 / 0.1), 0 1px 2px oklch(0.25 0.03 262 / 0.04);
-  }
-  .landing-page .lp-btn-light:hover {
-    box-shadow: inset 0 -12px 16px oklch(0.5 0.02 262 / 0.1), 0 16px 24px oklch(0 0 0 / 0.22);
-  }
-  .landing-page .lp-btn-outline:hover {
-    background-color: oklch(1 0 0 / 0.12);
-    border-color: oklch(1 0 0 / 0.45);
-  }
-}
-
-/* Underline that draws from the left */
-.landing-page .lp-link {
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  padding-bottom: 2px;
-  transition:
-    background-size 0.4s var(--lp-ease),
-    color 0.4s var(--lp-ease);
-}
-@media (hover: hover) {
-  .landing-page .lp-link:hover {
-    background-size: 100% 1px;
-  }
-}
-
-/* A faint tint fades in behind a row or card */
-.landing-page .lp-surface {
-  border-radius: 1rem;
-  transition: background-color 0.4s var(--lp-ease);
-}
-@media (hover: hover) {
-  .landing-page .lp-surface:hover {
-    background-color: oklch(0.25 0.03 262 / 0.035);
-  }
-}
-
-.landing-page .lp-rule.lp-surface {
-  border-radius: 0 0 1rem 1rem;
-}
-
-/* A rule that draws across the top of a card */
-.landing-page .lp-rule {
-  position: relative;
-}
-.landing-page .lp-rule::before,
-.landing-page .lp-rule::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 1px;
-  background: var(--color-slate-200);
-}
-.landing-page .lp-rule::after {
-  height: 2px;
-  background: var(--color-blue-600);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s var(--ease-out);
-}
-@media (hover: hover) {
-  .landing-page .lp-rule:hover::after {
-    transform: scaleX(1);
-  }
-}
-
-/* Media: inside border, image zooms 2% */
-.landing-page .lp-media {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0.875rem;
-  background: var(--color-slate-100);
-}
-.landing-page .lp-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px oklch(0.25 0.03 262 / 0.08);
-  pointer-events: none;
-}
-.landing-page .lp-media img {
-  transition: transform 0.6s var(--lp-ease);
-}
-@media (hover: hover) {
-  .landing-page .group:hover .lp-media img,
-  .landing-page .lp-media:hover img {
-    transform: scale(1.02);
-  }
-}
-
-/* Step number fills with the accent */
-.landing-page .lp-step {
-  transition:
-    background-color 0.4s var(--lp-ease),
-    border-color 0.4s var(--lp-ease),
-    color 0.4s var(--lp-ease);
-}
-@media (hover: hover) {
-  .landing-page .group:hover .lp-step {
-    background-color: var(--color-blue-600);
-    border-color: var(--color-blue-600);
-    color: white;
-  }
-}
-
-/* A small arrow moves on hover */
-.landing-page .lp-arrow {
-  transition: transform 0.4s var(--lp-ease);
-}
-@media (hover: hover) {
-  .landing-page .group:hover .lp-arrow {
-    transform: translate(2px, -2px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-page .lp-btn,
-  .landing-page .lp-link,
-  .landing-page .lp-surface,
-  .landing-page .lp-rule::after,
-  .landing-page .lp-media img,
-  .landing-page .lp-step,
-  .landing-page .lp-arrow {
-    transition: none !important;
-  }
-}
-
-/* Secondary hero button over the hero photo (dark overlay, white text) */
-.landing-page .lp-btn-on-photo {
-  background-color: oklch(1 0 0 / 0.1);
-  border-color: oklch(1 0 0 / 0.35);
-  color: white;
-  box-shadow: none;
-}
-@media (hover: hover) {
-  .landing-page .lp-btn-on-photo:hover {
-    background-color: oklch(1 0 0 / 0.2);
-    border-color: oklch(1 0 0 / 0.6);
-  }
-}
-
-/* Hero photo: fades in slowly while settling from a slight zoom */
-@keyframes landing-photo-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes landing-photo-settle {
-  from {
-    transform: scale(1.07);
-  }
-  to {
-    transform: scale(1);
-  }
-}
-.landing-page .landing-hero > .landing-photo {
-  animation: landing-photo-fade 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.landing-page .landing-photo-img {
-  animation: landing-photo-settle 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

@@ -1,10 +1,5 @@
-import {
-  BadgeCheck,
-  Banknote,
-  CalendarClock,
-  Clock3,
-  Landmark,
-} from "lucide-react";
+import { BadgeCheck, Banknote, CalendarClock, Clock3 } from "lucide-react";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import {
@@ -22,6 +17,19 @@ import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
 import { clampPage, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/shared/StatCard";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -38,6 +46,7 @@ export default async function LoansPage({
   searchParams: Promise<{
     success?: string;
     error?: string;
+    code?: string;
     required?: string;
     available?: string;
     q?: string;
@@ -88,26 +97,35 @@ export default async function LoansPage({
         OR: [
           { loanNumber: { contains: search, mode: "insensitive" as const } },
           { purpose: { contains: search, mode: "insensitive" as const } },
-          { member: { name: { contains: search, mode: "insensitive" as const } } },
-          { member: { memberNumber: { contains: search, mode: "insensitive" as const } } },
+          {
+            member: {
+              name: { contains: search, mode: "insensitive" as const },
+            },
+          },
+          {
+            member: {
+              memberNumber: { contains: search, mode: "insensitive" as const },
+            },
+          },
         ],
       }
     : {};
   const queueWhere = { status: queueStatus, ...searchWhere } as const;
   const activeWhere = { status: "ACTIVE", ...searchWhere } as const;
-  const [queueTotal, activeTotal, activeAll, cash, reserved] = await Promise.all([
-    prisma.loan.count({ where: queueWhere }),
-    prisma.loan.count({ where: activeWhere }),
-    prisma.loan.count({ where: { status: "ACTIVE" } }),
-    prisma.cashAccount.findUnique({
-      where: { code: KAS_UMUM_BANK },
-      select: { balance: true },
-    }),
-    prisma.loan.aggregate({
-      where: { status: "FINAL_APPROVED" },
-      _sum: { principalAmount: true },
-    }),
-  ]);
+  const [queueTotal, activeTotal, activeAll, cash, reserved] =
+    await Promise.all([
+      prisma.loan.count({ where: queueWhere }),
+      prisma.loan.count({ where: activeWhere }),
+      prisma.loan.count({ where: { status: "ACTIVE" } }),
+      prisma.cashAccount.findUnique({
+        where: { code: KAS_UMUM_BANK },
+        select: { balance: true },
+      }),
+      prisma.loan.aggregate({
+        where: { status: "FINAL_APPROVED" },
+        _sum: { principalAmount: true },
+      }),
+    ]);
   const queuePage = clampPage(parsePage(query.qp), queueTotal);
   const activePage = clampPage(parsePage(query.ap), activeTotal);
   const [queue, active] = await Promise.all([
@@ -132,7 +150,7 @@ export default async function LoansPage({
         title="Pinjaman"
         subtitle="Approval berjenjang dan pencairan pinjaman anggota"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {query.success && (
           <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-700">
             Tahap pinjaman berhasil diproses.
@@ -144,23 +162,25 @@ export default async function LoansPage({
               ? `Kas Umum tidak mencukupi. Dana tersedia ${rupiah(Number(query.available ?? 0))}, sedangkan pengajuan membutuhkan ${rupiah(Number(query.required ?? 0))}.`
               : query.error === "invalid-reference"
                 ? "Nomor referensi transfer wajib diisi minimal 3 karakter."
-                : "Pengajuan tidak ditemukan atau sudah diproses."}
+                : query.error === "ledger"
+                  ? `Pencairan dibatalkan: ${ledgerMessageByCode(query.code) ?? "jurnal gagal dicatat."}`
+                  : "Pengajuan tidak ditemukan atau sudah diproses."}
           </div>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Summary
+          <StatCard
             label="Antrean Tahap Anda"
             value={`${queueTotal} pengajuan`}
             icon={Clock3}
             tone="amber"
           />
-          <Summary
+          <StatCard
             label="Pinjaman Berjalan"
             value={`${activeAll} pinjaman`}
             icon={BadgeCheck}
             tone="emerald"
           />
-          <Summary
+          <StatCard
             label="Kas Tersedia untuk Pinjaman"
             value={rupiah(
               Math.max(
@@ -173,13 +193,13 @@ export default async function LoansPage({
             tone="blue"
           />
         </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 pt-1 shadow-sm sm:p-7 sm:pt-2">
+        <Card className="mt-6 pt-1 sm:pt-2">
           <ListFilters
             basePath="/pinjaman"
             q={search}
             placeholder="Cari nama anggota, nomor anggota, nomor pinjaman, atau tujuan..."
           />
-        </section>
+        </Card>
         <section className="mt-6 space-y-6">
           <LoanList
             title={queueTitle}
@@ -212,7 +232,7 @@ export default async function LoansPage({
             }
           />
         </section>
-      </main>
+      </PageMain>
     </>
   );
 }
@@ -243,46 +263,46 @@ function LoanList({
 }) {
   const pending = Boolean(action);
   return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-      <h3 className="text-base font-semibold text-slate-900 sm:text-lg">{title}</h3>
-      <p className="text-sm text-slate-500">
+    <Card>
+      <CardTitle>{title}</CardTitle>
+      <p className="text-sm text-muted-foreground">
         {pending
           ? "Pengajuan yang menunggu tindakan Anda"
           : "Pinjaman yang telah dicairkan"}
       </p>
       <div className="mt-5 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 text-xs uppercase text-slate-400">
-              <th className="py-4">Anggota</th>
-              <th>Pinjaman</th>
-              <th>Tenor</th>
-              <th>{pending ? "Diajukan" : "Angsuran"}</th>
-              <th className="text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Anggota</TableHead>
+              <TableHead>Pinjaman</TableHead>
+              <TableHead>Tenor</TableHead>
+              <TableHead>{pending ? "Diajukan" : "Angsuran"}</TableHead>
+              <TableHead className="text-right">Aksi</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loans.map((loan) => (
-              <tr key={loan.id} className="border-b border-slate-50 align-top">
-                <td className="py-4">
+              <TableRow key={loan.id} className="align-top">
+                <TableCell>
                   <p className="font-bold text-slate-900">{loan.member.name}</p>
                   <p className="text-xs text-slate-400">
                     {loan.member.memberNumber} · {loan.loanNumber}
                   </p>
-                </td>
-                <td className="py-4">
+                </TableCell>
+                <TableCell>
                   <p className="font-bold text-slate-800">
                     {rupiah(loan.principalAmount.toNumber())}
                   </p>
                   <p className="text-xs text-slate-400">{loan.purpose}</p>
-                </td>
-                <td className="py-4">
+                </TableCell>
+                <TableCell>
                   <p className="font-semibold">{loan.tenureMonths} bulan</p>
                   <p className="text-xs text-slate-400">
                     {loan.interestRate.toNumber()}%/tahun
                   </p>
-                </td>
-                <td className="py-4">
+                </TableCell>
+                <TableCell>
                   {pending ? (
                     date(loan.applicationDate)
                   ) : (
@@ -293,8 +313,8 @@ function LoanList({
                       </span>
                     </p>
                   )}
-                </td>
-                <td className="py-4 text-right">
+                </TableCell>
+                <TableCell className="text-right">
                   {action ? (
                     <div className="space-y-2">
                       <form
@@ -308,14 +328,18 @@ function LoanList({
                             name="transferReference"
                             required
                             minLength={3}
-                            className="h-9 w-40 rounded-lg border border-slate-200 px-3 text-xs text-slate-900"
+                            className="h-9 w-40 rounded-lg border border-border px-3 text-xs text-slate-900"
                             placeholder="No. referensi transfer"
                           />
                         )}
-                        <button className="inline-flex h-9 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white">
+                        <Button
+                          variant="success"
+                          size="sm"
+                          className="rounded-xl px-4"
+                        >
                           <BadgeCheck size={15} />
                           {buttonLabel}
-                        </button>
+                        </Button>
                       </form>
                       {rejectAction && (
                         <form
@@ -331,9 +355,13 @@ function LoanList({
                             className="h-9 w-56 rounded-lg border border-red-200 px-3 text-xs text-slate-900"
                             placeholder="Alasan penolakan wajib"
                           />
-                          <button className="h-9 rounded-xl bg-red-600 px-4 text-xs font-bold text-white">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="rounded-xl px-4"
+                          >
                             Tolak
-                          </button>
+                          </Button>
                         </form>
                       )}
                     </div>
@@ -343,52 +371,16 @@ function LoanList({
                       {loan.dueDate ? date(loan.dueDate) : "-"}
                     </span>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
             {!loans.length && (
-              <tr>
-                <td colSpan={5} className="py-12 text-center text-slate-400">
-                  Tidak ada data yang sesuai.
-                </td>
-              </tr>
+              <TableEmpty colSpan={5}>Tidak ada data yang sesuai.</TableEmpty>
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       {footer}
-    </div>
-  );
-}
-function Summary({
-  label,
-  value,
-  icon: Icon,
-  tone,
-}: {
-  label: string;
-  value: string;
-  icon: typeof Landmark;
-  tone: "amber" | "emerald" | "blue";
-}) {
-  const colors = {
-    amber: "bg-amber-50 text-amber-600",
-    emerald: "bg-emerald-50 text-emerald-600",
-    blue: "bg-blue-50 text-blue-600",
-  };
-  return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
-        </div>
-        <div
-          className={`flex h-12 w-12 items-center justify-center rounded-2xl ${colors[tone]}`}
-        >
-          <Icon size={23} />
-        </div>
-      </div>
-    </div>
+    </Card>
   );
 }

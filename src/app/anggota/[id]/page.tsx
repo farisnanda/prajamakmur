@@ -1,10 +1,4 @@
-import {
-  ArrowLeft,
-  Landmark,
-  Pencil,
-  PiggyBank,
-  Wallet,
-} from "lucide-react";
+import { ArrowLeft, Landmark, Pencil, PiggyBank, Wallet } from "lucide-react";
 import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -17,6 +11,20 @@ import { VoluntarySavingsForm } from "@/components/members/VoluntarySavingsForm"
 import { Pagination } from "@/components/shared/Pagination";
 import { PAGE_SIZE, clampPage, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/shared/StatCard";
+import { DescriptionItem } from "@/components/shared/DescriptionItem";
+import { buttonVariants } from "@/components/ui/button";
 
 const employmentLabels = {
   PNS: "PNS",
@@ -179,32 +187,32 @@ export default async function MemberDetailPage({
         title="Detail Anggota"
         subtitle={`${member.name} · ${member.memberNumber}`}
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         <Link
           href="/anggota"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-blue-600"
         >
           <ArrowLeft size={17} /> Kembali ke daftar anggota
         </Link>
 
         {/* Identity */}
-        <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+        <Card>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-xl font-semibold text-white">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-xl font-semibold text-white">
                 {member.name.charAt(0).toUpperCase()}
               </span>
               <div>
                 <h2 className="text-xl font-semibold tracking-tight text-slate-900">
                   {member.name}
                 </h2>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   <span>{member.memberNumber}</span>
                   <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                     {employmentLabels[member.employmentStatus]}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${member.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${member.isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-muted-foreground"}`}
                   >
                     {member.isActive ? "Aktif" : "Nonaktif"}
                   </span>
@@ -213,49 +221,52 @@ export default async function MemberDetailPage({
             </div>
             <Link
               href={`/anggota/${member.id}/edit`}
-              className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className={buttonVariants({
+                variant: "outline",
+                className: "h-10 font-semibold text-slate-700",
+              })}
             >
               <Pencil size={16} /> Edit data
             </Link>
           </div>
 
           <dl className="mt-6 grid gap-x-8 gap-y-4 border-t border-slate-100 pt-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
-            <Info label="NIK" value={member.nik ?? "Belum diisi"} />
-            <Info
+            <DescriptionItem label="NIK" value={member.nik ?? "Belum diisi"} />
+            <DescriptionItem
               label="NIP / NI"
               value={member.employeeNumber || "Belum diisi"}
             />
-            <Info label="Telepon" value={member.phone || "-"} />
-            <Info label="Bergabung" value={date(member.joinedAt)} />
+            <DescriptionItem label="Telepon" value={member.phone || "-"} />
+            <DescriptionItem label="Bergabung" value={date(member.joinedAt)} />
             <div className="sm:col-span-2 lg:col-span-4">
-              <Info label="Alamat" value={member.address || "-"} />
+              <DescriptionItem label="Alamat" value={member.address || "-"} />
             </div>
           </dl>
-        </section>
+        </Card>
 
         {/* Summary */}
         <section className="mt-5 grid grid-cols-2 gap-4 xl:grid-cols-5">
-          <Stat
+          <StatCard
             icon={Landmark}
             label="Sisa pokok pinjaman"
             value={rupiah(outstanding)}
           />
-          <Stat
+          <StatCard
             icon={Landmark}
             label="Pinjaman berjalan"
             value={String(activeLoans.length)}
           />
-          <Stat
+          <StatCard
             icon={PiggyBank}
             label="Simpanan pokok"
             value={rupiah(principalSavings)}
           />
-          <Stat
+          <StatCard
             icon={Wallet}
             label="Simpanan wajib"
             value={rupiah(mandatorySavings)}
           />
-          <Stat
+          <StatCard
             icon={Wallet}
             label="Simpanan sukarela"
             value={rupiah(voluntarySavings)}
@@ -263,7 +274,7 @@ export default async function MemberDetailPage({
         </section>
 
         {/* Tabs */}
-        <nav aria-label="Detail anggota" className="mb-5 mt-7 flex gap-2">
+        <nav aria-label="Detail anggota" className="mt-7 mb-5 flex gap-2">
           {tabs.map((item) => (
             <Link
               key={item.key}
@@ -271,8 +282,8 @@ export default async function MemberDetailPage({
               aria-current={item.key === tab ? "page" : undefined}
               className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
                 item.key === tab
-                  ? "border-blue-600 bg-blue-600 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  ? "border-blue-600 bg-primary text-white"
+                  : "border-border bg-card text-slate-600 hover:border-slate-300"
               }`}
             >
               {item.label}
@@ -281,40 +292,40 @@ export default async function MemberDetailPage({
         </nav>
 
         {query.success === "mandatory" && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             {Number(query.n) > 0
               ? `${Number(query.n)} bulan simpanan wajib berhasil dicatat.`
               : "Tidak ada bulan baru yang dicatat."}
             {Number(query.skip) > 0 &&
               ` ${Number(query.skip)} bulan dilewati karena sudah tercatat.`}
-          </div>
+          </Alert>
         )}
         {query.success === "voluntary" && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             Saldo simpanan sukarela berhasil dicatat.
-          </div>
+          </Alert>
         )}
         {query.success === "loan" && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             Pinjaman berhasil ditambahkan.
-          </div>
+          </Alert>
         )}
 
         {tab === "pinjaman" ? (
           <div className="space-y-6">
             {canAddLoan && member.isActive && (
-              <details className="group rounded-card border border-slate-200/70 bg-white shadow-sm">
+              <details className="group rounded-card border border-slate-200/70 bg-card shadow-sm">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-7">
                   <span>
                     <span className="block text-base font-semibold text-slate-900 sm:text-lg">
                       Tambah pinjaman
                     </span>
-                    <span className="mt-0.5 block text-sm text-slate-500">
-                      Catat pinjaman yang sudah berjalan (data dari Excel): jumlah, tenor, dan
-                      mulai kapan.
+                    <span className="mt-0.5 block text-sm text-muted-foreground">
+                      Catat pinjaman yang sudah berjalan (data dari Excel):
+                      jumlah, tenor, dan mulai kapan.
                     </span>
                   </span>
-                  <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white group-open:bg-slate-200 group-open:text-slate-700">
+                  <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white group-open:bg-slate-200 group-open:text-slate-700">
                     <span className="group-open:hidden">+ Tambah</span>
                     <span className="hidden group-open:inline">Tutup</span>
                   </span>
@@ -346,7 +357,7 @@ export default async function MemberDetailPage({
                             <p className="font-semibold text-slate-900">
                               {loan.loanNumber}
                             </p>
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-muted-foreground">
                               {loan.purpose}
                             </p>
                           </div>
@@ -355,11 +366,11 @@ export default async function MemberDetailPage({
                           </span>
                         </div>
                         <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-                          <Info
+                          <DescriptionItem
                             label="Pokok pinjaman"
                             value={rupiah(loan.principalAmount.toNumber())}
                           />
-                          <Info
+                          <DescriptionItem
                             label="Angsuran / bulan"
                             value={
                               loan.monthlyPayment
@@ -367,30 +378,33 @@ export default async function MemberDetailPage({
                                 : "-"
                             }
                           />
-                          <Info
+                          <DescriptionItem
                             label="Sisa pokok"
                             value={rupiah(remainingPrincipal(loan))}
                           />
-                          <Info
+                          <DescriptionItem
                             label="Bunga / tenor"
                             value={`${loan.interestRate.toNumber()}% · ${loan.tenureMonths} bln`}
                           />
-                          <Info label="Dicairkan" value={date(loan.disbursedAt)} />
-                          <Info
+                          <DescriptionItem
+                            label="Dicairkan"
+                            value={date(loan.disbursedAt)}
+                          />
+                          <DescriptionItem
                             label="Mulai angsuran"
                             value={date(loan.startDate)}
                           />
-                          <Info
+                          <DescriptionItem
                             label="Jatuh tempo akhir"
                             value={date(loan.dueDate)}
                           />
-                          <Info
+                          <DescriptionItem
                             label="Referensi transfer"
                             value={loan.transferReference || "-"}
                           />
                         </dl>
                         <div className="mt-5">
-                          <div className="flex justify-between text-xs text-slate-500">
+                          <div className="flex justify-between text-xs text-muted-foreground">
                             <span>
                               Terbayar {paid} dari {loan.tenureMonths} angsuran
                             </span>
@@ -400,7 +414,7 @@ export default async function MemberDetailPage({
                           </div>
                           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
                             <div
-                              className="h-full rounded-full bg-blue-600"
+                              className="h-full rounded-full bg-primary"
                               style={{ width: `${progress}%` }}
                             />
                           </div>
@@ -408,43 +422,48 @@ export default async function MemberDetailPage({
 
                         {loan.payments.length > 0 && (
                           <div className="mt-5 overflow-x-auto">
-                            <table className="w-full min-w-[560px] text-left text-sm">
-                              <thead>
-                                <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                                  <th className="py-3">Angsuran</th>
-                                  <th>Tanggal</th>
-                                  <th className="text-right">Pokok</th>
-                                  <th className="text-right">Bunga</th>
-                                  <th className="text-right">Total</th>
-                                </tr>
-                              </thead>
-                              <tbody>
+                            <Table className="min-w-[560px]">
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHead>Angsuran</TableHead>
+                                  <TableHead>Tanggal</TableHead>
+                                  <TableHead className="text-right">
+                                    Pokok
+                                  </TableHead>
+                                  <TableHead className="text-right">
+                                    Bunga
+                                  </TableHead>
+                                  <TableHead className="text-right">
+                                    Total
+                                  </TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
                                 {loan.payments.map((payment) => (
-                                  <tr
-                                    key={payment.id}
-                                    className="border-b border-slate-50 text-slate-600"
-                                  >
-                                    <td className="py-3 font-semibold text-slate-900">
+                                  <TableRow key={payment.id}>
+                                    <TableCell className="font-semibold text-slate-900">
                                       ke-{payment.installmentNumber}
-                                    </td>
-                                    <td>{date(payment.paymentDate)}</td>
-                                    <td className="text-right tabular-nums">
+                                    </TableCell>
+                                    <TableCell>
+                                      {date(payment.paymentDate)}
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
                                       {rupiah(
                                         payment.principalComponent.toNumber(),
                                       )}
-                                    </td>
-                                    <td className="text-right tabular-nums">
+                                    </TableCell>
+                                    <TableCell className="text-right tabular-nums">
                                       {rupiah(
                                         payment.interestComponent.toNumber(),
                                       )}
-                                    </td>
-                                    <td className="text-right font-semibold tabular-nums text-slate-900">
+                                    </TableCell>
+                                    <TableCell className="text-right font-semibold text-slate-900 tabular-nums">
                                       {rupiah(payment.amount.toNumber())}
-                                    </td>
-                                  </tr>
+                                    </TableCell>
+                                  </TableRow>
                                 ))}
-                              </tbody>
-                            </table>
+                              </TableBody>
+                            </Table>
                           </div>
                         )}
                       </div>
@@ -458,8 +477,8 @@ export default async function MemberDetailPage({
               {pendingLoans.length > 0 && (
                 <p className="mt-5 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
                   Ada {pendingLoans.length} pengajuan pinjaman yang masih
-                  diproses: {pendingLoans.map((loan) => loan.loanNumber).join(", ")}
-                  .
+                  diproses:{" "}
+                  {pendingLoans.map((loan) => loan.loanNumber).join(", ")}.
                 </p>
               )}
             </Panel>
@@ -470,46 +489,43 @@ export default async function MemberDetailPage({
             >
               {member.loans.length ? (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                        <th className="py-3">No. pinjaman</th>
-                        <th>Diajukan</th>
-                        <th className="text-right">Pokok</th>
-                        <th className="text-right">Tenor</th>
-                        <th className="text-right">Angsuran</th>
-                        <th className="pl-6">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="min-w-[720px]">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>No. pinjaman</TableHead>
+                        <TableHead>Diajukan</TableHead>
+                        <TableHead className="text-right">Pokok</TableHead>
+                        <TableHead className="text-right">Tenor</TableHead>
+                        <TableHead className="text-right">Angsuran</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {loansPaged.rows.map((loan) => {
                         const status = loanStatus[loan.status];
                         return (
-                          <tr
-                            key={loan.id}
-                            className="border-b border-slate-50 text-slate-600"
-                          >
-                            <td className="py-3.5">
+                          <TableRow key={loan.id}>
+                            <TableCell>
                               <p className="font-semibold text-slate-900">
                                 {loan.loanNumber}
                               </p>
                               <p className="text-xs text-slate-400">
                                 {loan.purpose}
                               </p>
-                            </td>
-                            <td>{date(loan.applicationDate)}</td>
-                            <td className="text-right tabular-nums">
+                            </TableCell>
+                            <TableCell>{date(loan.applicationDate)}</TableCell>
+                            <TableCell className="text-right tabular-nums">
                               {rupiah(loan.principalAmount.toNumber())}
-                            </td>
-                            <td className="text-right tabular-nums">
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
                               {loan.tenureMonths} bln
-                            </td>
-                            <td className="text-right tabular-nums">
+                            </TableCell>
+                            <TableCell className="text-right tabular-nums">
                               {loan.monthlyPayment
                                 ? rupiah(loan.monthlyPayment.toNumber())
                                 : "-"}
-                            </td>
-                            <td className="pl-6">
+                            </TableCell>
+                            <TableCell>
                               <span
                                 className={`rounded-full px-3 py-1 text-xs font-semibold ${status?.className ?? "bg-slate-100 text-slate-600"}`}
                               >
@@ -521,12 +537,12 @@ export default async function MemberDetailPage({
                                     {loan.rejectionNote}
                                   </p>
                                 )}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                       })}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                   <Pagination
                     basePath={detailPath}
                     pageParam="lp"
@@ -592,17 +608,18 @@ export default async function MemberDetailPage({
                 empty="Belum ada simpanan sukarela."
               />
               {canAddLoan && member.isActive && (
-                <details className="group rounded-card border border-slate-200/70 bg-white shadow-sm">
+                <details className="group rounded-card border border-slate-200/70 bg-card shadow-sm">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-7">
                     <span>
                       <span className="block text-base font-semibold text-slate-900 sm:text-lg">
                         Tambah simpanan wajib
                       </span>
-                      <span className="mt-0.5 block text-sm text-slate-500">
-                        Catat simpanan wajib bulanan yang sudah dibayar (data dari Excel).
+                      <span className="mt-0.5 block text-sm text-muted-foreground">
+                        Catat simpanan wajib bulanan yang sudah dibayar (data
+                        dari Excel).
                       </span>
                     </span>
-                    <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white group-open:bg-slate-200 group-open:text-slate-700">
+                    <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white group-open:bg-slate-200 group-open:text-slate-700">
                       <span className="group-open:hidden">+ Tambah</span>
                       <span className="hidden group-open:inline">Tutup</span>
                     </span>
@@ -616,17 +633,18 @@ export default async function MemberDetailPage({
                 </details>
               )}
               {canAddLoan && member.isActive && (
-                <details className="group rounded-card border border-slate-200/70 bg-white shadow-sm">
+                <details className="group rounded-card border border-slate-200/70 bg-card shadow-sm">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 sm:p-7">
                     <span>
                       <span className="block text-base font-semibold text-slate-900 sm:text-lg">
                         Tambah simpanan sukarela
                       </span>
-                      <span className="mt-0.5 block text-sm text-slate-500">
-                        Catat saldo simpanan sukarela yang sudah ada (data dari Excel).
+                      <span className="mt-0.5 block text-sm text-muted-foreground">
+                        Catat saldo simpanan sukarela yang sudah ada (data dari
+                        Excel).
                       </span>
                     </span>
-                    <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white group-open:bg-slate-200 group-open:text-slate-700">
+                    <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white group-open:bg-slate-200 group-open:text-slate-700">
                       <span className="group-open:hidden">+ Tambah</span>
                       <span className="hidden group-open:inline">Tutup</span>
                     </span>
@@ -639,45 +657,8 @@ export default async function MemberDetailPage({
             </div>
           </div>
         )}
-      </main>
+      </PageMain>
     </>
-  );
-}
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
-        {label}
-      </dt>
-      <dd className="mt-1 font-medium text-slate-800">{value}</dd>
-    </div>
-  );
-}
-
-function Stat({
-  icon: Icon,
-  label,
-  value,
-}: {
-  icon: typeof Landmark;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-1.5 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums sm:text-2xl">
-            {value}
-          </p>
-        </div>
-        <div className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 sm:flex">
-          <Icon size={22} />
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -691,19 +672,17 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-      <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-        {title}
-      </h3>
-      {note && <p className="mt-0.5 text-sm text-slate-500">{note}</p>}
+    <Card>
+      <CardTitle>{title}</CardTitle>
+      {note && <p className="mt-0.5 text-sm text-muted-foreground">{note}</p>}
       <div className="mt-5">{children}</div>
-    </section>
+    </Card>
   );
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <p className="rounded-xl border border-dashed border-slate-200 py-10 text-center text-sm text-slate-400">
+    <p className="rounded-xl border border-dashed border-border py-10 text-center text-sm text-slate-400">
       {children}
     </p>
   );
@@ -733,7 +712,7 @@ function SavingsPanel({
 }) {
   return (
     <Panel title={title} note={note}>
-      <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+      <p className="text-xs font-medium tracking-wider text-slate-400 uppercase">
         Saldo
       </p>
       <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
@@ -742,36 +721,33 @@ function SavingsPanel({
       <div className="mt-6">
         {rows.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[440px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                  <th className="py-3">Tanggal</th>
-                  <th>Periode</th>
-                  <th>Bukti</th>
-                  <th className="text-right">Jumlah</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="min-w-[440px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Periode</TableHead>
+                  <TableHead>Bukti</TableHead>
+                  <TableHead className="text-right">Jumlah</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="border-b border-slate-50 text-slate-600"
-                  >
-                    <td className="py-3">{date(row.transactionDate)}</td>
-                    <td>{row.periodKey ?? "-"}</td>
-                    <td className="text-xs text-slate-400">
+                  <TableRow key={row.id}>
+                    <TableCell>{date(row.transactionDate)}</TableCell>
+                    <TableCell>{row.periodKey ?? "-"}</TableCell>
+                    <TableCell className="text-xs text-slate-400">
                       {row.receiptNumber}
-                    </td>
-                    <td
+                    </TableCell>
+                    <TableCell
                       className={`text-right font-semibold tabular-nums ${row.transactionType === "SETORAN" ? "text-slate-900" : "text-red-600"}`}
                     >
                       {row.transactionType === "SETORAN" ? "" : "-"}
                       {rupiah(row.amount.toNumber())}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           <Empty>{empty}</Empty>

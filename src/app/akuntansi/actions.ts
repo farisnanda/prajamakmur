@@ -7,6 +7,8 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { LedgerError } from "@/lib/ledger/errors";
+import { postExpense, postManualCash } from "@/lib/ledger/events";
 async function access() {
   const s = await getServerSession(authOptions);
   if (
@@ -33,6 +35,7 @@ export async function createCashTransaction(fd: FormData) {
     .safeParse(Object.fromEntries(fd));
   if (!parsedCash.success) redirect("/akuntansi/arus-kas?error=invalid");
   const d = parsedCash.data;
+  let ledgerCode: string | null = null;
   try {
   await prisma.$transaction(async (tx) => {
     const a = await tx.cashAccount.findUnique({ where: { id: d.accountId } });
@@ -48,7 +51,7 @@ export async function createCashTransaction(fd: FormData) {
       },
     });
     if (moved.count === 0) throw new InsufficientCash();
-    await tx.cashTransaction.create({
+    const cashTx = await tx.cashTransaction.create({
       data: {
         reference: `KAS-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`,
         accountId: a.id,
@@ -59,11 +62,25 @@ export async function createCashTransaction(fd: FormData) {
         note: d.note || null,
       },
     });
+    await postManualCash(
+      tx,
+      {
+        id: cashTx.id,
+        type: d.type,
+        amount: new Prisma.Decimal(d.amount),
+        transactionDate: d.transactionDate,
+        description: d.description,
+      },
+      a.id,
+    );
   });
   } catch (error) {
     if (error instanceof InsufficientCash) redirect("/akuntansi/arus-kas?error=cash");
-    throw error;
+    if (error instanceof LedgerError) ledgerCode = error.code;
+    else throw error;
   }
+  if (ledgerCode)
+    redirect(`/akuntansi/arus-kas?error=ledger&code=${encodeURIComponent(ledgerCode)}`);
   await audit({
     action: "ACCOUNTING_ENTRY",
     summary: `Kas ${d.type === "INFLOW" ? "masuk" : "keluar"} Rp${d.amount.toLocaleString("id-ID")}: ${d.description}`,
@@ -93,6 +110,7 @@ export async function createOperationalExpense(fd: FormData) {
     .safeParse(Object.fromEntries(fd));
   if (!parsedExpense.success) redirect("/akuntansi/belanja-operasional?error=invalid");
   const d = parsedExpense.data;
+  let ledgerCode: string | null = null;
   try {
   await prisma.$transaction(async (tx) => {
     const a = await tx.cashAccount.findUnique({ where: { id: d.accountId } });
@@ -104,7 +122,7 @@ export async function createOperationalExpense(fd: FormData) {
       data: { balance: { decrement: d.amount } },
     });
     if (moved.count === 0) throw new InsufficientCash();
-    await tx.operationalExpense.create({
+    const expense = await tx.operationalExpense.create({
       data: {
         expenseNumber: no,
         accountId: a.id,
@@ -127,22 +145,26 @@ export async function createOperationalExpense(fd: FormData) {
         note: d.note || null,
       },
     });
-    await tx.bookkeepingEntry.create({
-      data: {
-        reference: `BK-${no}`,
+    await postExpense(
+      tx,
+      {
+        id: expense.id,
+        category: d.category,
+        amount: new Prisma.Decimal(d.amount),
         transactionDate: d.transactionDate,
         description: d.description,
-        debitAccount: `Belanja Operasional - ${d.category}`,
-        creditAccount: a.name,
-        amount: new Prisma.Decimal(d.amount),
       },
-    });
+      a.id,
+    );
   });
   } catch (error) {
     if (error instanceof InsufficientCash)
       redirect("/akuntansi/belanja-operasional?error=cash");
-    throw error;
+    if (error instanceof LedgerError) ledgerCode = error.code;
+    else throw error;
   }
+  if (ledgerCode)
+    redirect(`/akuntansi/belanja-operasional?error=ledger&code=${encodeURIComponent(ledgerCode)}`);
   await audit({
     action: "ACCOUNTING_ENTRY",
     summary: `Belanja operasional (${d.category}) Rp${d.amount.toLocaleString("id-ID")}: ${d.description}`,

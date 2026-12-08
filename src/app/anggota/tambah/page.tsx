@@ -10,6 +10,8 @@ import { MemberImport } from "@/components/members/MemberImport";
 import { authOptions } from "@/lib/auth";
 import { nextMemberNumber } from "@/lib/memberNumber";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Card, CardDescription } from "@/components/ui/card";
 
 const modes = [
   { key: "manual", label: "Input Manual", href: "/anggota/tambah" },
@@ -37,10 +39,10 @@ export default async function AddMemberPage({
         title="Tambah Anggota"
         subtitle="Daftarkan anggota baru Praja Makmur"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         <Link
           href="/anggota"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-blue-600"
         >
           <ArrowLeft size={17} /> Kembali ke daftar anggota
         </Link>
@@ -53,8 +55,8 @@ export default async function AddMemberPage({
               aria-current={item.key === mode ? "page" : undefined}
               className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
                 item.key === mode
-                  ? "border-blue-600 bg-blue-600 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  ? "border-blue-600 bg-primary text-white"
+                  : "border-border bg-card text-slate-600 hover:border-slate-300"
               }`}
             >
               {item.label}
@@ -62,24 +64,24 @@ export default async function AddMemberPage({
           ))}
         </nav>
 
-        <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-8">
+        <Card padding="none" className="p-5 sm:p-8">
           <div className="mb-8">
             <h3 className="text-xl font-semibold text-slate-900">
               {mode === "import" ? "Import dari Excel" : "Informasi Anggota"}
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <CardDescription>
               {mode === "import"
                 ? "Tambahkan banyak anggota sekaligus dari file Excel."
                 : "Lengkapi data identitas dan kepegawaian anggota."}
-            </p>
+            </CardDescription>
           </div>
           {mode === "import" ? (
             <MemberImport />
           ) : (
             <MemberForm action={createMember} autoNumber={upcomingNumber} />
           )}
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -16,7 +18,9 @@ export function MoneyInput({
   readOnly = false,
   required = true,
   placeholder = "Masukkan nominal",
-  className = "",
+  className,
+  size,
+  surface,
 }: {
   name: string;
   defaultValue?: number;
@@ -25,12 +29,14 @@ export function MoneyInput({
   required?: boolean;
   placeholder?: string;
   className?: string;
+  size?: "default" | "compact" | "dense";
+  surface?: "muted" | "plain";
 }) {
   const [value, setValue] = useState(defaultValue ?? 0);
   const exceeds = max !== undefined && value > max;
   return (
     <div>
-      <input
+      <Input
         name={name}
         type="number"
         min="1"
@@ -41,10 +47,17 @@ export function MoneyInput({
         required={required}
         placeholder={placeholder}
         className={className}
+        size={size}
+        surface={surface}
       />
       <span
         aria-live="polite"
-        className={`mt-2 block rounded-lg px-3 py-2 text-sm font-bold ${exceeds ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-700"}`}
+        className={cn(
+          "mt-2 block rounded-lg px-3 py-2 text-sm font-bold",
+          exceeds
+            ? "bg-danger-soft text-danger-soft-foreground"
+            : "bg-accent text-accent-foreground",
+        )}
       >
         {value > 0 ? rupiah(value) : "Rp 0"}
         {exceeds ? " · melebihi batas" : ""}

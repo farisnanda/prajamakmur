@@ -6,6 +6,7 @@ import {
   ReceiptText,
   Search,
 } from "lucide-react";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { getServerSession } from "next-auth";
 import { Prisma } from "@prisma/client";
 import Link from "next/link";
@@ -18,6 +19,20 @@ import {
 } from "@/components/loans/LoanPaymentsTable";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { StatCard } from "@/components/shared/StatCard";
+import { Input } from "@/components/ui/input";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const PAGE_SIZE = 25;
 const rupiah = (value: number) =>
@@ -38,6 +53,7 @@ export default async function LoanPaymentsPage({
     created?: string;
     skipped?: string;
     error?: string;
+    code?: string;
   }>;
 }) {
   const session = await getServerSession(authOptions);
@@ -192,7 +208,7 @@ export default async function LoanPaymentsPage({
         title="Pembayaran Pinjaman"
         subtitle="Daftar kewajiban dan pencatatan angsuran peminjam"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {query.success && (
           <Notice tone="success">
             {query.success === "bulk"
@@ -206,37 +222,37 @@ export default async function LoanPaymentsPage({
               ? "Nominal melebihi sisa kewajiban."
               : query.error === "conflict"
                 ? "Data pinjaman baru saja berubah (mungkin dicatat petugas lain). Muat ulang halaman lalu coba lagi."
-                : "Data pembayaran tidak valid."}
+                : query.error === "ledger"
+                  ? `Pembayaran dibatalkan: ${ledgerMessageByCode(query.code) ?? "jurnal gagal dicatat."}`
+                  : "Data pembayaran tidak valid."}
           </Notice>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Stat
+          <StatCard
             label="Total Peminjam Aktif"
             value={`${totalBorrowers} anggota`}
             icon={ReceiptText}
           />
-          <Stat
+          <StatCard
             label="Sisa Kewajiban Halaman Ini"
             value={rupiah(pageOutstanding)}
             icon={Banknote}
           />
-          <Stat
+          <StatCard
             label="Pembayaran Halaman Ini"
             value={`${pagePayments} transaksi`}
             icon={CheckCircle2}
           />
         </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+        <Card className="mt-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-                Daftar Anggota yang Memiliki Kewajiban
-              </h3>
-              <p className="text-sm text-slate-500">
+              <CardTitle>Daftar Anggota yang Memiliki Kewajiban</CardTitle>
+              <p className="text-sm text-muted-foreground">
                 Maksimal 25 peminjam per halaman
               </p>
             </div>
-            <form className="flex h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4">
+            <form className="flex h-11 items-center gap-2 rounded-xl border border-border bg-slate-50 px-4">
               <Search size={17} className="text-slate-400" />
               <input
                 name="q"
@@ -251,7 +267,7 @@ export default async function LoanPaymentsPage({
             <LoanPaymentsTable borrowers={borrowers} />
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Halaman {page} dari {totalPages} · {totalBorrowers} peminjam
             </p>
             <div className="flex gap-2">
@@ -263,12 +279,12 @@ export default async function LoanPaymentsPage({
               </PageLink>
             </div>
           </div>
-        </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+        </Card>
+        <Card className="mt-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h3 className="text-lg font-bold">Riwayat Pembayaran Pinjaman</h3>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {bulanFilter
                   ? `Transaksi pembayaran pada periode ${bulanFilter}`
                   : "10 transaksi pembayaran terakhir beserta tanggal pencatatan"}
@@ -276,19 +292,20 @@ export default async function LoanPaymentsPage({
             </div>
             <form className="flex items-center gap-2">
               {keyword && <input type="hidden" name="q" value={keyword} />}
-              <input
+              <Input
                 name="bulan"
                 type="month"
                 defaultValue={bulanFilter}
-                className="h-11 rounded-xl border border-slate-200 px-3 text-sm text-slate-900"
+                size="compact"
+                surface="plain"
               />
-              <button className="h-11 rounded-xl bg-blue-50 px-4 text-xs font-bold text-blue-700">
+              <Button variant="soft" className="text-xs">
                 Filter
-              </button>
+              </Button>
               {bulanFilter && (
                 <Link
                   href={`/pinjaman/pembayaran${keyword ? `?q=${encodeURIComponent(keyword)}` : ""}`}
-                  className="text-xs font-bold text-slate-500"
+                  className="text-xs font-bold text-muted-foreground"
                 >
                   Reset
                 </Link>
@@ -296,65 +313,65 @@ export default async function LoanPaymentsPage({
             </form>
           </div>
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Anggota</th>
-                  <th>Pinjaman</th>
-                  <th>Angsuran Ke</th>
-                  <th>Pokok</th>
-                  <th>Bunga Jasa</th>
-                  <th className="text-right">Total Bayar</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Anggota</TableHead>
+                  <TableHead>Pinjaman</TableHead>
+                  <TableHead>Angsuran Ke</TableHead>
+                  <TableHead>Pokok</TableHead>
+                  <TableHead>Bunga Jasa</TableHead>
+                  <TableHead className="text-right">Total Bayar</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {recentPayments.map((p) => (
-                  <tr key={p.id}>
-                    <td>
+                  <TableRow key={p.id}>
+                    <TableCell>
                       {new Intl.DateTimeFormat("id-ID", {
                         dateStyle: "medium",
                       }).format(p.paymentDate)}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <b>{p.loan.member.name}</b>
                       <p className="text-xs text-slate-400">
                         {p.loan.member.memberNumber}
                       </p>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {p.loan.loanNumber}
                       <p className="text-xs text-slate-400">
                         {p.receiptNumber}
                       </p>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
                         {p.installmentNumber}/{p.loan.tenureMonths}
                       </span>
-                    </td>
-                    <td>{rupiah(p.principalComponent.toNumber())}</td>
-                    <td className="font-semibold text-emerald-700">
+                    </TableCell>
+                    <TableCell>
+                      {rupiah(p.principalComponent.toNumber())}
+                    </TableCell>
+                    <TableCell className="font-semibold text-emerald-700">
                       {rupiah(p.interestComponent.toNumber())}
-                    </td>
-                    <td className="text-right font-bold">
+                    </TableCell>
+                    <TableCell className="text-right font-bold">
                       {rupiah(p.amount.toNumber())}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {!recentPayments.length && (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-400">
-                      Tidak ada transaksi pembayaran
-                      {bulanFilter ? ` pada periode ${bulanFilter}.` : "."}
-                    </td>
-                  </tr>
+                  <TableEmpty colSpan={7}>
+                    Tidak ada transaksi pembayaran
+                    {bulanFilter ? ` pada periode ${bulanFilter}.` : "."}
+                  </TableEmpty>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -389,32 +406,12 @@ function PageLink({
   ) : (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700"
+      className={buttonVariants({
+        variant: "outline",
+        className: "h-10 gap-1 font-semibold text-slate-700",
+      })}
     >
       {children}
     </Link>
-  );
-}
-function Stat({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  icon: typeof ReceiptText;
-}) {
-  return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
-        </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-          <Icon size={23} />
-        </div>
-      </div>
-    </div>
   );
 }

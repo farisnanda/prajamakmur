@@ -2,6 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { ensureLedgerSeed } from "../src/lib/ledger/seed";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,
@@ -44,6 +45,8 @@ async function main() {
       isActive: true,
     },
   });
+
+  await ensureLedgerSeed(prisma);
 
   const memberEmail = process.env.SEED_MEMBER_EMAIL?.trim().toLowerCase();
   const memberPassword = process.env.SEED_MEMBER_PASSWORD?.trim();

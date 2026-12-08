@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type { PrismaClient } from "@prisma/client";
 import { cashChannelCode, type CashChannel } from "@/lib/cashAccounts";
+import { postSavingsTransaction } from "@/lib/ledger/events";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -60,7 +61,7 @@ export async function recordPrincipalSavings(
   }));
   const decimal = new Prisma.Decimal(amount);
 
-  await tx.savingsTransaction.createMany({
+  const created = await tx.savingsTransaction.createManyAndReturn({
     data: rows.map(({ member, receiptNumber }) => ({
       receiptNumber,
       memberId: member.id,
@@ -72,6 +73,7 @@ export async function recordPrincipalSavings(
       note,
       createdById,
     })),
+    select: { id: true, memberId: true, receiptNumber: true },
   });
   await tx.cashTransaction.createMany({
     data: rows.map(({ member, receiptNumber }) => ({
@@ -84,16 +86,22 @@ export async function recordPrincipalSavings(
       note,
     })),
   });
-  await tx.bookkeepingEntry.createMany({
-    data: rows.map(({ member, receiptNumber }) => ({
-      reference: `BK-${receiptNumber}`,
-      transactionDate: date,
-      description: `Setoran Simpanan POKOK - ${member.name}`,
-      debitAccount: cash.name,
-      creditAccount: "Simpanan POKOK Anggota",
-      amount: decimal,
-    })),
-  });
+  // Satu jurnal per setoran; LedgerError dibiarkan keluar agar seluruh transaksi dibatalkan.
+  const nameById = new Map(rows.map(({ member }) => [member.id, member.name]));
+  for (const saving of created) {
+    await postSavingsTransaction(
+      tx,
+      {
+        id: saving.id,
+        memberName: nameById.get(saving.memberId) ?? "",
+        savingsType: "POKOK",
+        transactionType: "SETORAN",
+        amount: decimal,
+        transactionDate: date,
+      },
+      cash.id,
+    );
+  }
   const total = amount * rows.length;
   await tx.cashAccount.update({
     where: { id: cash.id },

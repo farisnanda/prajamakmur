@@ -8,7 +8,14 @@ import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { authOptions } from "@/lib/auth";
 import { missingPrincipalWhere } from "@/lib/principalSavings";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { FormField } from "@/components/shared/FormField";
 
 const fields = [
   {
@@ -37,7 +44,12 @@ const fields = [
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ success?: string; error?: string; filled?: string }>;
+  searchParams: Promise<{
+    success?: string;
+    error?: string;
+    code?: string;
+    filled?: string;
+  }>;
 }) {
   const s = await getServerSession(authOptions);
   if (!s) redirect("/login");
@@ -60,23 +72,25 @@ export default async function Page({
         title="Nominal Simpanan"
         subtitle="Atur besar simpanan pokok dan simpanan wajib"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.success && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             Nominal simpanan berhasil disimpan.
-          </div>
+          </Alert>
         )}
         {q.filled !== undefined && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             {Number(q.filled) > 0
               ? `Simpanan pokok dicatat untuk ${Number(q.filled).toLocaleString("id-ID")} anggota aktif.`
               : "Semua anggota aktif sudah memiliki simpanan pokok."}
-          </div>
+          </Alert>
         )}
         {q.error && (
-          <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
-            Nominal tidak valid. Isi angka bulat antara 0 dan 100.000.000.
-          </div>
+          <Alert variant="error" className="mb-5">
+            {q.error === "ledger"
+              ? `Pengisian dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
+              : "Nominal tidak valid. Isi angka bulat antara 0 dan 100.000.000."}
+          </Alert>
         )}
         <SettingsTabs active="simpanan" />
 
@@ -93,21 +107,22 @@ export default async function Page({
 
         <form
           action={updateSavingsSetting}
-          className="max-w-2xl rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7"
+          className="max-w-2xl rounded-card border border-slate-200/70 bg-card p-5 shadow-sm sm:p-7"
         >
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-            Besar simpanan anggota
-          </h3>
-          <p className="mt-1 text-sm text-slate-500">
-            Nominal ini dipakai saat mencatat simpanan dan ditampilkan di landing
-            page.
-          </p>
+          <CardTitle>Besar simpanan anggota</CardTitle>
+          <CardDescription>
+            Nominal ini dipakai saat mencatat simpanan dan ditampilkan di
+            landing page.
+          </CardDescription>
 
           <div className="mt-6 space-y-5">
             {fields.map((field) => (
-              <label key={field.name} className="block text-sm font-semibold text-slate-700">
+              <label
+                key={field.name}
+                className="block text-sm font-semibold text-slate-700"
+              >
                 {field.label}
-                <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
+                <div className="mt-2 flex h-12 items-center rounded-xl border border-border bg-card focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
                   <span className="pl-4 text-slate-400">Rp</span>
                   <input
                     name={field.name}
@@ -120,10 +135,10 @@ export default async function Page({
                     defaultValue={
                       setting ? Number(setting[field.key]) : field.fallback
                     }
-                    className="h-full w-full bg-transparent px-3 font-normal tabular-nums text-slate-900 outline-none"
+                    className="h-full w-full bg-transparent px-3 font-normal text-slate-900 tabular-nums outline-none"
                   />
                 </div>
-                <span className="mt-1.5 block text-xs font-normal text-slate-500">
+                <span className="mt-1.5 block text-xs font-normal text-muted-foreground">
                   {field.hint}
                 </span>
               </label>
@@ -131,73 +146,81 @@ export default async function Page({
           </div>
 
           <div className="mt-7 flex justify-end">
-            <button className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
+            <Button size="lg">
               <Save size={18} />
               Simpan Nominal
-            </button>
+            </Button>
           </div>
         </form>
 
-        <section className="mt-6 max-w-2xl rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-            Simpanan pokok anggota aktif
-          </h3>
-          <p className="mt-1 text-sm text-slate-500">
+        <Card className="mt-6 max-w-2xl">
+          <CardTitle>Simpanan pokok anggota aktif</CardTitle>
+          <CardDescription>
             Anggota baru (tambah manual atau impor) otomatis dicatat memiliki
             simpanan pokok. Gunakan ini untuk mengisi anggota aktif yang belum
             memilikinya.
-          </p>
+          </CardDescription>
 
           {missingCount === 0 ? (
-            <p className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            <Alert
+              variant="success"
+              className="mt-5 rounded-xl px-4 py-3 font-medium"
+            >
               Semua anggota aktif sudah memiliki simpanan pokok.
-            </p>
+            </Alert>
           ) : (
             <form action={fillPrincipalSavings} className="mt-5 space-y-4">
               <dl className="grid gap-4 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
                     Anggota belum punya
                   </dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
+                  <dd className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
                     {missingCount.toLocaleString("id-ID")} anggota
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
                     Total yang akan dicatat
                   </dt>
-                  <dd className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
+                  <dd className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
                     {rupiah(missingCount * principal)}
                   </dd>
                 </div>
               </dl>
-              <label className="block text-sm font-semibold text-slate-700">
-                Masuk ke kas
-                <select
+              <FormField label="Masuk ke kas">
+                <Select
                   name="channel"
                   defaultValue="BANK"
-                  className="mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900"
+                  surface="plain"
+                  className="font-normal"
                 >
                   <option value="BANK">Kas Umum – Rekening Bank</option>
                   <option value="TUNAI">Kas Umum – Uang Tunai</option>
-                </select>
-              </label>
+                </Select>
+              </FormField>
               <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
+                <input
+                  type="checkbox"
+                  name="confirm"
+                  required
+                  className="mt-0.5 h-4 w-4"
+                />
                 <span>
-                  Saya mengerti saldo kas bertambah {rupiah(missingCount * principal)}{" "}
-                  dan jurnal pembukuan dibuat untuk {missingCount.toLocaleString("id-ID")}{" "}
-                  anggota. Tindakan ini tidak bisa dibatalkan sekaligus.
+                  Saya mengerti saldo kas bertambah{" "}
+                  {rupiah(missingCount * principal)} dan jurnal pembukuan dibuat
+                  untuk {missingCount.toLocaleString("id-ID")} anggota. Tindakan
+                  ini tidak bisa dibatalkan sekaligus.
                 </span>
               </label>
-              <button className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
-                Catat simpanan pokok {missingCount.toLocaleString("id-ID")} anggota
-              </button>
+              <Button size="lg">
+                Catat simpanan pokok {missingCount.toLocaleString("id-ID")}{" "}
+                anggota
+              </Button>
             </form>
           )}
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

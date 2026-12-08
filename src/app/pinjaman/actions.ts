@@ -10,6 +10,8 @@ import { authOptions } from "@/lib/auth";
 import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { LedgerError } from "@/lib/ledger/errors";
+import { postLoanDisbursement } from "@/lib/ledger/events";
 
 export type LoanFormState = {
   message?: string;
@@ -101,7 +103,10 @@ export async function createMemberLoanApplication(
 }
 
 class DisbursementError extends Error {
-  constructor(readonly kind: "invalid" | "cash") {
+  constructor(
+    readonly kind: "invalid" | "cash" | "ledger",
+    readonly detail?: string,
+  ) {
     super(kind);
   }
 }
@@ -238,7 +243,8 @@ export async function disburseLoan(formData: FormData) {
     redirect(
       `/pinjaman?error=insufficient-cash&required=${principal}&available=${cashBefore?.balance.toString() ?? 0}`,
     );
-  let failure: "invalid" | "cash" | null = null;
+  let failure: "invalid" | "cash" | "ledger" | null = null;
+  let failureDetail = "";
   try {
     await prisma.$transaction(async (tx) => {
       const cash = await tx.cashAccount.findUnique({
@@ -275,20 +281,27 @@ export async function disburseLoan(formData: FormData) {
           note: `Transfer ${reference}`,
         },
       });
-      await tx.bookkeepingEntry.create({
-        data: {
-          reference: `BK-PENCAIRAN-${loan.loanNumber}`,
-          transactionDate: disbursedNow,
-          description: `Pencairan pinjaman ${loan.loanNumber}`,
-          debitAccount: "Piutang Pinjaman Anggota",
-          creditAccount: cash.name,
-          amount: loan.principalAmount,
-        },
-      });
+      try {
+        await postLoanDisbursement(
+          tx,
+          {
+            id: loan.id,
+            loanNumber: loan.loanNumber,
+            principalAmount: loan.principalAmount,
+            disbursedAt: disbursedNow,
+          },
+          cash.id,
+        );
+      } catch (error) {
+        if (error instanceof LedgerError)
+          throw new DisbursementError("ledger", error.code);
+        throw error;
+      }
     });
   } catch (error) {
     if (!(error instanceof DisbursementError)) throw error;
     failure = error.kind;
+    failureDetail = error.detail ?? "";
   }
   if (failure === "cash") {
     const now = await prisma.cashAccount.findUnique({
@@ -300,6 +313,8 @@ export async function disburseLoan(formData: FormData) {
     );
   }
   if (failure === "invalid") redirect("/pinjaman?error=invalid");
+  if (failure === "ledger")
+    redirect(`/pinjaman?error=ledger&code=${encodeURIComponent(failureDetail)}`);
   await audit({
     action: "LOAN_DISBURSE",
     entity: "Loan",

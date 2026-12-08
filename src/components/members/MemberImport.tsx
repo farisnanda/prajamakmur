@@ -1,9 +1,19 @@
 "use client";
 
+import { Alert } from "@/components/ui/alert";
+
 import { useActionState, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Download, FileSpreadsheet, Loader2, TriangleAlert, Upload } from "lucide-react";
+import {
+  CheckCircle2,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  TriangleAlert,
+  Upload,
+} from "lucide-react";
 import { importMembers, type ImportState } from "@/app/anggota/import-actions";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 const initial: ImportState = {};
 
@@ -18,13 +28,13 @@ export function MemberImport() {
           htmlFor="member-file"
           className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center transition-colors hover:border-blue-400 hover:bg-blue-50/40 has-[:focus-visible]:border-blue-500"
         >
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-card text-blue-600 shadow-sm">
             {fileName ? <FileSpreadsheet size={24} /> : <Upload size={24} />}
           </span>
           <span className="text-sm font-semibold text-slate-800">
             {fileName || "Pilih file Excel (.xlsx)"}
           </span>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-muted-foreground">
             Maksimal 500 baris dan 2 MB. Gunakan template agar kolom sesuai.
           </span>
           <input
@@ -33,7 +43,9 @@ export function MemberImport() {
             type="file"
             accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             className="sr-only"
-            onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+            onChange={(event) =>
+              setFileName(event.target.files?.[0]?.name ?? "")
+            }
           />
         </label>
 
@@ -48,7 +60,7 @@ export function MemberImport() {
             <span className="block font-semibold text-slate-900">
               Buat akun login untuk anggota yang punya NIP/NI
             </span>
-            <span className="mt-0.5 block text-slate-500">
+            <span className="mt-0.5 block text-muted-foreground">
               Login dengan NIP/NI. Kata sandi awal sama dengan NIP/NI, dan
               anggota wajib menggantinya saat masuk pertama kali.
             </span>
@@ -56,13 +68,18 @@ export function MemberImport() {
         </label>
 
         <div className="flex flex-wrap gap-3">
-          <button
+          <Button
             disabled={pending || !fileName}
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+            size="lg"
+            className="font-semibold disabled:bg-slate-300"
           >
-            {pending ? <Loader2 size={18} className="animate-spin" /> : <Upload size={18} />}
+            {pending ? (
+              <Loader2 size={18} className="animate-spin" />
+            ) : (
+              <Upload size={18} />
+            )}
             {pending ? "Mengimpor..." : "Impor Anggota"}
-          </button>
+          </Button>
         </div>
 
         {state.status === "success" && (
@@ -75,7 +92,8 @@ export function MemberImport() {
               <p className="font-semibold">{state.message}</p>
               {!!state.principalSavings && (
                 <p className="mt-1">
-                  {state.principalSavings} simpanan pokok otomatis dicatat (masuk Kas Bank).
+                  {state.principalSavings} simpanan pokok otomatis dicatat
+                  (masuk Kas Bank).
                 </p>
               )}
               {state.accounts !== undefined && state.accounts > 0 && (
@@ -83,10 +101,14 @@ export function MemberImport() {
               )}
               {!!state.withoutNip && (
                 <p className="mt-1">
-                  {state.withoutNip} anggota tanpa NIP/NI belum punya akun login.
+                  {state.withoutNip} anggota tanpa NIP/NI belum punya akun
+                  login.
                 </p>
               )}
-              <Link href="/anggota" className="mt-1 inline-block font-semibold underline underline-offset-2">
+              <Link
+                href="/anggota"
+                className="mt-1 inline-block font-semibold underline underline-offset-2"
+              >
                 Lihat daftar anggota
               </Link>
             </div>
@@ -94,7 +116,7 @@ export function MemberImport() {
         )}
 
         {state.status === "error" && (
-          <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+          <Alert variant="error">
             <p className="flex items-start gap-2 font-semibold">
               <TriangleAlert size={18} className="mt-0.5 shrink-0" />
               {state.message}
@@ -111,7 +133,7 @@ export function MemberImport() {
                 ))}
               </ul>
             )}
-          </div>
+          </Alert>
         )}
       </form>
 
@@ -124,14 +146,19 @@ export function MemberImport() {
         </ol>
         <a
           href="/prajamakmur/anggota/tambah/template"
-          className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 font-semibold text-slate-800 hover:bg-slate-50"
+          className={buttonVariants({
+            variant: "outline",
+            className: "mt-5 h-10 font-semibold text-slate-800",
+          })}
         >
           <Download size={16} /> Unduh template
         </a>
-        <p className="mt-5 text-xs leading-relaxed text-slate-500">
-          Wajib diisi: Nama dan Status Kepegawaian. Nomor Anggota dikosongkan saja, nanti dibuat otomatis berurutan.
-          NIK boleh kosong dan dilengkapi nanti oleh anggota atau pengurus. Isi NIP/NI agar akun login ikut dibuat. Jika satu baris bermasalah, tidak ada data yang masuk,
-          jadi tidak ada impor setengah jadi.
+        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+          Wajib diisi: Nama dan Status Kepegawaian. Nomor Anggota dikosongkan
+          saja, nanti dibuat otomatis berurutan. NIK boleh kosong dan dilengkapi
+          nanti oleh anggota atau pengurus. Isi NIP/NI agar akun login ikut
+          dibuat. Jika satu baris bermasalah, tidak ada data yang masuk, jadi
+          tidak ada impor setengah jadi.
         </p>
       </aside>
     </div>

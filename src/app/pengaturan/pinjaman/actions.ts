@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { applyRebalance, planRebalance } from "@/lib/loanRebalance";
 import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
+import { LedgerError } from "@/lib/ledger/errors";
 
 export async function rebalanceLoans(formData: FormData) {
   const session = await getServerSession(authOptions);
@@ -14,14 +15,22 @@ export async function rebalanceLoans(formData: FormData) {
     throw new Error("Akses admin diperlukan.");
   if (formData.get("confirm") !== "on") redirect("/pengaturan/pinjaman?error=confirm");
 
-  const count = await prisma.$transaction(
-    async (tx) => {
-      const plan = await planRebalance(tx);
-      await applyRebalance(tx, plan.changes);
-      return plan.changes.length;
-    },
-    { timeout: 180_000, maxWait: 10_000 },
-  );
+  let count = 0;
+  let ledgerCode: string | null = null;
+  try {
+    count = await prisma.$transaction(
+      async (tx) => {
+        const plan = await planRebalance(tx);
+        await applyRebalance(tx, plan.changes);
+        return plan.changes.length;
+      },
+      { timeout: 180_000, maxWait: 10_000 },
+    );
+  } catch (error) {
+    if (!(error instanceof LedgerError)) throw error;
+    ledgerCode = error.code;
+  }
+  if (ledgerCode) redirect(`/pengaturan/pinjaman?error=ledger&code=${encodeURIComponent(ledgerCode)}`);
 
   await audit({
     action: "LOAN_REBALANCE",

@@ -8,6 +8,12 @@ import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { landingData, mediaUrl } from "@/lib/landing";
+import { PageMain } from "@/components/shared/PageMain";
+import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 const groups = [
   {
     title: "Bagian Atas (Hero)",
@@ -60,22 +66,22 @@ export default async function Page({
         title="Pengaturan Landing Page"
         subtitle="Kelola konten halaman publik Praja Makmur"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.success && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
+          <Alert variant="success" className="mb-5 font-bold">
             Konten landing page berhasil diperbarui.
-          </div>
+          </Alert>
         )}
         {q.error && (
-          <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-700">
+          <Alert variant="error" className="mb-5 font-bold">
             Foto harus berupa JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.
-          </div>
+          </Alert>
         )}
         <SettingsTabs active="landing" />
         <form action={updateLanding} className="space-y-6">
-          <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+          <Card>
             <h3 className="text-lg font-bold">Foto Showcase</h3>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Kosongkan input jika ingin mempertahankan gambar saat ini.
             </p>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -111,7 +117,7 @@ export default async function Page({
                     name={name}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
-                    className="mt-3 block w-full text-xs font-normal text-slate-500"
+                    className="mt-3 block w-full text-xs font-normal text-muted-foreground"
                   />
                   {c[name] && (
                     <span className="mt-3 flex items-center gap-2 text-xs font-normal text-slate-600">
@@ -126,11 +132,11 @@ export default async function Page({
                 </label>
               ))}
             </div>
-          </section>
+          </Card>
           {groups.map((group) => (
             <section
               key={group.title}
-              className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7"
+              className="rounded-card border border-slate-200/70 bg-card p-5 shadow-sm sm:p-7"
             >
               <h3 className="text-lg font-bold">{group.title}</h3>
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -141,19 +147,21 @@ export default async function Page({
                   >
                     {label}
                     {name.endsWith("Text") ? (
-                      <textarea
+                      <Textarea
                         name={name}
                         defaultValue={c[name]}
                         rows={3}
                         required
-                        className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal"
+                        surface="plain"
+                        className="mt-2 font-normal"
                       />
                     ) : (
-                      <input
+                      <Input
                         name={name}
                         defaultValue={c[name]}
                         required
-                        className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 font-normal"
+                        surface="plain"
+                        className="mt-2 font-normal"
                       />
                     )}
                   </label>
@@ -162,13 +170,13 @@ export default async function Page({
             </section>
           ))}
           <div className="sticky bottom-5 flex justify-end">
-            <button className="flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 font-bold text-white shadow-xl">
+            <Button size="lg" className="shadow-xl">
               <Save size={18} />
               Simpan Landing Page
-            </button>
+            </Button>
           </div>
         </form>
-      </main>
+      </PageMain>
     </>
   );
 }

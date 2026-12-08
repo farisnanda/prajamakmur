@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 export default function ErrorPage({
   error,
@@ -17,22 +18,25 @@ export default function ErrorPage({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-6">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <h1 className="text-xl font-semibold text-slate-900">Terjadi kesalahan</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          Halaman ini tidak dapat dimuat. Coba lagi. Jika terus berulang, hubungi
-          administrator{error.digest ? ` dan sebutkan kode ${error.digest}` : ""}.
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+        <h1 className="text-xl font-semibold text-slate-900">
+          Terjadi kesalahan
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          Halaman ini tidak dapat dimuat. Coba lagi. Jika terus berulang,
+          hubungi administrator
+          {error.digest ? ` dan sebutkan kode ${error.digest}` : ""}.
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <button
-            onClick={reset}
-            className="h-11 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
+          <Button onClick={reset} className="px-5 font-semibold">
             Coba lagi
-          </button>
+          </Button>
           <Link
             href="/"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className={buttonVariants({
+              variant: "outline",
+              className: "px-5 font-semibold text-slate-700",
+            })}
           >
             Ke beranda
           </Link>

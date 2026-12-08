@@ -5,6 +5,7 @@ import { clampPage, dateRange, PAGE_SIZE, pageWindow, parsePage } from "../src/l
 import { nextMemberNumbers } from "../src/lib/memberNumber";
 import { planRebalance } from "../src/lib/loanRebalance";
 import { recordPrincipalSavings } from "../src/lib/principalSavings";
+import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -108,21 +109,36 @@ describe("planRebalance", () => {
 describe("recordPrincipalSavings", () => {
   function fakeTx(options: { paid: string[]; setting?: number; hasCash?: boolean }) {
     const calls: Record<string, any[]> = { savings: [], cash: [], book: [], balance: [] };
+    const rule = DEFAULT_RULES.find((r) => r.eventType === "SETORAN_POKOK")!;
     const tx = {
       savingsTransaction: {
         findMany: async () => options.paid.map((memberId) => ({ memberId })),
-        createMany: async ({ data }: any) => void calls.savings.push(...data),
+        createManyAndReturn: async ({ data }: any) => {
+          calls.savings.push(...data);
+          return data.map((row: any, i: number) => ({ ...row, id: `sv${i}` }));
+        },
       },
       savingsSetting: {
         findUnique: async () =>
           options.setting ? { principalAmount: new Prisma.Decimal(options.setting) } : null,
       },
       cashAccount: {
-        findUnique: async () => (options.hasCash === false ? null : { id: "cash1", name: "Kas Bank" }),
+        findUnique: async () =>
+          options.hasCash === false ? null : { id: "cash1", name: "Kas Bank", accountCode: "1101" },
         update: async ({ data }: any) => void calls.balance.push(data.balance.increment),
       },
       cashTransaction: { createMany: async ({ data }: any) => void calls.cash.push(...data) },
-      bookkeepingEntry: { createMany: async ({ data }: any) => void calls.book.push(...data) },
+      postingRule: {
+        findUnique: async () => ({ eventType: rule.eventType, cashFlowCategory: rule.cashFlowCategory, lines: rule.lines, version: 1 }),
+      },
+      account: { findMany: async ({ where }: any) => where.code.in.map((code: string) => ({ code, isActive: true })) },
+      journal: {
+        findUnique: async () => null,
+        create: async ({ data }: any) => {
+          calls.book.push(data);
+          return { id: `j${calls.book.length}` };
+        },
+      },
     } as any;
     return { tx, calls };
   }
@@ -132,7 +148,7 @@ describe("recordPrincipalSavings", () => {
     { id: "c", name: "C" },
   ];
 
-  it("records one deposit, cash row and journal row per new member", async () => {
+  it("records one deposit, cash row and journal per new member", async () => {
     const { tx, calls } = fakeTx({ paid: [] });
     const result = await recordPrincipalSavings(tx, { members, createdById: "u1" });
     assert.deepEqual(result, { count: 3, total: 1_500_000 });

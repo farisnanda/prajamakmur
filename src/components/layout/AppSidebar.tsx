@@ -68,8 +68,14 @@ const adminNav: NavSection[] = [
         icon: BookOpen,
         children: [
           { title: "Arus Kas", href: "/akuntansi/arus-kas" },
-          { title: "Belanja Operasional", href: "/akuntansi/belanja-operasional" },
+          {
+            title: "Belanja Operasional",
+            href: "/akuntansi/belanja-operasional",
+          },
           { title: "Hasil Usaha", href: "/akuntansi/hasil-usaha" },
+          { title: "Jurnal", href: "/akuntansi/jurnal" },
+          { title: "Neraca", href: "/akuntansi/neraca" },
+          { title: "Laporan Arus Kas", href: "/akuntansi/laporan-arus-kas" },
         ],
       },
     ],
@@ -84,6 +90,7 @@ const adminNav: NavSection[] = [
           { title: "Landing Page", href: "/pengaturan" },
           { title: "Nominal Simpanan", href: "/pengaturan/simpanan" },
           { title: "Aturan Pinjaman", href: "/pengaturan/pinjaman" },
+          { title: "Akuntansi", href: "/pengaturan/akuntansi" },
           { title: "Akun Pengguna", href: "/pengaturan/akun" },
           { title: "Jejak Audit", href: "/pengaturan/audit" },
           { title: "Berita & Kegiatan", href: "/pengaturan/berita" },
@@ -98,8 +105,16 @@ const memberNav: NavSection[] = [
     label: "Menu",
     items: [
       { title: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-      { title: "Pengajuan Pinjaman", icon: FileCheck2, href: "/pengajuan-pinjaman" },
-      { title: "Penarikan Sukarela", icon: Wallet, href: "/penarikan-sukarela" },
+      {
+        title: "Pengajuan Pinjaman",
+        icon: FileCheck2,
+        href: "/pengajuan-pinjaman",
+      },
+      {
+        title: "Penarikan Sukarela",
+        icon: Wallet,
+        href: "/penarikan-sukarela",
+      },
       { title: "Profil Saya", icon: UserRound, href: "/profil" },
     ],
   },
@@ -150,19 +165,19 @@ export function AppSidebar() {
       <aside
         id="app-sidebar"
         aria-label="Navigasi utama"
-        className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-slate-200/80 bg-white transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-sidebar flex-col border-r border-slate-200/80 bg-card transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:translate-x-0 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         }`}
       >
         <div className="flex h-16 shrink-0 items-center gap-3 px-6 lg:h-20">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-[13px] font-bold tracking-tight text-white shadow-sm shadow-blue-600/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-[13px] font-bold tracking-tight text-white shadow-sm shadow-blue-600/30">
             PM
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[15px] font-semibold leading-tight text-slate-900">
+            <p className="truncate text-[15px] leading-tight font-semibold text-slate-900">
               Praja Makmur
             </p>
-            <p className="text-xs text-slate-500">Koperasi Digital</p>
+            <p className="text-xs text-muted-foreground">Koperasi Digital</p>
           </div>
           <button
             type="button"
@@ -177,15 +192,23 @@ export function AppSidebar() {
         <nav className="flex-1 overflow-y-auto px-3 pb-6">
           {sections.map((section) => (
             <div key={section.label} className="mt-4 first:mt-1">
-              <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+              <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.08em] text-slate-400 uppercase">
                 {section.label}
               </p>
               <div className="space-y-0.5">
                 {section.items.map((item) =>
                   isGroup(item) ? (
-                    <SidebarGroup key={item.title} group={item} pathname={pathname} />
+                    <SidebarGroup
+                      key={item.title}
+                      group={item}
+                      pathname={pathname}
+                    />
                   ) : (
-                    <SidebarLink key={item.href} link={item} pathname={pathname} />
+                    <SidebarLink
+                      key={item.href}
+                      link={item}
+                      pathname={pathname}
+                    />
                   ),
                 )}
               </div>
@@ -220,7 +243,11 @@ function SidebarLink({ link, pathname }: { link: NavLink; pathname: string }) {
       {Icon && (
         <Icon
           size={18}
-          className={active ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"}
+          className={
+            active
+              ? "text-blue-600"
+              : "text-slate-400 group-hover:text-slate-600"
+          }
         />
       )}
       {link.title}
@@ -228,7 +255,13 @@ function SidebarLink({ link, pathname }: { link: NavLink; pathname: string }) {
   );
 }
 
-function SidebarGroup({ group, pathname }: { group: NavGroup; pathname: string }) {
+function SidebarGroup({
+  group,
+  pathname,
+}: {
+  group: NavGroup;
+  pathname: string;
+}) {
   const Icon = group.icon;
   const active = group.children.some(
     (child) => pathname === child.href || pathname.startsWith(`${child.href}/`),
@@ -255,7 +288,11 @@ function SidebarGroup({ group, pathname }: { group: NavGroup; pathname: string }
       >
         <Icon
           size={18}
-          className={active ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"}
+          className={
+            active
+              ? "text-blue-600"
+              : "text-slate-400 group-hover:text-slate-600"
+          }
         />
         <span className="flex-1 text-left">{group.title}</span>
         <ChevronDown
@@ -270,7 +307,7 @@ function SidebarGroup({ group, pathname }: { group: NavGroup; pathname: string }
         }`}
       >
         <div className="min-h-0 overflow-hidden">
-          <div className="my-1 ml-[21px] space-y-0.5 border-l border-slate-200 pl-3">
+          <div className="my-1 ml-[21px] space-y-0.5 border-l border-border pl-3">
             {group.children.map((child) => {
               const childActive = pathname === child.href;
               return (
@@ -281,8 +318,8 @@ function SidebarGroup({ group, pathname }: { group: NavGroup; pathname: string }
                   aria-current={childActive ? "page" : undefined}
                   className={`relative flex h-9 items-center rounded-lg px-3 text-[13px] transition-colors ${
                     childActive
-                      ? "bg-blue-50 font-semibold text-blue-700 before:absolute before:-left-[13px] before:h-5 before:w-0.5 before:rounded-full before:bg-blue-600"
-                      : "font-medium text-slate-500 hover:bg-slate-100/70 hover:text-slate-900"
+                      ? "bg-blue-50 font-semibold text-blue-700 before:absolute before:-left-[13px] before:h-5 before:w-0.5 before:rounded-full before:bg-primary"
+                      : "font-medium text-muted-foreground hover:bg-slate-100/70 hover:text-slate-900"
                   }`}
                 >
                   {child.title}

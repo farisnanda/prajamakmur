@@ -7,6 +7,22 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ledgerMessageByCode } from "@/lib/ledger/errors";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -20,6 +36,7 @@ export default async function Page({
   searchParams: Promise<{
     page?: string;
     error?: string;
+    code?: string;
     q?: string;
     from?: string;
     to?: string;
@@ -83,55 +100,64 @@ export default async function Page({
         title="Arus Kas"
         subtitle="Saldo dan pencatatan seluruh rekening kas koperasi"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.error && (
-          <div role="alert" className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+          <Alert variant="error" className="mb-5">
             {q.error === "cash"
               ? "Saldo kas tidak mencukupi untuk transaksi ini."
-              : "Data belum valid. Periksa kembali isian Anda."}
-          </div>
+              : q.error === "ledger"
+                ? `Transaksi dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
+                : "Data belum valid. Periksa kembali isian Anda."}
+          </Alert>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {accounts.map((a) => (
-            <div key={a.id} className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">{a.name}</p>
+            <div key={a.id} className="rounded-2xl bg-card p-5 shadow-sm">
+              <p className="text-sm text-muted-foreground">{a.name}</p>
               <p className="mt-2 text-xl font-bold">
                 {rp(a.balance.toNumber())}
               </p>
             </div>
           ))}
         </section>
-        <section className="mt-6 rounded-card bg-white p-7 shadow-sm">
+        <Card padding="none" bordered={false} className="mt-6 p-7">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold">Riwayat Arus Kas</h3>
-              <p className="text-sm text-slate-500">25 transaksi per halaman</p>
+              <p className="text-sm text-muted-foreground">
+                25 transaksi per halaman
+              </p>
             </div>
             <AccountingEntryModal kind="cash" accounts={options} />
           </div>
           <form className="mt-5 grid grid-cols-6 gap-3">
-            <input
+            <Input
               name="q"
               defaultValue={q.q}
               placeholder="Cari keterangan / referensi"
-              className="col-span-2 h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
+              className="col-span-2"
             />
-            <input
+            <Input
               name="from"
               type="date"
               defaultValue={q.from}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             />
-            <input
+            <Input
               name="to"
               type="date"
               defaultValue={q.to}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             />
-            <select
+            <Select
               name="accountId"
               defaultValue={q.accountId ?? ""}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             >
               <option value="">Semua kas</option>
               {accounts.map((a) => (
@@ -139,63 +165,62 @@ export default async function Page({
                   {a.name}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               name="type"
               defaultValue={q.type ?? ""}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             >
               <option value="">Semua jenis</option>
               <option value="INFLOW">Kas masuk</option>
               <option value="OUTFLOW">Kas keluar</option>
-            </select>
-            <button className="col-start-6 h-11 rounded-xl bg-slate-900 font-bold text-white">
+            </Select>
+            <Button variant="dark" className="col-start-6">
               Terapkan
-            </button>
+            </Button>
           </form>
-          <table className="mt-5 w-full text-left text-sm">
-            <thead>
-              <tr className="border-b text-xs uppercase text-slate-400">
-                <th className="py-3">Tanggal</th>
-                <th>Kas</th>
-                <th>Jenis</th>
-                <th>Keterangan</th>
-                <th className="text-right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="mt-5">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tanggal</TableHead>
+                <TableHead>Kas</TableHead>
+                <TableHead>Jenis</TableHead>
+                <TableHead>Keterangan</TableHead>
+                <TableHead className="text-right">Nominal</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {txs.map((t) => (
-                <tr key={t.id} className="border-b">
-                  <td className="py-4">
+                <TableRow key={t.id}>
+                  <TableCell>
                     {new Intl.DateTimeFormat("id-ID").format(t.transactionDate)}
-                  </td>
-                  <td>{t.account.name}</td>
-                  <td>{t.type === "INFLOW" ? "Masuk" : "Keluar"}</td>
-                  <td>{t.description}</td>
-                  <td
+                  </TableCell>
+                  <TableCell>{t.account.name}</TableCell>
+                  <TableCell>
+                    {t.type === "INFLOW" ? "Masuk" : "Keluar"}
+                  </TableCell>
+                  <TableCell>{t.description}</TableCell>
+                  <TableCell
                     className={`text-right font-bold ${t.type === "INFLOW" ? "text-emerald-700" : "text-red-700"}`}
                   >
                     {rp(t.amount.toNumber())}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!txs.length && (
-                <tr>
-                  <td colSpan={5} className="py-14 text-center text-slate-400">
-                    Belum ada transaksi.
-                  </td>
-                </tr>
+                <TableEmpty colSpan={5}>Belum ada transaksi.</TableEmpty>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           <Pager
             page={page}
             pages={pages}
             base="/akuntansi/arus-kas"
             filters={q}
           />
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -220,7 +245,7 @@ function Pager({
   };
   return (
     <div className="mt-5 flex justify-between border-t pt-5">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         Halaman {page} dari {pages}
       </p>
       <div className="flex gap-2">

@@ -13,6 +13,17 @@ import {
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardTitle } from "@/components/ui/card";
 
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -229,7 +240,7 @@ export async function AdminDashboard({
       v: loans.filter((x) => x.status === "FINAL_APPROVED").length,
       c: "bg-violet-500",
     },
-    { l: "Berjalan", v: activeLoans.length, c: "bg-blue-600" },
+    { l: "Berjalan", v: activeLoans.length, c: "bg-primary" },
     {
       l: "Ditolak",
       v: loans.filter((x) => x.status === "REJECTED").length,
@@ -244,7 +255,7 @@ export async function AdminDashboard({
         title="Dashboard Admin"
         subtitle={`Ringkasan koperasi · ${new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(now)}`}
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           <Stat
             icon={Users}
@@ -279,7 +290,7 @@ export async function AdminDashboard({
         </section>
         <section className="mt-6 overflow-hidden rounded-card bg-gradient-to-br from-blue-700 via-blue-800 to-blue-950 text-white shadow-md">
           <div className="grid lg:grid-cols-12">
-            <div className="border-b border-white/10 p-6 sm:p-7 lg:col-span-4 lg:border-b-0 lg:border-r">
+            <div className="border-b border-white/10 p-6 sm:p-7 lg:col-span-4 lg:border-r lg:border-b-0">
               <p className="text-sm font-semibold text-blue-200">
                 Kondisi Keuangan Keseluruhan
               </p>
@@ -321,13 +332,11 @@ export async function AdminDashboard({
           </div>
         </section>
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-8">
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-8">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-                  Perkembangan Keuangan 12 Bulan
-                </h3>
-                <p className="text-sm text-slate-500">
+                <CardTitle>Perkembangan Keuangan 12 Bulan</CardTitle>
+                <p className="text-sm text-muted-foreground">
                   Simpanan bersih serta arus kas masuk dan keluar
                 </p>
               </div>
@@ -336,10 +345,10 @@ export async function AdminDashboard({
               </span>
             </div>
             <TrendChart data={trend} />
-          </div>
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-4">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Pekerjaan Menunggu</h3>
-            <p className="text-sm text-slate-500">
+          </Card>
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-4">
+            <CardTitle>Pekerjaan Menunggu</CardTitle>
+            <p className="text-sm text-muted-foreground">
               Tindakan yang perlu segera diselesaikan
             </p>
             <div className="mt-5 space-y-3">
@@ -370,16 +379,16 @@ export async function AdminDashboard({
                 </p>
               </div>
             ) : (
-              <div className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+              <Alert variant="success" className="mt-5">
                 Semua antrean telah ditangani.
-              </div>
+              </Alert>
             )}
-          </div>
+          </Card>
         </section>
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-5">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Komposisi Simpanan</h3>
-            <p className="text-sm text-slate-500">
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-5">
+            <CardTitle>Komposisi Simpanan</CardTitle>
+            <p className="text-sm text-muted-foreground">
               Saldo bersih per jenis simpanan
             </p>
             <div className="mt-6 space-y-5">
@@ -391,7 +400,7 @@ export async function AdminDashboard({
                   </div>
                   <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-blue-600"
+                      className="h-full rounded-full bg-primary"
                       style={{
                         width: `${totalSavings ? Math.max(2, (x.value / totalSavings) * 100) : 0}%`,
                       }}
@@ -400,10 +409,10 @@ export async function AdminDashboard({
                 </div>
               ))}
             </div>
-          </div>
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-7">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Kondisi Pinjaman</h3>
-            <p className="text-sm text-slate-500">
+          </Card>
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-7">
+            <CardTitle>Kondisi Pinjaman</CardTitle>
+            <p className="text-sm text-muted-foreground">
               Posisi seluruh proses pinjaman
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -411,7 +420,7 @@ export async function AdminDashboard({
                 <div key={x.l} className="rounded-2xl bg-slate-50 p-4">
                   <div className={`mb-4 h-2 w-8 rounded-full ${x.c}`} />
                   <p className="text-2xl font-bold">{x.v}</p>
-                  <p className="mt-1 text-xs text-slate-500">{x.l}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{x.l}</p>
                 </div>
               ))}
             </div>
@@ -421,13 +430,13 @@ export async function AdminDashboard({
                 {rp(payments.reduce((n, x) => n + x.amount.toNumber(), 0))}
               </b>
             </div>
-          </div>
+          </Card>
         </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7">
+        <Card padding="none" className="mt-6 p-6 sm:p-7">
           <div className="flex justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Aktivitas Simpanan Terbaru</h3>
-              <p className="text-sm text-slate-500">
+              <CardTitle>Aktivitas Simpanan Terbaru</CardTitle>
+              <p className="text-sm text-muted-foreground">
                 Enam transaksi terakhir yang tercatat
               </p>
             </div>
@@ -435,52 +444,56 @@ export async function AdminDashboard({
               Lihat semua
             </Link>
           </div>
-          <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
-            <thead>
-              <tr className="border-b text-xs uppercase text-slate-400">
-                <th className="py-3">Anggota</th>
-                <th>Jenis</th>
-                <th>Tanggal</th>
-                <th>Transaksi</th>
-                <th className="text-right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentSavings.map((x) => (
-                <tr key={x.id} className="border-b border-slate-50">
-                  <td className="py-4">
-                    <b>{x.member.name}</b>
-                    <p className="text-xs text-slate-400">
-                      {x.member.memberNumber}
-                    </p>
-                  </td>
-                  <td>{x.savingsType}</td>
-                  <td>
-                    {new Intl.DateTimeFormat("id-ID").format(x.transactionDate)}
-                  </td>
-                  <td>
-                    <span
-                      className={`inline-flex items-center gap-1 font-semibold ${x.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
-                    >
-                      {x.transactionType === "SETORAN" ? (
-                        <ArrowUpRight size={15} />
-                      ) : (
-                        <ArrowDownRight size={15} />
-                      )}{" "}
-                      {x.transactionType === "SETORAN"
-                        ? "Setoran"
-                        : "Penarikan"}
-                    </span>
-                  </td>
-                  <td className="text-right font-bold">
-                    {rp(x.amount.toNumber())}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table></div>
-        </section>
-      </main>
+          <div className="mt-5 overflow-x-auto">
+            <Table className="min-w-[640px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Anggota</TableHead>
+                  <TableHead>Jenis</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Transaksi</TableHead>
+                  <TableHead className="text-right">Nominal</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentSavings.map((x) => (
+                  <TableRow key={x.id}>
+                    <TableCell>
+                      <b>{x.member.name}</b>
+                      <p className="text-xs text-slate-400">
+                        {x.member.memberNumber}
+                      </p>
+                    </TableCell>
+                    <TableCell>{x.savingsType}</TableCell>
+                    <TableCell>
+                      {new Intl.DateTimeFormat("id-ID").format(
+                        x.transactionDate,
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex items-center gap-1 font-semibold ${x.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
+                      >
+                        {x.transactionType === "SETORAN" ? (
+                          <ArrowUpRight size={15} />
+                        ) : (
+                          <ArrowDownRight size={15} />
+                        )}{" "}
+                        {x.transactionType === "SETORAN"
+                          ? "Setoran"
+                          : "Penarikan"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right font-bold">
+                      {rp(x.amount.toNumber())}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -496,14 +509,18 @@ function Stat({
   note: string;
 }) {
   return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm">
+    <Card padding="compact">
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
         <Icon size={21} />
       </div>
-      <p className="mt-4 text-xs font-semibold text-slate-500">{label}</p>
-      <p className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+      <p className="mt-4 text-xs font-semibold text-muted-foreground">
+        {label}
+      </p>
+      <p className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </p>
       <p className="mt-1 truncate text-xs text-slate-400">{note}</p>
-    </div>
+    </Card>
   );
 }
 function FinanceSummary({
@@ -521,11 +538,15 @@ function FinanceSummary({
     blue: "text-sky-300",
   }[tone];
   return (
-    <div className="flex flex-col justify-center border-b border-white/10 p-6 last:border-0 sm:border-b-0 sm:border-r sm:p-7">
-      <p className="text-xs font-bold uppercase tracking-wider text-blue-200">
+    <div className="flex flex-col justify-center border-b border-white/10 p-6 last:border-0 sm:border-r sm:border-b-0 sm:p-7">
+      <p className="text-xs font-bold tracking-wider text-blue-200 uppercase">
         {label}
       </p>
-      <p className={`mt-3 text-xl font-semibold tabular-nums xl:text-2xl ${color}`}>{rp(value)}</p>
+      <p
+        className={`mt-3 text-xl font-semibold tabular-nums xl:text-2xl ${color}`}
+      >
+        {rp(value)}
+      </p>
     </div>
   );
 }
@@ -547,7 +568,7 @@ function Task({
         <Clock3 size={18} className="text-blue-600" />
         {label}
       </span>
-      <b className="rounded-full bg-blue-600 px-3 py-1 text-xs text-white">
+      <b className="rounded-full bg-primary px-3 py-1 text-xs text-white">
         {value}
       </b>
     </Link>
@@ -572,7 +593,7 @@ function TrendChart({
   return (
     <div className="mt-6">
       <div className="flex gap-5 text-xs font-semibold">
-        <Legend c="bg-blue-600" t="Simpanan bersih" />
+        <Legend c="bg-primary" t="Simpanan bersih" />
         <Legend c="bg-emerald-500" t="Kas masuk" />
         <Legend c="bg-orange-500" t="Kas keluar" />
       </div>
@@ -583,8 +604,16 @@ function TrendChart({
       >
         <defs>
           <linearGradient id="savingArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--color-blue-600)" stopOpacity=".22" />
-            <stop offset="1" stopColor="var(--color-blue-600)" stopOpacity="0" />
+            <stop
+              offset="0"
+              stopColor="var(--color-blue-600)"
+              stopOpacity=".22"
+            />
+            <stop
+              offset="1"
+              stopColor="var(--color-blue-600)"
+              stopOpacity="0"
+            />
           </linearGradient>
         </defs>
         {[25, 50, 75, 100].map((y) => (

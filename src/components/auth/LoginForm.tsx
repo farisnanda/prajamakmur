@@ -1,9 +1,12 @@
 "use client";
 
+import { Alert } from "@/components/ui/alert";
+
 import { useState } from "react";
 import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Input } from "@/components/ui/input";
 
 export function LoginForm() {
   const router = useRouter();
@@ -57,16 +60,16 @@ export function LoginForm() {
     router.refresh();
   }
 
-  const field =
-    "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
-
   return (
     <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
       <div>
-        <label htmlFor="identifier" className="mb-2 block text-sm font-medium text-slate-700">
+        <label
+          htmlFor="identifier"
+          className="mb-2 block text-sm font-medium text-slate-700"
+        >
           NIP/NI atau email
         </label>
-        <input
+        <Input
           id="identifier"
           name="identifier"
           type="text"
@@ -76,29 +79,35 @@ export function LoginForm() {
           spellCheck={false}
           required
           placeholder="Masukkan NIP/NI"
-          className={field}
+          surface="plain"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">
+        <label
+          htmlFor="password"
+          className="mb-2 block text-sm font-medium text-slate-700"
+        >
           Kata sandi
         </label>
         <div className="relative">
-          <input
+          <Input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
             placeholder="Masukkan kata sandi"
-            className={`${field} pr-12`}
+            surface="plain"
+            className="pr-12"
           />
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            aria-label={
+              showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+            }
+            className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
@@ -106,12 +115,12 @@ export function LoginForm() {
       </div>
 
       {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        <Alert
+          variant="error"
+          className="rounded-xl border border-red-100 px-4 py-3 font-medium"
         >
           {error}
-        </p>
+        </Alert>
       )}
 
       <button

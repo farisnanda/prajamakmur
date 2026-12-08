@@ -3,6 +3,9 @@
 import { LoaderCircle, Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 
 type Select = {
   name: string;
@@ -37,8 +40,6 @@ export function ListFilters({
   const [pending, startTransition] = useTransition();
 
   const active = q || selects.some((s) => s.value) || dates?.from || dates?.to;
-  const control =
-    "h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50";
 
   function apply() {
     const form = formRef.current;
@@ -50,7 +51,9 @@ export function ListFilters({
     }
     const search = params.toString();
     startTransition(() => {
-      router.replace(search ? `${basePath}?${search}` : basePath, { scroll: false });
+      router.replace(search ? `${basePath}?${search}` : basePath, {
+        scroll: false,
+      });
     });
   }
 
@@ -64,7 +67,10 @@ export function ListFilters({
     if (timer.current) clearTimeout(timer.current);
     if (form) {
       for (const element of Array.from(form.elements)) {
-        if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement) {
+        if (
+          element instanceof HTMLInputElement ||
+          element instanceof HTMLSelectElement
+        ) {
           if (element.type !== "submit") element.value = "";
         }
       }
@@ -91,9 +97,12 @@ export function ListFilters({
       }}
       className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center"
     >
-      <div className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 transition focus-within:border-blue-300 focus-within:bg-white focus-within:ring-4 focus-within:ring-blue-100">
+      <div className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-border bg-slate-50 px-4 transition focus-within:border-blue-300 focus-within:bg-card focus-within:ring-4 focus-within:ring-blue-100">
         {pending ? (
-          <LoaderCircle size={18} className="shrink-0 animate-spin text-blue-500" />
+          <LoaderCircle
+            size={18}
+            className="shrink-0 animate-spin text-blue-500"
+          />
         ) : (
           <Search size={18} className="shrink-0 text-slate-400" />
         )}
@@ -110,13 +119,15 @@ export function ListFilters({
       </div>
 
       {selects.map((select) => (
-        <select
+        <Select
           key={select.name}
           name={select.name}
           defaultValue={select.value}
           aria-label={select.label}
           onChange={apply}
-          className={`${control} font-medium`}
+          size="compact"
+          surface="plain"
+          className="font-medium text-slate-700"
         >
           <option value="">{select.label}</option>
           {select.options.map((option) => (
@@ -124,39 +135,44 @@ export function ListFilters({
               {option.label}
             </option>
           ))}
-        </select>
+        </Select>
       ))}
 
       {dates && (
         <div className="flex items-center gap-2">
-          <input
+          <Input
             type="date"
             name="from"
             defaultValue={dates.from}
             aria-label="Dari tanggal"
             onChange={apply}
-            className={control}
+            size="compact"
+            surface="plain"
+            className="text-slate-700"
           />
           <span className="text-slate-400">–</span>
-          <input
+          <Input
             type="date"
             name="to"
             defaultValue={dates.to}
             aria-label="Sampai tanggal"
             onChange={apply}
-            className={control}
+            size="compact"
+            surface="plain"
+            className="text-slate-700"
           />
         </div>
       )}
 
       {active && (
-        <button
+        <Button
           type="button"
           onClick={reset}
-          className="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+          variant="outline"
+          className="gap-1.5 font-semibold text-slate-600"
         >
           <X size={16} /> Reset
-        </button>
+        </Button>
       )}
       {/* Enter key and no-JS fallback */}
       <button type="submit" className="sr-only">

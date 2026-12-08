@@ -8,6 +8,8 @@ import { Topbar } from "@/components/layout/Topbar";
 import { MemberForm } from "@/components/members/MemberForm";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { CardDescription } from "@/components/ui/card";
 
 export default async function EditMemberPage({
   params,
@@ -31,21 +33,21 @@ export default async function EditMemberPage({
         title="Edit Anggota"
         subtitle={`Perbarui data ${member.name}`}
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         <Link
           href="/anggota"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-blue-600"
+          className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-blue-600"
         >
           <ArrowLeft size={17} /> Kembali ke daftar anggota
         </Link>
-        <section className="rounded-card border border-slate-100 bg-white p-8 shadow-sm">
+        <section className="rounded-card border border-slate-100 bg-card p-8 shadow-sm">
           <div className="mb-8">
             <h3 className="text-xl font-bold text-slate-900">
               Informasi Anggota
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <CardDescription>
               Perubahan akan langsung diterapkan pada data anggota.
-            </p>
+            </CardDescription>
           </div>
           <MemberForm
             action={action}
@@ -62,7 +64,7 @@ export default async function EditMemberPage({
             }}
           />
         </section>
-      </main>
+      </PageMain>
     </>
   );
 }

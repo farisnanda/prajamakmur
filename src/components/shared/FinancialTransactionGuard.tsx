@@ -1,6 +1,9 @@
 "use client";
+
+import { CardDescription } from "@/components/ui/card";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ShieldCheck, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 export function FinancialTransactionGuard() {
   const [form, setForm] = useState<HTMLFormElement | null>(null);
   const approved = useRef(new WeakSet<HTMLFormElement>());
@@ -35,7 +38,7 @@ export function FinancialTransactionGuard() {
       aria-modal="true"
       aria-labelledby="financial-confirm-title"
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-card bg-white shadow-2xl">
+      <div className="w-full max-w-lg overflow-hidden rounded-card bg-card shadow-2xl">
         <div className="flex items-start justify-between border-b border-slate-100 p-6">
           <div className="flex gap-4">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
@@ -48,9 +51,9 @@ export function FinancialTransactionGuard() {
               >
                 Apakah Anda yakin?
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <CardDescription>
                 Periksa kembali data transaksi sebelum melanjutkan.
-              </p>
+              </CardDescription>
             </div>
           </div>
           <button
@@ -81,20 +84,17 @@ export function FinancialTransactionGuard() {
           </p>
         </div>
         <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-5">
-          <button
+          <Button
             type="button"
             onClick={() => setForm(null)}
-            className="h-11 rounded-xl border bg-white px-5 text-sm font-bold text-slate-700"
+            variant="outline"
+            className="px-5 text-slate-700"
           >
             Periksa Kembali
-          </button>
-          <button
-            type="button"
-            onClick={confirm}
-            className="h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white"
-          >
+          </Button>
+          <Button type="button" onClick={confirm} className="px-5">
             Ya, Catat Transaksi
-          </button>
+          </Button>
         </div>
       </div>
     </div>

@@ -7,15 +7,20 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write \"src/**/*.tsx\"",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "ledger:seed": "tsx scripts/ensure-ledger-seed.ts",
+    "ledger:backfill": "tsx scripts/backfill-ledger.ts",
     "test": "node --import tsx --test \"tests/*.test.ts\""
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcryptjs": "^3.0.3",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "exceljs": "^4.4.0",
     "lucide-react": "^1.22.0",
     "next": "16.2.9",
@@ -25,6 +30,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sharp": "^0.34.5",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -35,6 +41,8 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5"

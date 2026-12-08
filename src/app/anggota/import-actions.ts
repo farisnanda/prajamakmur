@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { nextMemberNumbers } from "@/lib/memberNumber";
+import { ledgerMessage } from "@/lib/ledger/post";
 import { recordPrincipalSavings } from "@/lib/principalSavings";
 import { audit } from "@/lib/audit";
 import { logError } from "@/lib/logger";
@@ -243,6 +244,7 @@ export async function importMembers(
 
   let accounts = 0;
   let principalCount = 0;
+  try {
   await prisma.$transaction(async (tx) => {
     // Nomor anggota yang dikosongkan diisi otomatis, berurutan setelah nomor terakhir.
     const given = parsedRows.flatMap(({ data }) => (data.memberNumber ? [data.memberNumber] : []));
@@ -297,7 +299,12 @@ export async function importMembers(
       skipDuplicates: true,
     });
     accounts = created.count;
-  }, { timeout: 60_000, maxWait: 10_000 });
+  }, { timeout: 120_000, maxWait: 10_000 });
+  } catch (error) {
+    const ledger = ledgerMessage(error);
+    if (ledger) return { status: "error", message: `Impor dibatalkan: ${ledger}` };
+    throw error;
+  }
 
   await audit({
     action: "MEMBER_IMPORT",

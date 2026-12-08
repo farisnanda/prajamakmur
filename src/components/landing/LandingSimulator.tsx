@@ -32,7 +32,7 @@ export function LandingSimulator() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-blue-600">
+            <p className="text-xs font-semibold tracking-[0.12em] text-blue-600 uppercase">
               Simulasi pinjaman
             </p>
             <p className="mt-1.5 text-lg font-semibold tracking-[-0.01em] text-slate-950">
@@ -45,7 +45,9 @@ export function LandingSimulator() {
         </div>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium text-slate-600">Status kepegawaian</legend>
+          <legend className="text-sm font-medium text-slate-600">
+            Status kepegawaian
+          </legend>
           <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
             {(["PNS", "PPPK"] as const).map((value) => (
               <label
@@ -72,10 +74,16 @@ export function LandingSimulator() {
 
         <div className="mt-6">
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="landing-amount" className="text-sm font-medium text-slate-600">
+            <label
+              htmlFor="landing-amount"
+              className="text-sm font-medium text-slate-600"
+            >
               Jumlah pinjaman
             </label>
-            <output htmlFor="landing-amount" className="text-base font-semibold tabular-nums text-slate-950">
+            <output
+              htmlFor="landing-amount"
+              className="text-base font-semibold text-slate-950 tabular-nums"
+            >
               {rupiah(safeAmount)}
             </output>
           </div>
@@ -88,7 +96,11 @@ export function LandingSimulator() {
             value={safeAmount}
             onChange={(event) => setAmount(Number(event.target.value))}
             className="landing-range mt-3 w-full"
-            style={{ "--fill": `${((safeAmount - 1_000_000) / (max - 1_000_000)) * 100}%` } as React.CSSProperties}
+            style={
+              {
+                "--fill": `${((safeAmount - 1_000_000) / (max - 1_000_000)) * 100}%`,
+              } as React.CSSProperties
+            }
           />
           <div className="mt-1.5 flex justify-between text-xs text-slate-400 tabular-nums">
             <span>Rp1 jt</span>
@@ -98,10 +110,16 @@ export function LandingSimulator() {
 
         <div className="mt-5">
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor="landing-months" className="text-sm font-medium text-slate-600">
+            <label
+              htmlFor="landing-months"
+              className="text-sm font-medium text-slate-600"
+            >
               Lama angsuran
             </label>
-            <output htmlFor="landing-months" className="text-base font-semibold tabular-nums text-slate-950">
+            <output
+              htmlFor="landing-months"
+              className="text-base font-semibold text-slate-950 tabular-nums"
+            >
               {months} bulan
             </output>
           </div>
@@ -114,7 +132,11 @@ export function LandingSimulator() {
             value={months}
             onChange={(event) => setMonths(Number(event.target.value))}
             className="landing-range mt-3 w-full"
-            style={{ "--fill": `${((months - 1) / (MAX_TENOR - 1)) * 100}%` } as React.CSSProperties}
+            style={
+              {
+                "--fill": `${((months - 1) / (MAX_TENOR - 1)) * 100}%`,
+              } as React.CSSProperties
+            }
           />
           <div className="mt-1.5 flex justify-between text-xs text-slate-400 tabular-nums">
             <span>1 bln</span>
@@ -123,10 +145,12 @@ export function LandingSimulator() {
         </div>
 
         <div className="mt-6 rounded-xl bg-slate-950 p-5 text-white">
-          <p className="text-xs font-medium text-slate-400">Perkiraan angsuran per bulan</p>
+          <p className="text-xs font-medium text-slate-400">
+            Perkiraan angsuran per bulan
+          </p>
           <p
             aria-live="polite"
-            className="mt-1.5 text-[clamp(1.875rem,2vw+1.25rem,2.5rem)] font-semibold leading-none tracking-[-0.03em] tabular-nums"
+            className="mt-1.5 text-[clamp(1.875rem,2vw+1.25rem,2.5rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums"
           >
             {rupiah(installment)}
           </p>

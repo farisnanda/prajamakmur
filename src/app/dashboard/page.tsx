@@ -14,6 +14,19 @@ import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -132,7 +145,7 @@ function MemberDashboard({
           title="Dashboard Anggota"
           subtitle="Ringkasan keanggotaan dan keuangan Anda"
         />
-        <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+        <PageMain>
           <div className="rounded-card border border-amber-200 bg-amber-50 p-8">
             <h3 className="text-lg font-bold text-amber-900">
               Akun belum terhubung ke data anggota
@@ -142,7 +155,7 @@ function MemberDashboard({
               dengan nomor anggota Anda.
             </p>
           </div>
-        </main>
+        </PageMain>
       </>
     );
 
@@ -204,7 +217,7 @@ function MemberDashboard({
         title={`Halo, ${member.name}`}
         subtitle={`${member.memberNumber} · ${member.employmentStatus === "PPPK_PARUH_WAKTU" ? "PPPK Paruh Waktu" : member.employmentStatus}`}
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {!member.nik && (
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
             <p>
@@ -213,7 +226,11 @@ function MemberDashboard({
             </p>
             <Link
               href="/profil"
-              className="inline-flex h-9 items-center rounded-xl bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700"
+              className={buttonVariants({
+                size: "sm",
+                className:
+                  "rounded-xl bg-amber-600 px-4 text-sm font-semibold hover:bg-amber-700",
+              })}
             >
               Lengkapi di Profil Saya
             </Link>
@@ -287,9 +304,9 @@ function MemberDashboard({
               </div>
             </div>
           </div>
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-5">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Pinjaman Saya</h3>
-            <p className="text-sm text-slate-500">
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-5">
+            <CardTitle>Pinjaman Saya</CardTitle>
+            <p className="text-sm text-muted-foreground">
               Pinjaman aktif dan pengajuan terakhir
             </p>
             <div className="mt-5 space-y-3">
@@ -303,7 +320,7 @@ function MemberDashboard({
                       <p className="font-bold text-slate-900">
                         {rupiah(loan.principalAmount.toNumber())}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-muted-foreground">
                         {loan.loanNumber} · {loan.tenureMonths} bulan
                       </p>
                     </div>
@@ -321,13 +338,13 @@ function MemberDashboard({
                       </p>
                       <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
                         <div
-                          className="h-full rounded-full bg-blue-600"
+                          className="h-full rounded-full bg-primary"
                           style={{
                             width: `${Math.min(100, (loan.payments.length / loan.tenureMonths) * 100)}%`,
                           }}
                         />
                       </div>
-                      <p className="mt-2 text-xs font-semibold text-slate-500">
+                      <p className="mt-2 text-xs font-semibold text-muted-foreground">
                         Angsuran ke-{loan.payments.length}/{loan.tenureMonths}
                       </p>
                     </>
@@ -337,7 +354,7 @@ function MemberDashboard({
               {!visibleLoans.length && (
                 <div className="rounded-2xl bg-slate-50 px-5 py-10 text-center">
                   <BadgeCheck className="mx-auto text-slate-300" size={30} />
-                  <p className="mt-3 text-sm font-semibold text-slate-500">
+                  <p className="mt-3 text-sm font-semibold text-muted-foreground">
                     Belum memiliki pinjaman
                   </p>
                   <p className="mt-1 text-xs text-slate-400">
@@ -346,34 +363,33 @@ function MemberDashboard({
                 </div>
               )}
             </div>
-          </div>
+          </Card>
         </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7">
+        <Card padding="none" className="mt-6 p-6 sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-                Riwayat Pembayaran Pinjaman
-              </h3>
-              <p className="text-sm text-slate-500">
+              <CardTitle>Riwayat Pembayaran Pinjaman</CardTitle>
+              <p className="text-sm text-muted-foreground">
                 {bulanFilter
                   ? `Angsuran yang dibayarkan pada periode ${bulanFilter}`
                   : "Tanggal dan rincian angsuran yang telah dibayarkan"}
               </p>
             </div>
             <form className="flex items-center gap-2">
-              <input
+              <Input
                 name="bulan"
                 type="month"
                 defaultValue={bulanFilter}
-                className="h-11 rounded-xl border border-slate-200 px-3 text-sm text-slate-900"
+                size="compact"
+                surface="plain"
               />
-              <button className="h-11 rounded-xl bg-blue-50 px-4 text-xs font-bold text-blue-700">
+              <Button variant="soft" className="text-xs">
                 Filter
-              </button>
+              </Button>
               {bulanFilter && (
                 <Link
                   href="/dashboard"
-                  className="text-xs font-bold text-slate-500"
+                  className="text-xs font-bold text-muted-foreground"
                 >
                   Reset
                 </Link>
@@ -381,18 +397,18 @@ function MemberDashboard({
             </form>
           </div>
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Pinjaman</th>
-                  <th>Angsuran Ke</th>
-                  <th>Pokok</th>
-                  <th>Bunga Jasa</th>
-                  <th className="text-right">Total Bayar</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Pinjaman</TableHead>
+                  <TableHead>Angsuran Ke</TableHead>
+                  <TableHead>Pokok</TableHead>
+                  <TableHead>Bunga Jasa</TableHead>
+                  <TableHead className="text-right">Total Bayar</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {member.loans
                   .flatMap((loan) =>
                     loan.payments.map((payment) => ({ loan, payment })),
@@ -414,73 +430,71 @@ function MemberDashboard({
                   )
                   .slice(0, bulanFilter ? undefined : 10)
                   .map(({ loan, payment }) => (
-                    <tr key={payment.id}>
-                      <td>
+                    <TableRow key={payment.id}>
+                      <TableCell>
                         {new Intl.DateTimeFormat("id-ID", {
                           dateStyle: "medium",
                         }).format(payment.paymentDate)}
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <b>{loan.loanNumber}</b>
                         <p className="text-xs text-slate-400">
                           {payment.receiptNumber}
                         </p>
-                      </td>
-                      <td>
+                      </TableCell>
+                      <TableCell>
                         <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
                           {payment.installmentNumber}/{loan.tenureMonths}
                         </span>
-                      </td>
-                      <td>{rupiah(payment.principalComponent.toNumber())}</td>
-                      <td className="text-emerald-700">
+                      </TableCell>
+                      <TableCell>
+                        {rupiah(payment.principalComponent.toNumber())}
+                      </TableCell>
+                      <TableCell className="text-emerald-700">
                         {rupiah(payment.interestComponent.toNumber())}
-                      </td>
-                      <td className="text-right font-bold">
+                      </TableCell>
+                      <TableCell className="text-right font-bold">
                         {rupiah(payment.amount.toNumber())}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
                 {!member.loans.some((loan) => loan.payments.length) && (
-                  <tr>
-                    <td colSpan={6} className="py-12 text-center text-slate-400">
-                      Belum ada pembayaran pinjaman.
-                    </td>
-                  </tr>
+                  <TableEmpty colSpan={6}>
+                    Belum ada pembayaran pinjaman.
+                  </TableEmpty>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
+        </Card>
 
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
-            Riwayat Simpanan Terbaru
-          </h3>
-          <p className="text-sm text-slate-500">
+        <Card padding="none" className="mt-6 p-6 sm:p-7">
+          <CardTitle>Riwayat Simpanan Terbaru</CardTitle>
+          <p className="text-sm text-muted-foreground">
             Delapan transaksi terakhir Anda
           </p>
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase text-slate-400">
-                  <th className="py-4">Jenis</th>
-                  <th>Tanggal</th>
-                  <th>Transaksi</th>
-                  <th className="text-right">Nominal</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Jenis</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Transaksi</TableHead>
+                  <TableHead className="text-right">Nominal</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {member.savings.map((item) => (
-                  <tr key={item.id} className="border-b border-slate-50">
-                    <td className="py-4 font-bold text-slate-800">
+                  <TableRow key={item.id}>
+                    <TableCell className="font-bold text-slate-800">
                       {savingsLabels[item.savingsType]}
-                    </td>
-                    <td className="text-slate-500">
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
                       {new Intl.DateTimeFormat("id-ID", {
                         dateStyle: "medium",
                       }).format(item.transactionDate)}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <span
                         className={`inline-flex items-center gap-1 text-xs font-bold ${item.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
                       >
@@ -489,27 +503,22 @@ function MemberDashboard({
                           ? "Setoran"
                           : "Penarikan"}
                       </span>
-                    </td>
-                    <td className="text-right font-bold text-slate-900">
+                    </TableCell>
+                    <TableCell className="text-right font-bold text-slate-900">
                       {rupiah(item.amount.toNumber())}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {!member.savings.length && (
-                  <tr>
-                    <td
-                      colSpan={4}
-                      className="py-12 text-center text-slate-400"
-                    >
-                      Belum ada transaksi simpanan.
-                    </td>
-                  </tr>
+                  <TableEmpty colSpan={4}>
+                    Belum ada transaksi simpanan.
+                  </TableEmpty>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -533,11 +542,13 @@ function MemberStat({
     violet: "bg-violet-50 text-violet-600",
   };
   return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm">
+    <Card padding="none" className="p-6">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+            {value}
+          </p>
           <p className="mt-2 text-xs font-semibold text-slate-400">{note}</p>
         </div>
         <div
@@ -546,6 +557,6 @@ function MemberStat({
           <Icon size={23} />
         </div>
       </div>
-    </div>
+    </Card>
   );
 }
