@@ -44,6 +44,7 @@ export const config = {
     "/pengajuan-pinjaman/:path*",
     "/penarikan-sukarela/:path*",
     "/akuntansi/:path*",
+    "/tagihan/:path*",
     "/pengaturan/:path*",
     "/profil/:path*",
     "/ganti-password",
