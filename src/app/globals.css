@@ -153,6 +153,19 @@ h3 {
   }
 }
 
+/* Kerangka tunggu muncul setelah jeda singkat agar halaman yang cepat tidak berkedip. */
+@keyframes skeleton-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.skeleton-delay {
+  animation: skeleton-in 0.2s ease 0.15s both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

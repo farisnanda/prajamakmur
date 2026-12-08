@@ -5,13 +5,14 @@ import { getServerSession } from "next-auth";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { passwordRulesMessage } from "@/lib/passwordPolicy";
 import { prisma } from "@/lib/prisma";
 
 export type ChangePasswordState = { ok?: boolean; message?: string };
 
 const schema = z.object({
   current: z.string().min(1, "Isi kata sandi saat ini."),
-  next: z.string().min(8, "Kata sandi baru minimal 8 karakter."),
+  next: z.string().min(1, "Isi kata sandi baru."),
   confirm: z.string(),
 });
 
@@ -30,6 +31,8 @@ export async function changePassword(
   if (!parsed.success) return { message: parsed.error.issues[0].message };
   const { current, next, confirm } = parsed.data;
   if (next !== confirm) return { message: "Konfirmasi kata sandi tidak sama." };
+  const ruleMessage = passwordRulesMessage(next);
+  if (ruleMessage) return { message: ruleMessage };
   if (next === current)
     return { message: "Kata sandi baru harus berbeda dari yang lama." };
 

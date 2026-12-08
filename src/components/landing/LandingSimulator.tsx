@@ -55,7 +55,7 @@ export function LandingSimulator() {
                 className={`cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-semibold transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-blue-500 ${
                   status === value
                     ? "bg-white text-slate-950 shadow-sm"
-                    : "text-slate-500 hover:text-slate-800"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <input
@@ -94,6 +94,7 @@ export function LandingSimulator() {
             max={max}
             step={500_000}
             value={safeAmount}
+            aria-valuetext={rupiah(safeAmount)}
             onChange={(event) => setAmount(Number(event.target.value))}
             className="landing-range mt-3 w-full"
             style={
@@ -102,7 +103,7 @@ export function LandingSimulator() {
               } as React.CSSProperties
             }
           />
-          <div className="mt-1.5 flex justify-between text-xs text-slate-400 tabular-nums">
+          <div className="mt-1.5 flex justify-between text-xs text-slate-500 tabular-nums">
             <span>Rp1 jt</span>
             <span>Maks. {rupiah(max).replace(".000.000", " jt")}</span>
           </div>
@@ -130,6 +131,7 @@ export function LandingSimulator() {
             max={MAX_TENOR}
             step={1}
             value={months}
+            aria-valuetext={`${months} bulan`}
             onChange={(event) => setMonths(Number(event.target.value))}
             className="landing-range mt-3 w-full"
             style={
@@ -138,7 +140,7 @@ export function LandingSimulator() {
               } as React.CSSProperties
             }
           />
-          <div className="mt-1.5 flex justify-between text-xs text-slate-400 tabular-nums">
+          <div className="mt-1.5 flex justify-between text-xs text-slate-500 tabular-nums">
             <span>1 bln</span>
             <span>{MAX_TENOR} bln</span>
           </div>

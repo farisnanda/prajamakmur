@@ -36,6 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { DownloadExcelButton } from "@/components/shared/DownloadExcelButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -158,15 +159,10 @@ export default async function Page({
             <Button variant="dark" className="px-5">
               Terapkan
             </Button>
-            {/* basePath is not applied to plain URLs, so the export path is spelled out (same as MemberImport). */}
-            <Button
-              type="submit"
-              formAction="/prajamakmur/akuntansi/neraca/export"
-              variant="outline"
-              className="border-slate-300 px-5 text-slate-700"
-            >
-              Unduh Excel
-            </Button>
+            <DownloadExcelButton
+              path="/akuntansi/neraca/export"
+              field="tanggal"
+            />
           </form>
           {invalid && (
             <Notice>

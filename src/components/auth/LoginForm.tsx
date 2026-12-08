@@ -104,10 +104,9 @@ export function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            aria-label={
-              showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
-            }
-            className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Tampilkan kata sandi"
+            aria-pressed={showPassword}
+            className="absolute top-0.5 right-0.5 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>

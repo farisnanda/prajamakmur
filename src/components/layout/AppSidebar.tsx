@@ -56,6 +56,7 @@ const adminNav: NavSection[] = [
         children: [
           { title: "Daftar Pengajuan", href: "/pinjaman" },
           { title: "Pembayaran Pinjaman", href: "/pinjaman/pembayaran" },
+          { title: "Tagihan Bulanan", href: "/tagihan" },
         ],
       },
     ],
