@@ -29,6 +29,7 @@ export const AUDIT_ACTIONS = {
   SETTINGS_LANDING: "Ubah konten landing",
   NEWS_CHANGE: "Berita",
   NERACA_EXPORT: "Unduh Neraca (Excel)",
+  TAGIHAN_EXPORT: "Unduh tagihan potongan gaji (Excel)",
   LEDGER_BACKFILL: "Backfill jurnal buku besar (skrip)",
 } as const;
 
