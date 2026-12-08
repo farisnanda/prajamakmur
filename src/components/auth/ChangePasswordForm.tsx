@@ -4,7 +4,7 @@ import { Alert } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Check, Circle, LoaderCircle } from "lucide-react";
+import { Check, Circle, Eye, EyeOff, LoaderCircle } from "lucide-react";
 import {
   changePassword,
   type ChangePasswordState,
@@ -21,6 +21,8 @@ export function ChangePasswordForm() {
   const redirected = useRef(false);
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [visible, setVisible] = useState(false);
+  const fieldType = visible ? "text" : "password";
   const allMet = PASSWORD_RULES.every((rule) => rule.test(next));
   const mismatch = confirm.length > 0 && confirm !== next;
 
@@ -47,7 +49,7 @@ export function ChangePasswordForm() {
       <FormField label="Kata sandi saat ini">
         <Input
           name="current"
-          type="password"
+          type={fieldType}
           autoComplete="current-password"
           required
           className="font-normal"
@@ -58,7 +60,7 @@ export function ChangePasswordForm() {
           Kata sandi baru
           <Input
             name="next"
-            type="password"
+            type={fieldType}
             autoComplete="new-password"
             required
             value={next}
@@ -104,7 +106,7 @@ export function ChangePasswordForm() {
       >
         <Input
           name="confirm"
-          type="password"
+          type={fieldType}
           autoComplete="new-password"
           required
           value={confirm}
@@ -113,6 +115,20 @@ export function ChangePasswordForm() {
           className="font-normal"
         />
       </FormField>
+
+      <button
+        type="button"
+        onClick={() => setVisible((value) => !value)}
+        aria-pressed={visible}
+        className="inline-flex h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-slate-600 hover:text-slate-900"
+      >
+        {visible ? (
+          <EyeOff size={18} aria-hidden="true" />
+        ) : (
+          <Eye size={18} aria-hidden="true" />
+        )}
+        Tampilkan kata sandi
+      </button>
 
       {state.message && (
         <Alert variant="error" className="rounded-xl px-4 py-3 font-medium">
@@ -124,7 +140,13 @@ export function ChangePasswordForm() {
           role="status"
           className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700"
         >
-          Kata sandi berhasil diganti. Mengalihkan ke dashboard...
+          Kata sandi berhasil diganti. Mengalihkan ke dashboard...{" "}
+          <a
+            href={`${BASE_PATH}/dashboard`}
+            className="font-semibold underline"
+          >
+            Lanjut sekarang
+          </a>
         </p>
       )}
 

@@ -7,7 +7,14 @@ import { authOptions } from "@/lib/auth";
 import { landingData, mediaUrl } from "@/lib/landing";
 import { prisma } from "@/lib/prisma";
 
+import type { Metadata } from "next";
+
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Masuk | Praja Makmur",
+  robots: { index: false, follow: false },
+};
 
 export default async function LoginPage() {
   const session = await getServerSession(authOptions);
@@ -49,9 +56,9 @@ export default async function LoginPage() {
         </Link>
 
         <div className="max-w-md">
-          <h1 className="text-4xl leading-[1.1] font-semibold tracking-[-0.03em] [text-wrap:balance] xl:text-5xl">
+          <p className="text-4xl leading-[1.1] font-semibold tracking-[-0.03em] [text-wrap:balance] xl:text-5xl">
             Simpanan dan pinjaman Anda, dalam satu akun.
-          </h1>
+          </p>
           <p className="mt-5 text-base leading-relaxed text-slate-300">
             Pantau saldo simpanan, ajukan pinjaman, dan lihat riwayat angsuran
             kapan saja.
@@ -84,9 +91,9 @@ export default async function LoginPage() {
         </div>
 
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-          <h2 className="text-3xl font-semibold tracking-[-0.025em] text-slate-950">
+          <h1 className="text-3xl font-semibold tracking-[-0.025em] text-slate-950">
             Masuk
-          </h2>
+          </h1>
           <p className="mt-2 text-slate-500">
             Gunakan NIP/NI dan kata sandi Anda.
           </p>

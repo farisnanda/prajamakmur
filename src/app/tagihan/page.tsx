@@ -4,10 +4,19 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { PageMain } from "@/components/shared/PageMain";
 import { TableEmpty } from "@/components/shared/TableEmpty";
+import { DownloadExcelButton } from "@/components/shared/DownloadExcelButton";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { authOptions } from "@/lib/auth";
 import { todayJakarta } from "@/lib/ledger/period";
 import { REPORT_ROLES } from "@/lib/ledger/roles";
@@ -18,7 +27,11 @@ import { formatPeriod } from "@/lib/tagihan/workbook";
 
 const rp = (n: number) => new Intl.NumberFormat("id-ID").format(n);
 
-export default async function TagihanPage({ searchParams }: { searchParams: Promise<{ periode?: string }> }) {
+export default async function TagihanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ periode?: string }>;
+}) {
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
   if (!REPORT_ROLES.includes(session.user.role)) redirect("/dashboard");
@@ -32,36 +45,41 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <AppSidebar />
-      <Topbar user={session.user} title="Tagihan Bulanan" subtitle="Daftar potongan gaji anggota aktif per bulan" />
+      <Topbar
+        user={session.user}
+        title="Tagihan Bulanan"
+        subtitle="Daftar potongan gaji anggota aktif per bulan"
+      />
       <PageMain>
         <Card bordered={false}>
           <h3 className="text-lg font-bold">Tagihan Potongan Gaji</h3>
           <p className="text-sm text-muted-foreground">
-            Periode {formatPeriod(period)}: simpanan wajib dan angsuran pinjaman anggota aktif yang belum dibayar bulan ini.
+            Periode {formatPeriod(period)}: simpanan wajib dan angsuran pinjaman
+            anggota aktif yang belum dibayar bulan ini.
           </p>
 
           <form className="mt-5 flex flex-wrap items-end gap-3">
             <label className="grid gap-1 text-xs font-bold text-muted-foreground">
               Periode
-              <Input name="periode" type="month" defaultValue={period} size="compact" surface="plain" />
+              <Input
+                name="periode"
+                type="month"
+                defaultValue={period}
+                size="compact"
+                surface="plain"
+              />
             </label>
             <Button variant="dark" className="px-5">
               Terapkan
             </Button>
-            {/* basePath is not applied to plain URLs, so the export path is spelled out (same as the Neraca page). */}
-            <Button
-              type="submit"
-              formAction="/prajamakmur/tagihan/export"
-              variant="outline"
-              className="border-slate-300 px-5 text-slate-700"
-              disabled={rows.length === 0}
-            >
-              Unduh Excel
-            </Button>
+            {rows.length > 0 && (
+              <DownloadExcelButton path="/tagihan/export" field="periode" />
+            )}
           </form>
           {raw && parsed === null && (
             <p className="mt-4 rounded-xl bg-amber-50 px-4 py-2 text-sm text-amber-800">
-              Periode pada alamat tidak valid, ditampilkan bulan ini ({formatPeriod(period)}).
+              Periode pada alamat tidak valid, ditampilkan bulan ini (
+              {formatPeriod(period)}).
             </p>
           )}
 
@@ -85,17 +103,29 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableEmpty colSpan={7}>Tidak ada tagihan untuk periode ini.</TableEmpty>
+                <TableEmpty colSpan={7}>
+                  Tidak ada tagihan untuk periode ini.
+                </TableEmpty>
               ) : (
                 rows.map((r, i) => (
                   <TableRow key={r.memberNumber}>
                     <TableCell>{i + 1}</TableCell>
-                    <TableCell className="font-mono text-xs">{r.memberNumber}</TableCell>
-                    <TableCell className="font-mono text-xs">{r.nip || "-"}</TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {r.memberNumber}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">
+                      {r.nip || "-"}
+                    </TableCell>
                     <TableCell>{r.name}</TableCell>
-                    <TableCell className="text-right tabular-nums">{rp(r.wajib)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{rp(r.angsuran)}</TableCell>
-                    <TableCell className="text-right font-bold tabular-nums">{rp(r.total)}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {rp(r.wajib)}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {rp(r.angsuran)}
+                    </TableCell>
+                    <TableCell className="text-right font-bold tabular-nums">
+                      {rp(r.total)}
+                    </TableCell>
                   </TableRow>
                 ))
               )}
@@ -106,9 +136,15 @@ export default async function TagihanPage({ searchParams }: { searchParams: Prom
                   <th scope="row" colSpan={4} className="pt-3 text-right">
                     Jumlah ({rows.length} anggota)
                   </th>
-                  <TableCell className="text-right tabular-nums">{rp(sum.wajib)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{rp(sum.angsuran)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{rp(sum.total)}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {rp(sum.wajib)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {rp(sum.angsuran)}
+                  </TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {rp(sum.total)}
+                  </TableCell>
                 </TableRow>
               </TableFooter>
             )}
