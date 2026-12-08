@@ -114,3 +114,16 @@ Periksa hasilnya terhadap token di atas; sesuaikan bila memakai warna literal.
   Tailwind v4) kini memakai `border-input` (slate-200).
 - `Label` seragam `text-slate-700`; angka `text-2xl/3xl` tidak lagi otomatis
   tabular kecuali di `StatCard`/tabel.
+
+## Status memuat
+
+- **Pindah halaman:** setiap bagian aplikasi punya `loading.tsx` yang memakai `PageSkeleton` (daftar/laporan) atau `DashboardSkeleton`
+  dari `src/components/shared/PageSkeleton.tsx`. Sidebar asli tetap tampil; topbar dan isi diganti blok `Skeleton`
+  (`src/components/ui/skeleton.tsx`). Halaman baru di bagian yang sudah ada otomatis ikut; bagian baru cukup menambah
+  `loading.tsx` berisi `export { default } from "@/components/shared/PageSkeleton";`.
+- **Jeda tampil:** kerangka muncul 0,15 detik setelah navigasi mulai (`.skeleton-delay`), jadi halaman yang cepat
+  tidak berkedip. Denyut hanya bila pengguna tidak meminta gerakan dikurangi (`motion-safe:animate-pulse`).
+- **Aksesibilitas:** pembungkus memakai `role="status"` + `aria-busy="true"` dan teks tersembunyi "Memuat halaman...";
+  blok `Skeleton` sendiri `aria-hidden`.
+- **Aksi simpan/kirim:** tombol dinonaktifkan dan menampilkan spinner (`LoaderCircle`), bukan kerangka.
+- Landing dan login tidak memakai kerangka (halaman publik, bukan bagian aplikasi).
