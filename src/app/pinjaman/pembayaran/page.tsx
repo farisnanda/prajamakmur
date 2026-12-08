@@ -20,10 +20,18 @@ import {
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { StatCard } from "@/components/shared/StatCard";
+import { Input } from "@/components/ui/input";
 
 const PAGE_SIZE = 25;
 const rupiah = (value: number) =>
@@ -238,9 +246,7 @@ export default async function LoanPaymentsPage({
         <Card className="mt-6">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>
-                Daftar Anggota yang Memiliki Kewajiban
-              </CardTitle>
+              <CardTitle>Daftar Anggota yang Memiliki Kewajiban</CardTitle>
               <p className="text-sm text-slate-500">
                 Maksimal 25 peminjam per halaman
               </p>
@@ -285,11 +291,12 @@ export default async function LoanPaymentsPage({
             </div>
             <form className="flex items-center gap-2">
               {keyword && <input type="hidden" name="q" value={keyword} />}
-              <input
+              <Input
                 name="bulan"
                 type="month"
                 defaultValue={bulanFilter}
-                className="h-11 rounded-xl border border-slate-200 px-3 text-sm text-slate-900"
+                size="compact"
+                surface="plain"
               />
               <Button variant="soft" className="text-xs">
                 Filter
@@ -342,7 +349,9 @@ export default async function LoanPaymentsPage({
                         {p.installmentNumber}/{p.loan.tenureMonths}
                       </span>
                     </TableCell>
-                    <TableCell>{rupiah(p.principalComponent.toNumber())}</TableCell>
+                    <TableCell>
+                      {rupiah(p.principalComponent.toNumber())}
+                    </TableCell>
                     <TableCell className="font-semibold text-emerald-700">
                       {rupiah(p.interestComponent.toNumber())}
                     </TableCell>
@@ -353,7 +362,10 @@ export default async function LoanPaymentsPage({
                 ))}
                 {!recentPayments.length && (
                   <TableRow>
-                    <TableCell colSpan={7} className="py-12 text-center text-slate-400">
+                    <TableCell
+                      colSpan={7}
+                      className="py-12 text-center text-slate-400"
+                    >
                       Tidak ada transaksi pembayaran
                       {bulanFilter ? ` pada periode ${bulanFilter}.` : "."}
                     </TableCell>
@@ -398,7 +410,10 @@ function PageLink({
   ) : (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-1 rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700"
+      className={buttonVariants({
+        variant: "outline",
+        className: "h-10 gap-1 font-semibold text-slate-700",
+      })}
     >
       {children}
     </Link>

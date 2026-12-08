@@ -2,7 +2,6 @@ import {
   BriefcaseBusiness,
   Pencil,
   Plus,
-  Search,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -17,9 +16,17 @@ import { Pagination } from "@/components/shared/Pagination";
 import { clampPage, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
+import { buttonVariants } from "@/components/ui/button";
 
 const employmentLabels = {
   PNS: "PNS",
@@ -51,7 +58,11 @@ export default async function MembersPage({
     : undefined;
 
   const isActive =
-    filters.aktif === "aktif" ? true : filters.aktif === "nonaktif" ? false : undefined;
+    filters.aktif === "aktif"
+      ? true
+      : filters.aktif === "nonaktif"
+        ? false
+        : undefined;
   const where = {
     employmentStatus,
     isActive,
@@ -112,9 +123,7 @@ export default async function MembersPage({
         <Card className="mt-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <CardTitle>
-                Daftar Anggota
-              </CardTitle>
+              <CardTitle>Daftar Anggota</CardTitle>
               <p className="text-sm text-slate-500">
                 {matched.toLocaleString("id-ID")} anggota
                 {query || employmentStatus || isActive !== undefined
@@ -124,7 +133,7 @@ export default async function MembersPage({
             </div>
             <Link
               href="/anggota/tambah"
-              className="flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white shadow-sm hover:bg-blue-700"
+              className={buttonVariants({ className: "shadow-sm" })}
             >
               <Plus size={18} /> Tambah Anggota
             </Link>
@@ -160,7 +169,7 @@ export default async function MembersPage({
           <div className="mt-6 overflow-x-auto">
             <Table className="w-full min-w-[720px] text-left text-sm">
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
+                <TableRow className="border-b border-slate-100 text-xs tracking-wider text-slate-400 uppercase">
                   <TableHead className="py-4">Anggota</TableHead>
                   <TableHead>Identitas</TableHead>
                   <TableHead>Kepegawaian</TableHead>
@@ -209,7 +218,7 @@ export default async function MembersPage({
                         {member.isActive ? "Aktif" : "Nonaktif"}
                       </span>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right">
+                    <TableCell className="text-right whitespace-nowrap">
                       <Link
                         href={`/anggota/${member.id}`}
                         className="inline-flex h-9 items-center rounded-xl px-3 text-sm font-semibold text-blue-600 hover:bg-blue-50"
@@ -232,7 +241,8 @@ export default async function MembersPage({
                       colSpan={6}
                       className="py-16 text-center text-sm text-slate-400"
                     >
-                      Tidak ada anggota yang sesuai dengan pencarian atau filter.
+                      Tidak ada anggota yang sesuai dengan pencarian atau
+                      filter.
                     </TableCell>
                   </TableRow>
                 )}
@@ -250,4 +260,3 @@ export default async function MembersPage({
     </>
   );
 }
-

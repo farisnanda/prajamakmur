@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { DescriptionItem } from "@/components/shared/DescriptionItem";
+import { buttonVariants } from "@/components/ui/button";
 
 const employmentLabels = {
   PNS: "PNS",
@@ -43,15 +44,16 @@ export default async function ProfilePage() {
         ) : (
           <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
             <Card>
-              <CardTitle>
-                Data keanggotaan
-              </CardTitle>
+              <CardTitle>Data keanggotaan</CardTitle>
               <CardDescription>
                 Data ini diatur pengurus. Hubungi pengurus jika ada yang keliru.
               </CardDescription>
               <dl className="mt-6 grid gap-4 text-sm">
                 <DescriptionItem label="Nama" value={member.name} />
-                <DescriptionItem label="Nomor anggota" value={member.memberNumber} />
+                <DescriptionItem
+                  label="Nomor anggota"
+                  value={member.memberNumber}
+                />
                 <DescriptionItem
                   label="NIP / NI (untuk login)"
                   value={member.employeeNumber ?? "Belum diisi"}
@@ -69,17 +71,18 @@ export default async function ProfilePage() {
               </dl>
               <Link
                 href="/ganti-password"
-                className="mt-7 inline-flex h-10 items-center rounded-xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className={buttonVariants({
+                  variant: "outline",
+                  className: "mt-7 h-10 font-semibold text-slate-700",
+                })}
               >
                 Ganti kata sandi
               </Link>
             </Card>
 
             <Card>
-              <CardTitle>
-                Data yang bisa Anda ubah
-              </CardTitle>
-              <p className="mb-6 mt-1 text-sm text-slate-500">
+              <CardTitle>Data yang bisa Anda ubah</CardTitle>
+              <p className="mt-1 mb-6 text-sm text-slate-500">
                 NIK, nomor telepon, dan alamat.
               </p>
               <ProfileForm
@@ -96,4 +99,3 @@ export default async function ProfilePage() {
     </>
   );
 }
-

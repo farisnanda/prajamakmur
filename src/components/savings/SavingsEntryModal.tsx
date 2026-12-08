@@ -1,7 +1,10 @@
 "use client";
 import { useState } from "react";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SavingsForm } from "@/components/savings/SavingsForm";
+import { Button } from "@/components/ui/button";
+import { Modal, ModalBody } from "@/components/ui/modal";
+
 export function SavingsEntryModal({
   type,
   members,
@@ -18,31 +21,21 @@ export function SavingsEntryModal({
   const label = type === "POKOK" ? "Simpanan Pokok" : "Simpanan Sukarela";
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className="flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white"
-      >
+      <Button type="button" onClick={() => setOpen(true)}>
         <Plus size={17} />
         Tambah {label}
-      </button>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-5">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-card bg-white p-7">
-            <div className="mb-6 flex justify-between">
-              <div>
-                <h3 className="text-xl font-bold">Tambah {label}</h3>
-                <p className="text-sm text-slate-500">
-                  Catat transaksi anggota
-                </p>
-              </div>
-              <button onClick={() => setOpen(false)} aria-label="Tutup">
-                <X />
-              </button>
-            </div>
-            <SavingsForm members={members} lockedType={type} />
-          </div>
-        </div>
-      )}
+      </Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`Tambah ${label}`}
+        description="Catat transaksi anggota"
+        className="max-w-3xl"
+      >
+        <ModalBody>
+          <SavingsForm members={members} lockedType={type} />
+        </ModalBody>
+      </Modal>
     </>
   );
 }

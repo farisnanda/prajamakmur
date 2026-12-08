@@ -14,7 +14,7 @@ export function PageMain({
   return (
     <main
       className={cn(
-        "min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-sidebar lg:px-10 lg:pt-28",
+        "min-h-screen bg-slate-50 px-4 pt-24 pb-12 sm:px-6 lg:ml-sidebar lg:px-10 lg:pt-28",
         printable && "print:ml-0 print:pt-4",
         className,
       )}

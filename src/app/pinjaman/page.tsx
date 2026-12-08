@@ -1,10 +1,4 @@
-import {
-  BadgeCheck,
-  Banknote,
-  CalendarClock,
-  Clock3,
-  Landmark,
-} from "lucide-react";
+import { BadgeCheck, Banknote, CalendarClock, Clock3 } from "lucide-react";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -24,7 +18,14 @@ import { Pagination } from "@/components/shared/Pagination";
 import { clampPage, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatCard } from "@/components/shared/StatCard";
@@ -95,26 +96,35 @@ export default async function LoansPage({
         OR: [
           { loanNumber: { contains: search, mode: "insensitive" as const } },
           { purpose: { contains: search, mode: "insensitive" as const } },
-          { member: { name: { contains: search, mode: "insensitive" as const } } },
-          { member: { memberNumber: { contains: search, mode: "insensitive" as const } } },
+          {
+            member: {
+              name: { contains: search, mode: "insensitive" as const },
+            },
+          },
+          {
+            member: {
+              memberNumber: { contains: search, mode: "insensitive" as const },
+            },
+          },
         ],
       }
     : {};
   const queueWhere = { status: queueStatus, ...searchWhere } as const;
   const activeWhere = { status: "ACTIVE", ...searchWhere } as const;
-  const [queueTotal, activeTotal, activeAll, cash, reserved] = await Promise.all([
-    prisma.loan.count({ where: queueWhere }),
-    prisma.loan.count({ where: activeWhere }),
-    prisma.loan.count({ where: { status: "ACTIVE" } }),
-    prisma.cashAccount.findUnique({
-      where: { code: KAS_UMUM_BANK },
-      select: { balance: true },
-    }),
-    prisma.loan.aggregate({
-      where: { status: "FINAL_APPROVED" },
-      _sum: { principalAmount: true },
-    }),
-  ]);
+  const [queueTotal, activeTotal, activeAll, cash, reserved] =
+    await Promise.all([
+      prisma.loan.count({ where: queueWhere }),
+      prisma.loan.count({ where: activeWhere }),
+      prisma.loan.count({ where: { status: "ACTIVE" } }),
+      prisma.cashAccount.findUnique({
+        where: { code: KAS_UMUM_BANK },
+        select: { balance: true },
+      }),
+      prisma.loan.aggregate({
+        where: { status: "FINAL_APPROVED" },
+        _sum: { principalAmount: true },
+      }),
+    ]);
   const queuePage = clampPage(parsePage(query.qp), queueTotal);
   const activePage = clampPage(parsePage(query.ap), activeTotal);
   const [queue, active] = await Promise.all([
@@ -262,7 +272,7 @@ function LoanList({
       <div className="mt-5 overflow-x-auto">
         <Table className="w-full text-left text-sm">
           <TableHeader>
-            <TableRow className="border-b border-slate-100 text-xs uppercase text-slate-400">
+            <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
               <TableHead className="py-4">Anggota</TableHead>
               <TableHead>Pinjaman</TableHead>
               <TableHead>Tenor</TableHead>
@@ -272,7 +282,10 @@ function LoanList({
           </TableHeader>
           <TableBody>
             {loans.map((loan) => (
-              <TableRow key={loan.id} className="border-b border-slate-50 align-top">
+              <TableRow
+                key={loan.id}
+                className="border-b border-slate-50 align-top"
+              >
                 <TableCell className="py-4">
                   <p className="font-bold text-slate-900">{loan.member.name}</p>
                   <p className="text-xs text-slate-400">
@@ -321,7 +334,11 @@ function LoanList({
                             placeholder="No. referensi transfer"
                           />
                         )}
-                        <Button variant="success" size="sm" className="rounded-xl px-4">
+                        <Button
+                          variant="success"
+                          size="sm"
+                          className="rounded-xl px-4"
+                        >
                           <BadgeCheck size={15} />
                           {buttonLabel}
                         </Button>
@@ -340,7 +357,11 @@ function LoanList({
                             className="h-9 w-56 rounded-lg border border-red-200 px-3 text-xs text-slate-900"
                             placeholder="Alasan penolakan wajib"
                           />
-                          <Button variant="destructive" size="sm" className="rounded-xl px-4">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="rounded-xl px-4"
+                          >
                             Tolak
                           </Button>
                         </form>
@@ -357,7 +378,10 @@ function LoanList({
             ))}
             {!loans.length && (
               <TableRow>
-                <TableCell colSpan={5} className="py-12 text-center text-slate-400">
+                <TableCell
+                  colSpan={5}
+                  className="py-12 text-center text-slate-400"
+                >
                   Tidak ada data yang sesuai.
                 </TableCell>
               </TableRow>

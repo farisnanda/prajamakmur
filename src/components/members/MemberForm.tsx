@@ -1,13 +1,15 @@
 "use client";
 
 import { Alert } from "@/components/ui/alert";
-import { Label } from "@/components/ui/label";
 
 import { useActionState } from "react";
 import { LoaderCircle, Save } from "lucide-react";
 import type { MemberFormState } from "@/app/anggota/actions";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
+import { Textarea } from "@/components/ui/textarea";
 
 type MemberDefaults = {
   memberNumber?: string;
@@ -22,7 +24,6 @@ type MemberDefaults = {
 };
 
 const initialState: MemberFormState = {};
-
 
 export function MemberForm({
   action,
@@ -43,66 +44,66 @@ export function MemberForm({
   return (
     <form action={formAction} className="space-y-7">
       {state.message && (
-        <Alert variant="error" className="rounded-xl border border-red-100 px-4 py-3 font-medium"
+        <Alert
+          variant="error"
+          className="rounded-xl border border-red-100 px-4 py-3 font-medium"
         >
           {state.message}
         </Alert>
       )}
 
       <div className="grid gap-5 md:grid-cols-2">
-        <Field label="Nomor Anggota" error={error("memberNumber")}>
+        <FormField label="Nomor Anggota" error={error("memberNumber")}>
           {autoNumber ? (
             <>
               <Input
-                className="mt-2 cursor-not-allowed font-semibold tabular-nums text-slate-700"
+                className="cursor-not-allowed font-semibold text-slate-700 tabular-nums"
                 value={autoNumber}
                 readOnly
                 aria-describedby="member-number-hint"
               />
-              <span id="member-number-hint" className="mt-1.5 block text-xs text-slate-500">
+              <span
+                id="member-number-hint"
+                className="mt-1.5 block text-xs text-slate-500"
+              >
                 Dibuat otomatis saat disimpan, melanjutkan nomor terakhir.
               </span>
             </>
           ) : (
             <Input
-              className="mt-2"
               name="memberNumber"
               defaultValue={defaults.memberNumber}
               placeholder="PM-0001"
               required
             />
           )}
-        </Field>
-        <Field label="Nama Lengkap" error={error("name")}>
+        </FormField>
+        <FormField label="Nama Lengkap" error={error("name")}>
           <Input
-            className="mt-2"
             name="name"
             defaultValue={defaults.name}
             placeholder="Nama sesuai dokumen"
             required
           />
-        </Field>
-        <Field label="NIK" error={error("nik")}>
+        </FormField>
+        <FormField label="NIK" error={error("nik")}>
           <Input
-            className="mt-2"
             name="nik"
             defaultValue={defaults.nik}
             inputMode="numeric"
             maxLength={16}
             placeholder="Opsional, 16 digit. Bisa dilengkapi nanti"
           />
-        </Field>
-        <Field label="NIP / NI PPPK" error={error("employeeNumber")}>
+        </FormField>
+        <FormField label="NIP / NI PPPK" error={error("employeeNumber")}>
           <Input
-            className="mt-2"
             name="employeeNumber"
             defaultValue={defaults.employeeNumber ?? ""}
             placeholder="Opsional"
           />
-        </Field>
-        <Field label="Status Kepegawaian" error={error("employmentStatus")}>
+        </FormField>
+        <FormField label="Status Kepegawaian" error={error("employmentStatus")}>
           <Select
-            className="mt-2"
             name="employmentStatus"
             defaultValue={defaults.employmentStatus ?? "PNS"}
           >
@@ -110,19 +111,17 @@ export function MemberForm({
             <option value="PPPK">PPPK</option>
             <option value="PPPK_PARUH_WAKTU">PPPK Paruh Waktu</option>
           </Select>
-        </Field>
-        <Field label="Nomor Telepon" error={error("phone")}>
+        </FormField>
+        <FormField label="Nomor Telepon" error={error("phone")}>
           <Input
-            className="mt-2"
             name="phone"
             defaultValue={defaults.phone ?? ""}
             inputMode="tel"
             placeholder="08xxxxxxxxxx"
           />
-        </Field>
-        <Field label="Tanggal Bergabung" error={error("joinedAt")}>
+        </FormField>
+        <FormField label="Tanggal Bergabung" error={error("joinedAt")}>
           <Input
-            className="mt-2"
             name="joinedAt"
             type="date"
             defaultValue={
@@ -130,32 +129,32 @@ export function MemberForm({
             }
             required
           />
-        </Field>
-        <Field label="Status Keanggotaan" error={error("isActive")}>
+        </FormField>
+        <FormField label="Status Keanggotaan" error={error("isActive")}>
           <Select
-            className="mt-2"
             name="isActive"
             defaultValue={String(defaults.isActive ?? true)}
           >
             <option value="true">Aktif</option>
             <option value="false">Nonaktif</option>
           </Select>
-        </Field>
+        </FormField>
       </div>
 
-      <Field label="Alamat" error={error("address")}>
-        <textarea
-          className="mt-2 min-h-28 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+      <FormField label="Alamat" error={error("address")}>
+        <Textarea
+          className="min-h-28"
           name="address"
           defaultValue={defaults.address ?? ""}
           placeholder="Alamat lengkap anggota"
         />
-      </Field>
+      </FormField>
 
       <div className="flex justify-end border-t border-slate-100 pt-6">
-        <button
+        <Button
           disabled={pending}
-          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+          size="lg"
+          className="shadow-sm disabled:opacity-60"
         >
           {pending ? (
             <LoaderCircle size={18} className="animate-spin" />
@@ -163,30 +162,8 @@ export function MemberForm({
             <Save size={18} />
           )}
           {pending ? "Menyimpan..." : "Simpan Anggota"}
-        </button>
+        </Button>
       </div>
     </form>
-  );
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Label>
-      {label}
-      {children}
-      {error && (
-        <span className="mt-1 block text-xs font-medium text-red-600">
-          {error}
-        </span>
-      )}
-    </Label>
   );
 }

@@ -5,17 +5,23 @@ import { Label } from "@/components/ui/label";
 
 import { useActionState, useMemo, useState } from "react";
 import { LoaderCircle } from "lucide-react";
-import { addRunningLoan, type RunningLoanState } from "@/app/anggota/loan-actions";
+import {
+  addRunningLoan,
+  type RunningLoanState,
+} from "@/app/anggota/loan-actions";
 import { annuityPayment, annuitySchedule } from "@/lib/annuity";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
 
 const initial: RunningLoanState = {};
 const RATE = 10;
-const field =
-  "mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-normal text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50";
-const rupiah = (value: number) => `Rp${Math.round(value).toLocaleString("id-ID")}`;
+const rupiah = (value: number) =>
+  `Rp${Math.round(value).toLocaleString("id-ID")}`;
 const monthLabel = (date: Date) =>
-  new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(date);
+  new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(
+    date,
+  );
 
 export function RunningLoanForm({ memberId }: { memberId: string }) {
   const [state, action, pending] = useActionState(
@@ -32,16 +38,28 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
     const amount = Number(principal);
     const months = Number(tenure);
     const done = Number(paid) || 0;
-    if (!(amount > 0) || !Number.isInteger(months) || months < 1 || months > 20) return null;
+    if (!(amount > 0) || !Number.isInteger(months) || months < 1 || months > 20)
+      return null;
     const monthly = annuityPayment(amount, RATE, months);
-    const rows = annuitySchedule(amount, RATE, months, Math.min(Math.max(done, 0), months));
+    const rows = annuitySchedule(
+      amount,
+      RATE,
+      months,
+      Math.min(Math.max(done, 0), months),
+    );
     const remaining = rows.length ? rows[rows.length - 1].remaining : amount;
     let last: Date | null = null;
     if (/^\d{4}-\d{2}$/.test(startMonth)) {
       const [year, month] = startMonth.split("-").map(Number);
       last = new Date(year, month - 1 + months - 1, 1);
     }
-    return { monthly, total: monthly * months, remaining, last, settled: done >= months };
+    return {
+      monthly,
+      total: monthly * months,
+      remaining,
+      last,
+      settled: done >= months,
+    };
   }, [principal, tenure, startMonth, paid]);
 
   return (
@@ -64,13 +82,15 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
             />
           </div>
           {err("principalAmount") && (
-            <span className="mt-1.5 block text-xs font-normal text-red-600">{err("principalAmount")}</span>
+            <span className="mt-1.5 block text-xs font-normal text-red-600">
+              {err("principalAmount")}
+            </span>
           )}
         </Label>
 
         <Label>
           Tenor (bulan)
-          <input
+          <Input
             name="tenureMonths"
             type="number"
             inputMode="numeric"
@@ -80,34 +100,40 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
             value={tenure}
             onChange={(event) => setTenure(event.target.value)}
             placeholder="Maksimal 20"
-            className={field}
+            surface="plain"
+            className="mt-2 font-normal"
           />
           {err("tenureMonths") && (
-            <span className="mt-1.5 block text-xs font-normal text-red-600">{err("tenureMonths")}</span>
+            <span className="mt-1.5 block text-xs font-normal text-red-600">
+              {err("tenureMonths")}
+            </span>
           )}
         </Label>
 
         <Label>
           Mulai angsuran (bulan pertama)
-          <input
+          <Input
             name="startMonth"
             type="month"
             required
             value={startMonth}
             onChange={(event) => setStartMonth(event.target.value)}
-            className={field}
+            surface="plain"
+            className="mt-2 font-normal"
           />
           <span className="mt-1.5 block text-xs font-normal text-slate-500">
             Bulan angsuran ke-1 jatuh tempo.
           </span>
           {err("startMonth") && (
-            <span className="block text-xs font-normal text-red-600">{err("startMonth")}</span>
+            <span className="block text-xs font-normal text-red-600">
+              {err("startMonth")}
+            </span>
           )}
         </Label>
 
         <Label>
           Angsuran yang sudah dibayar
-          <input
+          <Input
             name="paidInstallments"
             type="number"
             inputMode="numeric"
@@ -115,26 +141,30 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
             max={20}
             value={paid}
             onChange={(event) => setPaid(event.target.value)}
-            className={field}
+            surface="plain"
+            className="mt-2 font-normal"
           />
           <span className="mt-1.5 block text-xs font-normal text-slate-500">
-            Jumlah angsuran yang sudah lunas sampai hari ini. Isi 0 jika belum ada.
+            Jumlah angsuran yang sudah lunas sampai hari ini. Isi 0 jika belum
+            ada.
           </span>
           {err("paidInstallments") && (
-            <span className="block text-xs font-normal text-red-600">{err("paidInstallments")}</span>
+            <span className="block text-xs font-normal text-red-600">
+              {err("paidInstallments")}
+            </span>
           )}
         </Label>
       </div>
 
-      <Label>
-        Tujuan pinjaman (opsional)
+      <FormField label="Tujuan pinjaman (opsional)">
         <Input
           name="purpose"
           maxLength={200}
           placeholder="Pinjaman berjalan (migrasi dari Excel)"
-          surface="plain" className="mt-2 font-normal"
+          surface="plain"
+          className="font-normal"
         />
-      </Label>
+      </FormField>
 
       {preview && (
         <dl className="grid gap-4 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -143,15 +173,21 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
           <Cell label="Sisa pokok sekarang" value={rupiah(preview.remaining)} />
           <Cell
             label={preview.settled ? "Status" : "Angsuran terakhir"}
-            value={preview.settled ? "Lunas" : preview.last ? monthLabel(preview.last) : "-"}
+            value={
+              preview.settled
+                ? "Lunas"
+                : preview.last
+                  ? monthLabel(preview.last)
+                  : "-"
+            }
           />
         </dl>
       )}
 
       <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-        Bunga {RATE}% per tahun, anuitas. Ini hanya mencatat pinjaman yang sudah berjalan:{" "}
-        <b>tidak mengubah saldo kas, jurnal, atau pendapatan bunga</b>, karena uangnya sudah
-        dicairkan dan angsuran sebelumnya sudah diterima.
+        Bunga {RATE}% per tahun, anuitas. Ini hanya mencatat pinjaman yang sudah
+        berjalan: <b>tidak mengubah saldo kas, jurnal, atau pendapatan bunga</b>
+        , karena uangnya sudah dicairkan dan angsuran sebelumnya sudah diterima.
       </p>
 
       {state.message && (
@@ -160,13 +196,14 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
         </Alert>
       )}
 
-      <button
+      <Button
         disabled={pending}
-        className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-300"
+        size="lg"
+        className="font-semibold disabled:bg-slate-300"
       >
         {pending && <LoaderCircle size={18} className="animate-spin" />}
         Simpan pinjaman
-      </button>
+      </Button>
     </form>
   );
 }
@@ -174,8 +211,12 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
 function Cell({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</dt>
-      <dd className="mt-1 font-semibold tabular-nums text-slate-900">{value}</dd>
+      <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+        {label}
+      </dt>
+      <dd className="mt-1 font-semibold text-slate-900 tabular-nums">
+        {value}
+      </dd>
     </div>
   );
 }

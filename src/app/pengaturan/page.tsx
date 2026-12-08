@@ -11,6 +11,9 @@ import { landingData, mediaUrl } from "@/lib/landing";
 import { PageMain } from "@/components/shared/PageMain";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 const groups = [
   {
     title: "Bagian Atas (Hero)",
@@ -144,19 +147,21 @@ export default async function Page({
                   >
                     {label}
                     {name.endsWith("Text") ? (
-                      <textarea
+                      <Textarea
                         name={name}
                         defaultValue={c[name]}
                         rows={3}
                         required
-                        className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 font-normal"
+                        surface="plain"
+                        className="mt-2 font-normal"
                       />
                     ) : (
-                      <input
+                      <Input
                         name={name}
                         defaultValue={c[name]}
                         required
-                        className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 font-normal"
+                        surface="plain"
+                        className="mt-2 font-normal"
                       />
                     )}
                   </label>
@@ -165,10 +170,10 @@ export default async function Page({
             </section>
           ))}
           <div className="sticky bottom-5 flex justify-end">
-            <button className="flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 font-bold text-white shadow-xl">
+            <Button size="lg" className="shadow-xl">
               <Save size={18} />
               Simpan Landing Page
-            </button>
+            </Button>
           </div>
         </form>
       </PageMain>

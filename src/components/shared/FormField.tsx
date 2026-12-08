@@ -29,9 +29,7 @@ export function FormField({
         </span>
       )}
       {error && (
-        <span
-          className={cn("mt-1.5 block text-xs font-normal text-red-600")}
-        >
+        <span className={cn("mt-1.5 block text-xs font-normal text-red-600")}>
           {error}
         </span>
       )}

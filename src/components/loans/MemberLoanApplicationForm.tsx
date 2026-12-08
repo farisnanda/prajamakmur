@@ -10,9 +10,11 @@ import { MoneyInput } from "@/components/ui/MoneyInput";
 import { Alert } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
+import { Textarea } from "@/components/ui/textarea";
 
 const initialState: LoanFormState = {};
-
 
 export function MemberLoanApplicationForm({
   remainingLimit,
@@ -26,8 +28,7 @@ export function MemberLoanApplicationForm({
   return (
     <form data-financial-transaction action={action} className="mt-5 space-y-4">
       {state.message && (
-        <Alert variant="error" className="rounded-xl px-4 py-3"
-        >
+        <Alert variant="error" className="rounded-xl px-4 py-3">
           {state.message}
         </Alert>
       )}
@@ -37,7 +38,8 @@ export function MemberLoanApplicationForm({
           <MoneyInput
             name="principalAmount"
             max={remainingLimit}
-            surface="plain" className="mt-2 font-semibold"
+            surface="plain"
+            className="mt-2 font-semibold"
             placeholder="Nominal pengajuan"
           />
         </label>
@@ -49,7 +51,8 @@ export function MemberLoanApplicationForm({
             min="1"
             max="20"
             defaultValue="12"
-            surface="plain" className="mt-2 font-semibold"
+            surface="plain"
+            className="mt-2 font-semibold"
             required
           />
         </label>
@@ -60,39 +63,38 @@ export function MemberLoanApplicationForm({
             type="number"
             value="10"
             readOnly
-            surface="plain" className="mt-2 font-semibold cursor-not-allowed bg-slate-100 text-slate-600"
+            surface="plain"
+            className="mt-2 cursor-not-allowed bg-slate-100 font-semibold text-slate-600"
             required
           />
         </label>
       </div>
-      <Label>
-        Tujuan Pinjaman
+      <FormField label="Tujuan Pinjaman">
         <Input
           name="purpose"
-          surface="plain" className="mt-2 font-semibold"
+          surface="plain"
+          className="font-semibold"
           placeholder="Contoh: renovasi rumah"
           required
         />
-      </Label>
+      </FormField>
       <Label>
         Catatan
-        <textarea
+        <Textarea
           name="note"
-          className="mt-2 min-h-20 w-full rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+          surface="plain"
+          className="mt-2 min-h-20"
           placeholder="Opsional"
         />
       </Label>
-      <button
-        disabled={pending || remainingLimit <= 0}
-        className="flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-bold text-white disabled:opacity-50"
-      >
+      <Button disabled={pending || remainingLimit <= 0} size="lg">
         {pending ? (
           <LoaderCircle size={18} className="animate-spin" />
         ) : (
           <Send size={18} />
         )}
         {pending ? "Mengirim..." : "Ajukan Pinjaman"}
-      </button>
+      </Button>
     </form>
   );
 }

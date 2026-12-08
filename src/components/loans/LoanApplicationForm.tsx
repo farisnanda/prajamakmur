@@ -8,9 +8,11 @@ import {
 } from "@/app/pinjaman/actions";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import { Alert } from "@/components/ui/alert";
-import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
+import { Textarea } from "@/components/ui/textarea";
 
 const initialState: LoanFormState = {};
 
@@ -40,15 +42,15 @@ export function LoanApplicationForm({
   return (
     <form data-financial-transaction action={action} className="space-y-5">
       {state.message && (
-        <Alert variant="error" className="rounded-xl px-4 py-3"
-        >
+        <Alert variant="error" className="rounded-xl px-4 py-3">
           {state.message}
         </Alert>
       )}
-      <Field label="Anggota" error={state.errors?.memberId?.[0]}>
+      <FormField label="Anggota" error={state.errors?.memberId?.[0]}>
         <Select
           name="memberId"
-          surface="plain" className="mt-2 font-semibold"
+          surface="plain"
+          className="font-semibold"
           required
           value={memberId}
           onChange={(event) => setMemberId(event.target.value)}
@@ -66,31 +68,36 @@ export function LoanApplicationForm({
             </option>
           ))}
         </Select>
-      </Field>
+      </FormField>
       <div className="grid grid-cols-2 gap-4">
-        <Field
+        <FormField
           label="Nominal Pinjaman"
           error={state.errors?.principalAmount?.[0]}
         >
           <MoneyInput
             name="principalAmount"
             max={maximumAmount}
-            surface="plain" className="mt-2 font-semibold"
+            surface="plain"
+            className="font-semibold"
             placeholder="Contoh: 10000000"
           />
-        </Field>
-        <Field label="Tenor (bulan)" error={state.errors?.tenureMonths?.[0]}>
+        </FormField>
+        <FormField
+          label="Tenor (bulan)"
+          error={state.errors?.tenureMonths?.[0]}
+        >
           <Input
             name="tenureMonths"
             type="number"
             min="1"
             max="20"
             defaultValue="12"
-            surface="plain" className="mt-2 font-semibold"
+            surface="plain"
+            className="font-semibold"
             required
           />
-        </Field>
-        <Field
+        </FormField>
+        <FormField
           label="Bunga per tahun (%)"
           error={state.errors?.interestRate?.[0]}
         >
@@ -99,11 +106,12 @@ export function LoanApplicationForm({
             type="number"
             value="10"
             readOnly
-            surface="plain" className="mt-2 font-semibold cursor-not-allowed bg-slate-100 text-slate-600"
+            surface="plain"
+            className="cursor-not-allowed bg-slate-100 font-semibold text-slate-600"
             required
           />
-        </Field>
-        <Field
+        </FormField>
+        <FormField
           label="Tanggal Pengajuan"
           error={state.errors?.applicationDate?.[0]}
         >
@@ -111,12 +119,13 @@ export function LoanApplicationForm({
             name="applicationDate"
             type="date"
             defaultValue={today()}
-            surface="plain" className="mt-2 font-semibold"
+            surface="plain"
+            className="font-semibold"
             required
           />
-        </Field>
+        </FormField>
       </div>
-      <p className="rounded-xl bg-blue-50 px-4 py-3 text-xs font-semibold leading-5 text-blue-700">
+      <p className="rounded-xl bg-blue-50 px-4 py-3 text-xs leading-5 font-semibold text-blue-700">
         Batas{" "}
         {selectedMember?.employmentStatus === "PNS"
           ? "PNS"
@@ -124,24 +133,26 @@ export function LoanApplicationForm({
         : maksimal Rp{maximumAmount.toLocaleString("id-ID")} dengan tenor
         maksimal 20 bulan. Angsuran dihitung menggunakan bunga anuitas.
       </p>
-      <Field label="Tujuan Pinjaman" error={state.errors?.purpose?.[0]}>
+      <FormField label="Tujuan Pinjaman" error={state.errors?.purpose?.[0]}>
         <Input
           name="purpose"
-          surface="plain" className="mt-2 font-semibold"
+          surface="plain"
+          className="font-semibold"
           placeholder="Contoh: Renovasi rumah"
           required
         />
-      </Field>
-      <Field label="Catatan" error={state.errors?.note?.[0]}>
-        <textarea
+      </FormField>
+      <FormField label="Catatan" error={state.errors?.note?.[0]}>
+        <Textarea
           name="note"
-          className="mt-2 min-h-20 w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+          className="min-h-20"
           placeholder="Catatan opsional"
         />
-      </Field>
-      <button
+      </FormField>
+      <Button
         disabled={pending || !members.length}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white shadow-sm disabled:opacity-50"
+        size="lg"
+        className="w-full px-5 shadow-sm"
       >
         {pending ? (
           <LoaderCircle size={18} className="animate-spin" />
@@ -149,27 +160,7 @@ export function LoanApplicationForm({
           <Send size={18} />
         )}
         {pending ? "Menyimpan..." : "Ajukan Pinjaman"}
-      </button>
+      </Button>
     </form>
-  );
-}
-
-function Field({
-  label,
-  error,
-  children,
-}: {
-  label: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <Label>
-      {label}
-      {children}
-      {error && (
-        <span className="mt-1 block text-xs text-red-600">{error}</span>
-      )}
-    </Label>
   );
 }

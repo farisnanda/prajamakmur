@@ -54,7 +54,9 @@ export function MoneyInput({
         aria-live="polite"
         className={cn(
           "mt-2 block rounded-lg px-3 py-2 text-sm font-bold",
-          exceeds ? "bg-danger-soft text-danger-soft-foreground" : "bg-accent text-accent-foreground",
+          exceeds
+            ? "bg-danger-soft text-danger-soft-foreground"
+            : "bg-accent text-accent-foreground",
         )}
       >
         {value > 0 ? rupiah(value) : "Rp 0"}

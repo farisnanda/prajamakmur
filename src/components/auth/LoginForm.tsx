@@ -60,12 +60,13 @@ export function LoginForm() {
     router.refresh();
   }
 
-  
-
   return (
     <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
       <div>
-        <label htmlFor="identifier" className="mb-2 block text-sm font-medium text-slate-700">
+        <label
+          htmlFor="identifier"
+          className="mb-2 block text-sm font-medium text-slate-700"
+        >
           NIP/NI atau email
         </label>
         <Input
@@ -83,7 +84,10 @@ export function LoginForm() {
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-2 block text-sm font-medium text-slate-700">
+        <label
+          htmlFor="password"
+          className="mb-2 block text-sm font-medium text-slate-700"
+        >
           Kata sandi
         </label>
         <div className="relative">
@@ -94,13 +98,16 @@ export function LoginForm() {
             autoComplete="current-password"
             required
             placeholder="Masukkan kata sandi"
-            surface="plain" className="pr-12"
+            surface="plain"
+            className="pr-12"
           />
           <button
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            aria-label={
+              showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"
+            }
+            className="absolute top-1.5 right-1.5 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
@@ -108,7 +115,9 @@ export function LoginForm() {
       </div>
 
       {error && (
-        <Alert variant="error" className="rounded-xl border border-red-100 px-4 py-3 font-medium"
+        <Alert
+          variant="error"
+          className="rounded-xl border border-red-100 px-4 py-3 font-medium"
         >
           {error}
         </Alert>

@@ -11,7 +11,7 @@ export function Table({ className, ...props }: React.ComponentProps<"table">) {
     <table
       data-slot="table"
       className={cn(
-        "w-full border-separate border-spacing-0 text-left text-sm tabular-nums text-slate-600",
+        "w-full border-separate border-spacing-0 text-left text-sm text-slate-600 tabular-nums",
         className,
       )}
       {...props}
@@ -23,7 +23,10 @@ export function TableHeader(props: React.ComponentProps<"thead">) {
   return <thead data-slot="table-header" {...props} />;
 }
 
-export function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
+export function TableBody({
+  className,
+  ...props
+}: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
@@ -41,7 +44,13 @@ export function TableFooter(props: React.ComponentProps<"tfoot">) {
 }
 
 export function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
-  return <tr data-slot="table-row" className={cn("group/row", className)} {...props} />;
+  return (
+    <tr
+      data-slot="table-row"
+      className={cn("group/row", className)}
+      {...props}
+    />
+  );
 }
 
 export function TableHead({ className, ...props }: React.ComponentProps<"th">) {
@@ -49,7 +58,7 @@ export function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "whitespace-nowrap border-y border-slate-200 bg-slate-50 px-4 py-3 text-[0.6875rem] font-semibold uppercase leading-5 tracking-[0.06em] text-slate-500 first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r",
+        "border-y border-slate-200 bg-slate-50 px-4 py-3 text-[0.6875rem] leading-5 font-semibold tracking-[0.06em] whitespace-nowrap text-slate-500 uppercase first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r",
         className,
       )}
       {...props}
@@ -62,7 +71,7 @@ export function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "border-b border-slate-100 px-4 py-3.5 align-middle transition-colors first:rounded-l-[0.625rem] last:rounded-r-[0.625rem] group-hover/row:bg-accent",
+        "border-b border-slate-100 px-4 py-3.5 align-middle transition-colors group-hover/row:bg-accent first:rounded-l-[0.625rem] last:rounded-r-[0.625rem]",
         className,
       )}
       {...props}

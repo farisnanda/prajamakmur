@@ -1,10 +1,9 @@
 import * as React from "react";
-import { Slot } from "radix-ui";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-bold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 font-bold whitespace-nowrap transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -13,9 +12,9 @@ export const buttonVariants = cva(
         soft: "bg-accent text-accent-foreground hover:bg-blue-100",
         outline: "border border-border bg-card hover:bg-muted",
         success: "bg-success text-white hover:bg-emerald-700",
-        warning:
-          "border border-amber-200 text-amber-700 hover:bg-warning-soft",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-red-700",
+        warning: "border border-amber-200 text-amber-700 hover:bg-warning-soft",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-red-700",
         ghost: "hover:bg-muted",
         link: "text-accent-foreground underline-offset-4 hover:underline",
       },
@@ -32,21 +31,19 @@ export const buttonVariants = cva(
 );
 
 type ButtonProps = React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean };
+  VariantProps<typeof buttonVariants>;
 
 export function Button({
   className,
   variant,
   size,
-  asChild = false,
   type,
   ...props
 }: ButtonProps) {
-  const Comp = asChild ? Slot.Root : "button";
   return (
-    <Comp
+    <button
       data-slot="button"
-      type={asChild ? undefined : (type ?? "submit")}
+      type={type ?? "submit"}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />

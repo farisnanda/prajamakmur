@@ -12,7 +12,7 @@ export function Textarea({
       data-slot="textarea"
       className={cn(
         fieldVariants({ surface }),
-        "h-auto min-h-24 py-3 px-4",
+        "h-auto min-h-24 px-4 py-3",
         className,
       )}
       {...props}

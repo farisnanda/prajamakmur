@@ -16,7 +16,14 @@ import { Pagination } from "@/components/shared/Pagination";
 import { clampPage, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Alert } from "@/components/ui/alert";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
@@ -31,8 +38,6 @@ const roleLabels = {
   AUDITOR: "Auditor",
   ANGGOTA: "Anggota",
 };
-const input =
-  "h-11 rounded-xl border border-slate-200 px-3 text-sm text-slate-900";
 export default async function Page({
   searchParams,
 }: {
@@ -65,7 +70,11 @@ export default async function Page({
             { name: { contains: query, mode: "insensitive" as const } },
             { email: { contains: query, mode: "insensitive" as const } },
             { member: { employeeNumber: { contains: query } } },
-            { member: { memberNumber: { contains: query, mode: "insensitive" as const } } },
+            {
+              member: {
+                memberNumber: { contains: query, mode: "insensitive" as const },
+              },
+            },
           ]
         : undefined,
     },
@@ -73,7 +82,12 @@ export default async function Page({
       prisma.user.count({ where }),
       prisma.member.findMany({
         where: { isActive: true, user: null, employeeNumber: { not: null } },
-        select: { id: true, name: true, memberNumber: true, employeeNumber: true },
+        select: {
+          id: true,
+          name: true,
+          memberNumber: true,
+          employeeNumber: true,
+        },
         orderBy: { name: "asc" },
       }),
     ]),
@@ -145,12 +159,12 @@ export default async function Page({
                 </option>
               ))}
             </Select>
-            <button
+            <Button
               disabled={!members.length}
-              className="h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white disabled:opacity-40"
+              className="px-5 disabled:opacity-40"
             >
               Buat Akun Anggota
-            </button>
+            </Button>
           </form>
           <p className="mt-3 text-xs text-slate-500">
             Login memakai NIP/NI. Kata sandi awal sama dengan NIP/NI, dan
@@ -199,7 +213,7 @@ export default async function Page({
             </p>
           )}
           <div className="mt-5 overflow-x-auto">
-            <Table className="min-w-[1100px] w-full text-left text-sm">
+            <Table className="w-full min-w-[1100px] text-left text-sm">
               <TableHeader>
                 <TableRow>
                   <TableHead>NIP/NI</TableHead>
@@ -236,7 +250,8 @@ export default async function Page({
                           name="name"
                           defaultValue={u.name}
                           required
-                          size="compact" surface="plain"
+                          size="compact"
+                          surface="plain"
                         />
                         {u.member ? (
                           <>
@@ -251,7 +266,8 @@ export default async function Page({
                             type="email"
                             defaultValue={u.email}
                             required
-                            size="compact" surface="plain"
+                            size="compact"
+                            surface="plain"
                           />
                         )}
                       </form>
@@ -270,7 +286,8 @@ export default async function Page({
                         name={isSuper ? "role" : undefined}
                         defaultValue={u.role}
                         disabled={!isSuper}
-                        size="compact" surface="plain"
+                        size="compact"
+                        surface="plain"
                       >
                         {Object.entries(roleLabels).map(([v, l]) => (
                           <option key={v} value={v}>
@@ -284,25 +301,27 @@ export default async function Page({
                         form={`account-${u.id}`}
                         name="isActive"
                         defaultValue={String(u.isActive)}
-                        size="compact" surface="plain"
+                        size="compact"
+                        surface="plain"
                       >
                         <option value="true">Aktif</option>
                         <option value="false">Nonaktif</option>
                       </Select>
                     </TableCell>
                     <TableCell>
-                      <button
-                        form={`account-${u.id}`}
-                        className="h-10 rounded-xl bg-blue-600 px-4 text-xs font-bold text-white"
-                      >
+                      <Button form={`account-${u.id}`} className="h-10 text-xs">
                         Simpan
-                      </button>
+                      </Button>
                     </TableCell>
                     <TableCell>
                       {u.member?.employeeNumber && (
                         <form action={resetPasswordToNip} className="mb-2">
                           <input type="hidden" name="userId" value={u.id} />
-                          <Button variant="warning" size="sm" className="font-semibold">
+                          <Button
+                            variant="warning"
+                            size="sm"
+                            className="font-semibold"
+                          >
                             Reset ke NIP/NI
                           </Button>
                         </form>
@@ -318,7 +337,9 @@ export default async function Page({
                           minLength={8}
                           required
                           placeholder="Password baru"
-                          size="compact" surface="plain" className="w-40"
+                          size="compact"
+                          surface="plain"
+                          className="w-40"
                         />
                         <button
                           title="Reset password"

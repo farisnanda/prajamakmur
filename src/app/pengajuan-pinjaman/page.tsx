@@ -9,7 +9,14 @@ import { LoanStatusBadge } from "@/components/loans/LoanStatusBadge";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
 
@@ -84,7 +91,11 @@ export default async function MemberLoanApplicationPage({
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard label="Plafon Anda" value={rupiah(limit)} />
           <StatCard label="Pinjaman Berjalan" value={rupiah(activeTotal)} />
-          <StatCard label="Sisa Limit" value={rupiah(remainingLimit)} highlight />
+          <StatCard
+            label="Sisa Limit"
+            value={rupiah(remainingLimit)}
+            highlight
+          />
         </section>
 
         <LoanSimulator />
@@ -130,9 +141,7 @@ export default async function MemberLoanApplicationPage({
                 <FileCheck2 size={23} />
               </div>
               <div>
-                <CardTitle>
-                  Ajukan Pinjaman Baru
-                </CardTitle>
+                <CardTitle>Ajukan Pinjaman Baru</CardTitle>
                 <p className="text-sm text-slate-500">
                   Bunga tetap 10% per tahun, tenor maksimal 20 bulan.
                 </p>
@@ -143,9 +152,7 @@ export default async function MemberLoanApplicationPage({
         )}
 
         <Card className="mt-6">
-          <CardTitle>
-            Kewajiban Pinjaman Saya
-          </CardTitle>
+          <CardTitle>Kewajiban Pinjaman Saya</CardTitle>
           <p className="text-sm text-slate-500">
             Rincian total kewajiban, pembayaran, dan saldo yang belum dibayar
           </p>
@@ -221,13 +228,11 @@ export default async function MemberLoanApplicationPage({
         </Card>
 
         <Card className="mt-6">
-          <CardTitle>
-            Riwayat Pengajuan
-          </CardTitle>
+          <CardTitle>Riwayat Pengajuan</CardTitle>
           <div className="mt-5 overflow-x-auto">
             <Table className="w-full text-left text-sm">
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
                   <TableHead className="py-4">Nomor</TableHead>
                   <TableHead>Nominal</TableHead>
                   <TableHead>Tenor</TableHead>
@@ -241,7 +246,9 @@ export default async function MemberLoanApplicationPage({
                     <TableCell className="py-4 font-bold text-slate-800">
                       {loan.loanNumber}
                     </TableCell>
-                    <TableCell>{rupiah(loan.principalAmount.toNumber())}</TableCell>
+                    <TableCell>
+                      {rupiah(loan.principalAmount.toNumber())}
+                    </TableCell>
                     <TableCell>{loan.tenureMonths} bulan</TableCell>
                     <TableCell>
                       <LoanStatusBadge
@@ -270,7 +277,7 @@ export default async function MemberLoanApplicationPage({
 function Progress({ activeStep }: { activeStep: number }) {
   return (
     <div className="mt-8 grid grid-cols-4">
-      <div className="col-span-4 mb-[-22px] mx-[12.5%] h-1 bg-slate-200">
+      <div className="col-span-4 mx-[12.5%] mb-[-22px] h-1 bg-slate-200">
         <div
           className="h-full bg-blue-600 transition-all"
           style={{ width: `${(activeStep / 3) * 100}%` }}

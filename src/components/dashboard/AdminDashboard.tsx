@@ -14,7 +14,14 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardTitle } from "@/components/ui/card";
 
@@ -283,7 +290,7 @@ export async function AdminDashboard({
         </section>
         <section className="mt-6 overflow-hidden rounded-card bg-gradient-to-br from-blue-700 via-blue-800 to-blue-950 text-white shadow-md">
           <div className="grid lg:grid-cols-12">
-            <div className="border-b border-white/10 p-6 sm:p-7 lg:col-span-4 lg:border-b-0 lg:border-r">
+            <div className="border-b border-white/10 p-6 sm:p-7 lg:col-span-4 lg:border-r lg:border-b-0">
               <p className="text-sm font-semibold text-blue-200">
                 Kondisi Keuangan Keseluruhan
               </p>
@@ -328,9 +335,7 @@ export async function AdminDashboard({
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-8">
             <div className="flex items-start justify-between">
               <div>
-                <CardTitle>
-                  Perkembangan Keuangan 12 Bulan
-                </CardTitle>
+                <CardTitle>Perkembangan Keuangan 12 Bulan</CardTitle>
                 <p className="text-sm text-slate-500">
                   Simpanan bersih serta arus kas masuk dan keluar
                 </p>
@@ -439,50 +444,54 @@ export async function AdminDashboard({
               Lihat semua
             </Link>
           </div>
-          <div className="mt-5 overflow-x-auto"><Table className="w-full min-w-[640px] text-left text-sm">
-            <TableHeader>
-              <TableRow className="border-b text-xs uppercase text-slate-400">
-                <TableHead className="py-3">Anggota</TableHead>
-                <TableHead>Jenis</TableHead>
-                <TableHead>Tanggal</TableHead>
-                <TableHead>Transaksi</TableHead>
-                <TableHead className="text-right">Nominal</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {recentSavings.map((x) => (
-                <TableRow key={x.id} className="border-b border-slate-50">
-                  <TableCell className="py-4">
-                    <b>{x.member.name}</b>
-                    <p className="text-xs text-slate-400">
-                      {x.member.memberNumber}
-                    </p>
-                  </TableCell>
-                  <TableCell>{x.savingsType}</TableCell>
-                  <TableCell>
-                    {new Intl.DateTimeFormat("id-ID").format(x.transactionDate)}
-                  </TableCell>
-                  <TableCell>
-                    <span
-                      className={`inline-flex items-center gap-1 font-semibold ${x.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
-                    >
-                      {x.transactionType === "SETORAN" ? (
-                        <ArrowUpRight size={15} />
-                      ) : (
-                        <ArrowDownRight size={15} />
-                      )}{" "}
-                      {x.transactionType === "SETORAN"
-                        ? "Setoran"
-                        : "Penarikan"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-right font-bold">
-                    {rp(x.amount.toNumber())}
-                  </TableCell>
+          <div className="mt-5 overflow-x-auto">
+            <Table className="w-full min-w-[640px] text-left text-sm">
+              <TableHeader>
+                <TableRow className="border-b text-xs text-slate-400 uppercase">
+                  <TableHead className="py-3">Anggota</TableHead>
+                  <TableHead>Jenis</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Transaksi</TableHead>
+                  <TableHead className="text-right">Nominal</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table></div>
+              </TableHeader>
+              <TableBody>
+                {recentSavings.map((x) => (
+                  <TableRow key={x.id} className="border-b border-slate-50">
+                    <TableCell className="py-4">
+                      <b>{x.member.name}</b>
+                      <p className="text-xs text-slate-400">
+                        {x.member.memberNumber}
+                      </p>
+                    </TableCell>
+                    <TableCell>{x.savingsType}</TableCell>
+                    <TableCell>
+                      {new Intl.DateTimeFormat("id-ID").format(
+                        x.transactionDate,
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <span
+                        className={`inline-flex items-center gap-1 font-semibold ${x.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
+                      >
+                        {x.transactionType === "SETORAN" ? (
+                          <ArrowUpRight size={15} />
+                        ) : (
+                          <ArrowDownRight size={15} />
+                        )}{" "}
+                        {x.transactionType === "SETORAN"
+                          ? "Setoran"
+                          : "Penarikan"}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right font-bold">
+                      {rp(x.amount.toNumber())}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </Card>
       </PageMain>
     </>
@@ -505,7 +514,9 @@ function Stat({
         <Icon size={21} />
       </div>
       <p className="mt-4 text-xs font-semibold text-slate-500">{label}</p>
-      <p className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+      <p className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums">
+        {value}
+      </p>
       <p className="mt-1 truncate text-xs text-slate-400">{note}</p>
     </Card>
   );
@@ -525,11 +536,15 @@ function FinanceSummary({
     blue: "text-sky-300",
   }[tone];
   return (
-    <div className="flex flex-col justify-center border-b border-white/10 p-6 last:border-0 sm:border-b-0 sm:border-r sm:p-7">
-      <p className="text-xs font-bold uppercase tracking-wider text-blue-200">
+    <div className="flex flex-col justify-center border-b border-white/10 p-6 last:border-0 sm:border-r sm:border-b-0 sm:p-7">
+      <p className="text-xs font-bold tracking-wider text-blue-200 uppercase">
         {label}
       </p>
-      <p className={`mt-3 text-xl font-semibold tabular-nums xl:text-2xl ${color}`}>{rp(value)}</p>
+      <p
+        className={`mt-3 text-xl font-semibold tabular-nums xl:text-2xl ${color}`}
+      >
+        {rp(value)}
+      </p>
     </div>
   );
 }
@@ -587,8 +602,16 @@ function TrendChart({
       >
         <defs>
           <linearGradient id="savingArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="var(--color-blue-600)" stopOpacity=".22" />
-            <stop offset="1" stopColor="var(--color-blue-600)" stopOpacity="0" />
+            <stop
+              offset="0"
+              stopColor="var(--color-blue-600)"
+              stopOpacity=".22"
+            />
+            <stop
+              offset="1"
+              stopColor="var(--color-blue-600)"
+              stopOpacity="0"
+            />
           </linearGradient>
         </defs>
         {[25, 50, 75, 100].map((y) => (

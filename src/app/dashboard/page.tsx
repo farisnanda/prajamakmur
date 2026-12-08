@@ -15,9 +15,17 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -217,7 +225,11 @@ function MemberDashboard({
             </p>
             <Link
               href="/profil"
-              className="inline-flex h-9 items-center rounded-xl bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700"
+              className={buttonVariants({
+                size: "sm",
+                className:
+                  "rounded-xl bg-amber-600 px-4 text-sm font-semibold hover:bg-amber-700",
+              })}
             >
               Lengkapi di Profil Saya
             </Link>
@@ -355,9 +367,7 @@ function MemberDashboard({
         <Card padding="none" className="mt-6 p-6 sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle>
-                Riwayat Pembayaran Pinjaman
-              </CardTitle>
+              <CardTitle>Riwayat Pembayaran Pinjaman</CardTitle>
               <p className="text-sm text-slate-500">
                 {bulanFilter
                   ? `Angsuran yang dibayarkan pada periode ${bulanFilter}`
@@ -365,11 +375,12 @@ function MemberDashboard({
               </p>
             </div>
             <form className="flex items-center gap-2">
-              <input
+              <Input
                 name="bulan"
                 type="month"
                 defaultValue={bulanFilter}
-                className="h-11 rounded-xl border border-slate-200 px-3 text-sm text-slate-900"
+                size="compact"
+                surface="plain"
               />
               <Button variant="soft" className="text-xs">
                 Filter
@@ -435,7 +446,9 @@ function MemberDashboard({
                           {payment.installmentNumber}/{loan.tenureMonths}
                         </span>
                       </TableCell>
-                      <TableCell>{rupiah(payment.principalComponent.toNumber())}</TableCell>
+                      <TableCell>
+                        {rupiah(payment.principalComponent.toNumber())}
+                      </TableCell>
                       <TableCell className="text-emerald-700">
                         {rupiah(payment.interestComponent.toNumber())}
                       </TableCell>
@@ -446,7 +459,10 @@ function MemberDashboard({
                   ))}
                 {!member.loans.some((loan) => loan.payments.length) && (
                   <TableRow>
-                    <TableCell colSpan={6} className="py-12 text-center text-slate-400">
+                    <TableCell
+                      colSpan={6}
+                      className="py-12 text-center text-slate-400"
+                    >
                       Belum ada pembayaran pinjaman.
                     </TableCell>
                   </TableRow>
@@ -457,16 +473,14 @@ function MemberDashboard({
         </Card>
 
         <Card padding="none" className="mt-6 p-6 sm:p-7">
-          <CardTitle>
-            Riwayat Simpanan Terbaru
-          </CardTitle>
+          <CardTitle>Riwayat Simpanan Terbaru</CardTitle>
           <p className="text-sm text-slate-500">
             Delapan transaksi terakhir Anda
           </p>
           <div className="mt-5 overflow-x-auto">
             <Table className="w-full text-left text-sm">
               <TableHeader>
-                <TableRow className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
                   <TableHead className="py-4">Jenis</TableHead>
                   <TableHead>Tanggal</TableHead>
                   <TableHead>Transaksi</TableHead>
@@ -541,7 +555,9 @@ function MemberStat({
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-slate-500">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
+          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">
+            {value}
+          </p>
           <p className="mt-2 text-xs font-semibold text-slate-400">{note}</p>
         </div>
         <div

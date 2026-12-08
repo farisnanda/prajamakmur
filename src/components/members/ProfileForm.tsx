@@ -8,9 +8,9 @@ import { CheckCircle2, LoaderCircle } from "lucide-react";
 import { updateOwnProfile, type ProfileState } from "@/app/profil/actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 
 const initial: ProfileState = {};
-
 
 export function ProfileForm({
   defaults,
@@ -30,7 +30,8 @@ export function ProfileForm({
           inputMode="numeric"
           maxLength={16}
           placeholder="16 digit NIK sesuai KTP"
-          surface="plain" className="mt-2 font-normal"
+          surface="plain"
+          className="mt-2 font-normal"
         />
         {err("nik") ? (
           <span className="mt-1.5 block text-xs font-normal text-red-600">
@@ -49,7 +50,8 @@ export function ProfileForm({
           defaultValue={defaults.phone}
           inputMode="tel"
           placeholder="08xxxxxxxxxx"
-          surface="plain" className="mt-2 font-normal"
+          surface="plain"
+          className="mt-2 font-normal"
         />
         {err("phone") && (
           <span className="mt-1.5 block text-xs font-normal text-red-600">
@@ -63,7 +65,8 @@ export function ProfileForm({
           name="address"
           defaultValue={defaults.address}
           rows={3}
-          surface="plain" className="mt-2 font-normal h-auto py-3"
+          surface="plain"
+          className="mt-2 h-auto py-3 font-normal"
         />
         {err("address") && (
           <span className="mt-1.5 block text-xs font-normal text-red-600">
@@ -73,8 +76,7 @@ export function ProfileForm({
       </Label>
 
       {state.message && !state.ok && (
-        <Alert variant="error" className="rounded-xl px-4 py-3 font-medium"
-        >
+        <Alert variant="error" className="rounded-xl px-4 py-3 font-medium">
           {state.message}
         </Alert>
       )}
@@ -87,13 +89,14 @@ export function ProfileForm({
         </p>
       )}
 
-      <button
+      <Button
         disabled={pending}
-        className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-300"
+        size="lg"
+        className="font-semibold disabled:bg-slate-300"
       >
         {pending && <LoaderCircle size={18} className="animate-spin" />}
         Simpan Profil
-      </button>
+      </Button>
     </form>
   );
 }

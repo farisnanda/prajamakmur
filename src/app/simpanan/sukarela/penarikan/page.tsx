@@ -6,11 +6,24 @@ import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
-import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
+import {
+  clampPage,
+  dateRange,
+  firstParam,
+  pageWindow,
+  parsePage,
+} from "@/lib/listing";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -59,8 +72,16 @@ export default async function Page({
           { bankName: { contains: search, mode: "insensitive" as const } },
           { accountNumber: { contains: search } },
           { accountHolder: { contains: search, mode: "insensitive" as const } },
-          { member: { name: { contains: search, mode: "insensitive" as const } } },
-          { member: { memberNumber: { contains: search, mode: "insensitive" as const } } },
+          {
+            member: {
+              name: { contains: search, mode: "insensitive" as const },
+            },
+          },
+          {
+            member: {
+              memberNumber: { contains: search, mode: "insensitive" as const },
+            },
+          },
         ]
       : undefined,
   };
@@ -117,7 +138,7 @@ export default async function Page({
           <div className="mt-5 overflow-x-auto">
             <Table className="w-full text-left text-sm">
               <TableHeader>
-                <TableRow className="border-b text-xs uppercase text-slate-400">
+                <TableRow className="border-b text-xs text-slate-400 uppercase">
                   <TableHead className="py-4">Anggota</TableHead>
                   <TableHead>Nominal</TableHead>
                   <TableHead>Rekening</TableHead>
@@ -183,7 +204,10 @@ export default async function Page({
                 ))}
                 {!requests.length && (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-12 text-center text-slate-400">
+                    <TableCell
+                      colSpan={5}
+                      className="py-12 text-center text-slate-400"
+                    >
                       Tidak ada pengajuan yang sesuai.
                     </TableCell>
                   </TableRow>

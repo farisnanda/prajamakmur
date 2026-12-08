@@ -9,7 +9,13 @@ import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { authOptions } from "@/lib/auth";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
-import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
+import {
+  clampPage,
+  dateRange,
+  firstParam,
+  pageWindow,
+  parsePage,
+} from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import { mediaUrl } from "@/lib/landing";
 import { PageMain } from "@/components/shared/PageMain";
@@ -19,8 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-const input =
-  "mt-2 w-full rounded-xl border border-slate-200 px-4 text-sm text-slate-900 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50";
+import { FormField } from "@/components/shared/FormField";
 export default async function Page({
   searchParams,
 }: {
@@ -91,37 +96,36 @@ export default async function Page({
               </div>
             </div>
             <form action={createNews} className="mt-6 space-y-4">
-              <Label>
-                Judul
-                <Input name="title" required surface="plain" className="mt-2 h-12" />
-              </Label>
-              <Label>
-                Tanggal Kegiatan
+              <FormField label="Judul">
+                <Input name="title" required surface="plain" className="h-12" />
+              </FormField>
+              <FormField label="Tanggal Kegiatan">
                 <Input
                   name="eventDate"
                   type="date"
                   required
-                  surface="plain" className="mt-2 h-12"
+                  surface="plain"
+                  className="h-12"
                 />
-              </Label>
-              <Label>
-                Ringkasan
+              </FormField>
+              <FormField label="Ringkasan">
                 <Textarea
                   name="excerpt"
                   rows={3}
                   required
-                  surface="plain" className="mt-2 py-3"
+                  surface="plain"
+                  className="py-3"
                 />
-              </Label>
-              <Label>
-                Isi Berita
+              </FormField>
+              <FormField label="Isi Berita">
                 <Textarea
                   name="content"
                   rows={8}
                   required
-                  surface="plain" className="mt-2 py-3"
+                  surface="plain"
+                  className="py-3"
                 />
-              </Label>
+              </FormField>
               <Label>
                 Foto Kegiatan
                 <Input
@@ -129,7 +133,8 @@ export default async function Page({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   required
-                  surface="plain" className="mt-2 py-3"
+                  surface="plain"
+                  className="mt-2 py-3"
                 />
                 <span className="mt-1 block text-xs font-normal text-slate-400">
                   JPG, PNG, atau WebP · maksimal 5 MB

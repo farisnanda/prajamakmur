@@ -6,10 +6,23 @@ import { Topbar } from "@/components/layout/Topbar";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
 import { authOptions } from "@/lib/auth";
-import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
+import {
+  clampPage,
+  dateRange,
+  firstParam,
+  pageWindow,
+  parsePage,
+} from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
 
@@ -21,7 +34,12 @@ const dateText = (value: Date) =>
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string; q?: string; from?: string; to?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    q?: string;
+    from?: string;
+    to?: string;
+  }>;
 }) {
   const s = await getServerSession(authOptions);
   if (!s) redirect("/login");
@@ -43,7 +61,12 @@ export default async function Page({
               member: {
                 OR: [
                   { name: { contains: search, mode: "insensitive" as const } },
-                  { memberNumber: { contains: search, mode: "insensitive" as const } },
+                  {
+                    memberNumber: {
+                      contains: search,
+                      mode: "insensitive" as const,
+                    },
+                  },
                 ],
               },
             },
@@ -108,11 +131,20 @@ export default async function Page({
   let paidInterest = 0;
   for (const loan of activeLoans) {
     const monthly = loan.monthlyPayment?.toNumber() ?? 0;
-    contractInterest += Math.max(0, monthly * loan.tenureMonths - loan.principalAmount.toNumber());
-    paidInterest += loan.payments.reduce((sum, p) => sum + p.interestComponent.toNumber(), 0);
+    contractInterest += Math.max(
+      0,
+      monthly * loan.tenureMonths - loan.principalAmount.toNumber(),
+    );
+    paidInterest += loan.payments.reduce(
+      (sum, p) => sum + p.interestComponent.toNumber(),
+      0,
+    );
   }
   const remainingInterest = Math.max(0, contractInterest - paidInterest);
-  const paidShare = contractInterest > 0 ? Math.min(100, (paidInterest / contractInterest) * 100) : 0;
+  const paidShare =
+    contractInterest > 0
+      ? Math.min(100, (paidInterest / contractInterest) * 100)
+      : 0;
   const filtered = Boolean(from || to);
 
   return (
@@ -125,17 +157,20 @@ export default async function Page({
       />
       <PageMain>
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <StatCard icon={TrendingUp}
+          <StatCard
+            icon={TrendingUp}
             tone="emerald"
             label={`Pendapatan bunga${filtered ? " (periode)" : ""}`}
             value={rp(interestIncome)}
           />
-          <StatCard icon={TrendingDown}
+          <StatCard
+            icon={TrendingDown}
             tone="amber"
             label={`Belanja operasional${filtered ? " (periode)" : ""}`}
             value={rp(operationalExpense)}
           />
-          <StatCard icon={Wallet}
+          <StatCard
+            icon={Wallet}
             tone={net >= 0 ? "blue" : "red"}
             label={`Hasil usaha bersih${filtered ? " (periode)" : ""}`}
             value={rp(net)}
@@ -143,17 +178,17 @@ export default async function Page({
         </section>
 
         <p className="mt-3 text-xs text-slate-500">
-          SHU Neraca dihitung dari jurnal dan mencakup kas manual masuk/keluar; Hasil Usaha dari pendapatan &amp; belanja operasional.
+          SHU Neraca dihitung dari jurnal dan mencakup kas manual masuk/keluar;
+          Hasil Usaha dari pendapatan &amp; belanja operasional.
         </p>
 
         <Card className="mt-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <CardTitle>
-                Bunga pinjaman berjalan
-              </CardTitle>
+              <CardTitle>Bunga pinjaman berjalan</CardTitle>
               <p className="text-sm text-slate-500">
-                Seluruh bunga dibayar lebih dulu dari cicilan awal, lalu sisa cicilan mengurangi pokok.
+                Seluruh bunga dibayar lebih dulu dari cicilan awal, lalu sisa
+                cicilan mengurangi pokok.
               </p>
             </div>
             <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
@@ -171,7 +206,10 @@ export default async function Page({
               <span className="tabular-nums">{Math.round(paidShare)}%</span>
             </div>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full rounded-full bg-emerald-500" style={{ width: `${paidShare}%` }} />
+              <div
+                className="h-full rounded-full bg-emerald-500"
+                style={{ width: `${paidShare}%` }}
+              />
             </div>
           </div>
         </Card>
@@ -179,7 +217,8 @@ export default async function Page({
         <Card className="mt-6">
           <CardTitle>Riwayat Pendapatan Bunga</CardTitle>
           <p className="text-sm text-slate-500">
-            Diakui saat angsuran diterima · {count.toLocaleString("id-ID")} catatan
+            Diakui saat angsuran diterima · {count.toLocaleString("id-ID")}{" "}
+            catatan
           </p>
           <ListFilters
             basePath="/akuntansi/hasil-usaha"
@@ -190,7 +229,7 @@ export default async function Page({
           <div className="mt-5 overflow-x-auto">
             <Table className="w-full min-w-[760px] text-left text-sm">
               <TableHeader>
-                <TableRow className="border-b text-xs uppercase text-slate-400">
+                <TableRow className="border-b text-xs text-slate-400 uppercase">
                   <TableHead className="py-3">Tanggal</TableHead>
                   <TableHead>Anggota</TableHead>
                   <TableHead>Pinjaman</TableHead>
@@ -202,29 +241,38 @@ export default async function Page({
               <TableBody>
                 {rows.map((r) => (
                   <TableRow key={r.id} className="border-b border-slate-50">
-                    <TableCell className="py-4">{dateText(r.recognizedAt)}</TableCell>
+                    <TableCell className="py-4">
+                      {dateText(r.recognizedAt)}
+                    </TableCell>
                     <TableCell>
                       <b>{r.loan.member.name}</b>
-                      <p className="text-xs text-slate-400">{r.loan.member.memberNumber}</p>
+                      <p className="text-xs text-slate-400">
+                        {r.loan.member.memberNumber}
+                      </p>
                     </TableCell>
                     <TableCell>{r.loan.loanNumber}</TableCell>
                     <TableCell>
-                      {r.loanPayment ? `ke-${r.loanPayment.installmentNumber}` : "-"}
+                      {r.loanPayment
+                        ? `ke-${r.loanPayment.installmentNumber}`
+                        : "-"}
                       <p className="text-xs text-slate-400">
                         {rp(r.loanPayment?.amount.toNumber() ?? 0)}
                       </p>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums text-slate-600">
+                    <TableCell className="text-right text-slate-600 tabular-nums">
                       {rp(r.loanPayment?.principalComponent.toNumber() ?? 0)}
                     </TableCell>
-                    <TableCell className="text-right font-bold tabular-nums text-emerald-700">
+                    <TableCell className="text-right font-bold text-emerald-700 tabular-nums">
                       {rp(r.amount.toNumber())}
                     </TableCell>
                   </TableRow>
                 ))}
                 {!rows.length && (
                   <TableRow>
-                    <TableCell colSpan={6} className="py-12 text-center text-slate-400">
+                    <TableCell
+                      colSpan={6}
+                      className="py-12 text-center text-slate-400"
+                    >
                       Tidak ada pendapatan bunga yang sesuai.
                     </TableCell>
                   </TableRow>
@@ -244,12 +292,15 @@ export default async function Page({
   );
 }
 
-
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-slate-50 p-4">
-      <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold tabular-nums text-slate-900">{value}</dd>
+      <dt className="text-xs font-medium tracking-wider text-slate-400 uppercase">
+        {label}
+      </dt>
+      <dd className="mt-1 text-lg font-semibold text-slate-900 tabular-nums">
+        {value}
+      </dd>
     </div>
   );
 }

@@ -4,7 +4,12 @@ import { PAGE_SIZE } from "@/lib/listing";
 
 type Query = Record<string, string | undefined>;
 
-function hrefFor(basePath: string, query: Query, page: number, pageParam: string) {
+function hrefFor(
+  basePath: string,
+  query: Query,
+  page: number,
+  pageParam: string,
+) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value && key !== pageParam) params.set(key, value);
@@ -16,8 +21,18 @@ function hrefFor(basePath: string, query: Query, page: number, pageParam: string
 
 /** Page numbers with gaps: 1 … 4 5 [6] 7 8 … 20 */
 function pages(current: number, last: number): (number | "gap")[] {
-  const set = new Set([1, last, current, current - 1, current + 1, current - 2, current + 2]);
-  const sorted = [...set].filter((p) => p >= 1 && p <= last).sort((a, b) => a - b);
+  const set = new Set([
+    1,
+    last,
+    current,
+    current - 1,
+    current + 1,
+    current - 2,
+    current + 2,
+  ]);
+  const sorted = [...set]
+    .filter((p) => p >= 1 && p <= last)
+    .sort((a, b) => a - b);
   const out: (number | "gap")[] = [];
   sorted.forEach((p, i) => {
     if (i > 0 && p - sorted[i - 1] > 1) out.push("gap");
@@ -57,8 +72,15 @@ export function Pagination({
           "Tidak ada data"
         ) : (
           <>
-            Menampilkan <b className="font-semibold text-slate-800">{from}–{to}</b> dari{" "}
-            <b className="font-semibold text-slate-800">{total.toLocaleString("id-ID")}</b> data
+            Menampilkan{" "}
+            <b className="font-semibold text-slate-800">
+              {from}–{to}
+            </b>{" "}
+            dari{" "}
+            <b className="font-semibold text-slate-800">
+              {total.toLocaleString("id-ID")}
+            </b>{" "}
+            data
           </>
         )}
       </p>
@@ -74,7 +96,10 @@ export function Pagination({
               <ChevronLeft size={16} />
             </Link>
           ) : (
-            <span aria-hidden="true" className={`${link} border-slate-100 text-slate-300`}>
+            <span
+              aria-hidden="true"
+              className={`${link} border-slate-100 text-slate-300`}
+            >
               <ChevronLeft size={16} />
             </span>
           )}
@@ -109,7 +134,10 @@ export function Pagination({
               <ChevronRight size={16} />
             </Link>
           ) : (
-            <span aria-hidden="true" className={`${link} border-slate-100 text-slate-300`}>
+            <span
+              aria-hidden="true"
+              className={`${link} border-slate-100 text-slate-300`}
+            >
               <ChevronRight size={16} />
             </span>
           )}

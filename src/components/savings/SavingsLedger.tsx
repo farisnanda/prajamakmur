@@ -9,11 +9,20 @@ import { missingPrincipalWhere } from "@/lib/principalSavings";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 const SIZE = 25,
   labels = { POKOK: "Pokok", WAJIB: "Wajib", SUKARELA: "Sukarela" };
@@ -118,7 +127,13 @@ export async function SavingsLedger({
   const href = (p: number) => {
     const x = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => {
-      if (v && k !== "page" && k !== "success" && k !== "created" && k !== "skipped")
+      if (
+        v &&
+        k !== "page" &&
+        k !== "success" &&
+        k !== "created" &&
+        k !== "skipped"
+      )
         x.set(k, v);
     });
     x.set("page", String(p));
@@ -145,7 +160,10 @@ export async function SavingsLedger({
           </Alert>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <StatCard label="Total Simpanan" value={rupiah(deposits - withdrawals)} />
+          <StatCard
+            label="Total Simpanan"
+            value={rupiah(deposits - withdrawals)}
+          />
           <StatCard label="Total Setoran" value={rupiah(deposits)} />
           <StatCard label="Total Penarikan" value={rupiah(withdrawals)} />
         </section>
@@ -170,54 +188,58 @@ export async function SavingsLedger({
             ) : null}
           </div>
           <form className="mt-6 grid grid-cols-6 gap-3">
-            <input
+            <Input
               name="q"
               defaultValue={q}
-              className="col-span-2 h-11 rounded-xl border px-4 text-sm"
+              size="compact"
+              surface="plain"
+              className="col-span-2"
               placeholder="Cari nama atau nomor anggota"
             />
-            <input
+            <Input
               name="from"
               type="date"
               defaultValue={filters.from}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             />
-            <input
+            <Input
               name="to"
               type="date"
               defaultValue={filters.to}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             />
             {!type ? (
-              <select
+              <Select
                 name="savingsType"
                 defaultValue={validType ?? ""}
-                className="h-11 rounded-xl border px-3 text-sm"
+                size="compact"
+                surface="plain"
               >
                 <option value="">Semua jenis</option>
                 <option value="POKOK">Pokok</option>
                 <option value="WAJIB">Wajib</option>
                 <option value="SUKARELA">Sukarela</option>
-              </select>
+              </Select>
             ) : (
-              <select
+              <Select
                 name="transactionType"
                 defaultValue={trxType ?? ""}
-                className="h-11 rounded-xl border px-3 text-sm"
+                size="compact"
+                surface="plain"
               >
                 <option value="">Semua transaksi</option>
                 <option value="SETORAN">Setoran</option>
                 <option value="PENARIKAN">Penarikan</option>
-              </select>
+              </Select>
             )}
-            <Button variant="dark">
-              Terapkan
-            </Button>
+            <Button variant="dark">Terapkan</Button>
           </form>
           <div className="mt-6 overflow-x-auto">
             <Table className="w-full text-left text-sm">
               <TableHeader>
-                <TableRow className="border-b text-xs uppercase text-slate-400">
+                <TableRow className="border-b text-xs text-slate-400 uppercase">
                   <TableHead className="py-4">Anggota</TableHead>
                   <TableHead>Tanggal</TableHead>
                   <TableHead>Jenis</TableHead>

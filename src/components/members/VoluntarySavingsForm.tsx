@@ -10,9 +10,10 @@ import {
   type VoluntarySavingsState,
 } from "@/app/anggota/saving-actions";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
 
 const initial: VoluntarySavingsState = {};
-
 
 export function VoluntarySavingsForm({
   memberId,
@@ -45,7 +46,9 @@ export function VoluntarySavingsForm({
             />
           </div>
           {err("amount") && (
-            <span className="mt-1.5 block text-xs font-normal text-red-600">{err("amount")}</span>
+            <span className="mt-1.5 block text-xs font-normal text-red-600">
+              {err("amount")}
+            </span>
           )}
         </Label>
         <Label>
@@ -55,29 +58,33 @@ export function VoluntarySavingsForm({
             type="date"
             required
             defaultValue={today}
-            surface="plain" className="mt-2 font-normal"
+            surface="plain"
+            className="mt-2 font-normal"
           />
           <span className="mt-1.5 block text-xs font-normal text-slate-500">
             Tanggal saldo ini berlaku (mis. akhir bulan data Excel).
           </span>
           {err("transactionDate") && (
-            <span className="block text-xs font-normal text-red-600">{err("transactionDate")}</span>
+            <span className="block text-xs font-normal text-red-600">
+              {err("transactionDate")}
+            </span>
           )}
         </Label>
       </div>
-      <Label>
-        Catatan (opsional)
+      <FormField label="Catatan (opsional)">
         <Input
           name="note"
           maxLength={200}
           placeholder="Saldo awal simpanan sukarela (migrasi dari Excel)"
-          surface="plain" className="mt-2 font-normal"
+          surface="plain"
+          className="font-normal"
         />
-      </Label>
+      </FormField>
 
       <p className="rounded-xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-        Ini hanya mencatat saldo yang sudah ada: <b>tidak mengubah saldo kas atau jurnal</b>,
-        karena uangnya sudah diterima sebelum aplikasi dipakai. Untuk setoran baru yang uangnya
+        Ini hanya mencatat saldo yang sudah ada:{" "}
+        <b>tidak mengubah saldo kas atau jurnal</b>, karena uangnya sudah
+        diterima sebelum aplikasi dipakai. Untuk setoran baru yang uangnya
         benar-benar masuk sekarang, gunakan menu Simpanan.
       </p>
 
@@ -87,13 +94,14 @@ export function VoluntarySavingsForm({
         </Alert>
       )}
 
-      <button
+      <Button
         disabled={pending}
-        className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:bg-slate-300"
+        size="lg"
+        className="font-semibold disabled:bg-slate-300"
       >
         {pending && <LoaderCircle size={18} className="animate-spin" />}
         Simpan saldo
-      </button>
+      </Button>
     </form>
   );
 }

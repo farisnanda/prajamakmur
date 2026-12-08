@@ -84,17 +84,15 @@ export function FinancialTransactionGuard() {
           </p>
         </div>
         <div className="flex justify-end gap-3 border-t border-slate-100 bg-slate-50 px-6 py-5">
-          <button
-            type="button"
-            onClick={() => setForm(null)}
-            className="h-11 rounded-xl border bg-white px-5 text-sm font-bold text-slate-700"
-          >
-            Periksa Kembali
-          </button>
           <Button
             type="button"
-            onClick={confirm} className="px-5"
+            onClick={() => setForm(null)}
+            variant="outline"
+            className="px-5 text-slate-700"
           >
+            Periksa Kembali
+          </Button>
+          <Button type="button" onClick={confirm} className="px-5">
             Ya, Catat Transaksi
           </Button>
         </div>

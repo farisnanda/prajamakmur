@@ -37,7 +37,7 @@ export default async function Page({
             post.eventDate,
           )}
         </div>
-        <h1 className="mt-5 text-4xl font-black leading-tight md:text-5xl">
+        <h1 className="mt-5 text-4xl leading-tight font-black md:text-5xl">
           {post.title}
         </h1>
         <p className="mt-5 text-xl leading-8 text-slate-600">{post.excerpt}</p>
@@ -46,7 +46,7 @@ export default async function Page({
           alt={post.title}
           className="mt-10 aspect-[16/9] w-full rounded-[32px] object-cover shadow-xl"
         />
-        <div className="mt-10 whitespace-pre-line text-lg leading-9 text-slate-700">
+        <div className="mt-10 text-lg leading-9 whitespace-pre-line text-slate-700">
           {post.content}
         </div>
       </article>

@@ -2,20 +2,23 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("rounded-card bg-card text-card-foreground shadow-sm", {
-  variants: {
-    padding: {
-      none: "",
-      default: "p-5 sm:p-7",
-      compact: "p-5",
+const cardVariants = cva(
+  "rounded-card bg-card text-card-foreground shadow-sm",
+  {
+    variants: {
+      padding: {
+        none: "",
+        default: "p-5 sm:p-7",
+        compact: "p-5",
+      },
+      bordered: {
+        true: "border border-slate-200/70",
+        false: "",
+      },
     },
-    bordered: {
-      true: "border border-slate-200/70",
-      false: "",
-    },
+    defaultVariants: { padding: "default", bordered: true },
   },
-  defaultVariants: { padding: "default", bordered: true },
-});
+);
 
 export function Card({
   className,
@@ -32,7 +35,10 @@ export function Card({
   );
 }
 
-export function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+export function CardHeader({
+  className,
+  ...props
+}: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-header"
@@ -46,13 +52,19 @@ export function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
     <h3
       data-slot="card-title"
-      className={cn("text-base font-semibold text-slate-900 sm:text-lg", className)}
+      className={cn(
+        "text-base font-semibold text-slate-900 sm:text-lg",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-export function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
+export function CardDescription({
+  className,
+  ...props
+}: React.ComponentProps<"p">) {
   return (
     <p
       data-slot="card-description"

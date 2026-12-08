@@ -9,10 +9,19 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { PageMain } from "@/components/shared/PageMain";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -127,28 +136,33 @@ export default async function Page({
             />
           </div>
           <form className="mt-5 grid grid-cols-6 gap-3">
-            <input
+            <Input
               name="q"
               defaultValue={q.q}
               placeholder="Cari keterangan / penerima"
-              className="col-span-2 h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
+              className="col-span-2"
             />
-            <input
+            <Input
               name="from"
               type="date"
               defaultValue={q.from}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             />
-            <input
+            <Input
               name="to"
               type="date"
               defaultValue={q.to}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             />
-            <select
+            <Select
               name="category"
               defaultValue={q.category ?? ""}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             >
               <option value="">Semua kategori</option>
               {Object.entries(labels).map(([v, l]) => (
@@ -156,11 +170,12 @@ export default async function Page({
                   {l}
                 </option>
               ))}
-            </select>
-            <select
+            </Select>
+            <Select
               name="accountId"
               defaultValue={q.accountId ?? ""}
-              className="h-11 rounded-xl border px-3 text-sm"
+              size="compact"
+              surface="plain"
             >
               <option value="">Semua kas</option>
               {accounts.map((a) => (
@@ -168,14 +183,14 @@ export default async function Page({
                   {a.name}
                 </option>
               ))}
-            </select>
+            </Select>
             <Button variant="dark" className="col-start-6">
               Terapkan
             </Button>
           </form>
           <Table className="mt-5 w-full text-left text-sm">
             <TableHeader>
-              <TableRow className="border-b text-xs uppercase text-slate-400">
+              <TableRow className="border-b text-xs text-slate-400 uppercase">
                 <TableHead className="py-3">Tanggal</TableHead>
                 <TableHead>Kategori</TableHead>
                 <TableHead>Sumber Kas</TableHead>
@@ -199,7 +214,10 @@ export default async function Page({
               ))}
               {!expenses.length && (
                 <TableRow>
-                  <TableCell colSpan={5} className="py-14 text-center text-slate-400">
+                  <TableCell
+                    colSpan={5}
+                    className="py-14 text-center text-slate-400"
+                  >
                     Belum ada belanja operasional.
                   </TableCell>
                 </TableRow>

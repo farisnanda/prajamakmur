@@ -1,14 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { Banknote, CheckSquare, Eye, X } from "lucide-react";
+import { Banknote, CheckSquare, Eye } from "lucide-react";
 import {
   createBulkLoanPayments,
   createLoanInstallmentPayments,
 } from "@/app/pinjaman/pembayaran/actions";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Label } from "@/components/ui/label";
-import { CardDescription } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Modal, ModalBody } from "@/components/ui/modal";
+import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
 
 export type BorrowerPaymentRow = {
   id: string;
@@ -59,19 +69,19 @@ export function LoanPaymentsTable({
   return (
     <>
       <div className="mb-4 flex justify-end">
-        <button
+        <Button
           type="button"
           onClick={() => setBulkOpen(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white"
+          variant="success"
         >
           <CheckSquare size={18} />
           Bayar Serentak
-        </button>
+        </Button>
       </div>
       <div className="overflow-x-auto">
         <Table className="w-full min-w-[1180px] text-left text-sm">
           <TableHeader>
-            <TableRow className="border-b border-slate-100 text-xs uppercase text-slate-400">
+            <TableRow className="border-b border-slate-100 text-xs text-slate-400 uppercase">
               <TableHead className="py-4">Peminjam</TableHead>
               <TableHead>Pinjaman</TableHead>
               <TableHead>Angsuran/Bulan</TableHead>
@@ -126,20 +136,23 @@ export function LoanPaymentsTable({
                   </button>
                 </TableCell>
                 <TableCell className="py-4 text-right">
-                  <button
+                  <Button
                     type="button"
                     onClick={() => setPayment(borrower)}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-bold text-white"
+                    className="h-10 text-xs"
                   >
                     <Banknote size={16} />
                     Bayar Pinjaman
-                  </button>
+                  </Button>
                 </TableCell>
               </TableRow>
             ))}
             {!borrowers.length && (
               <TableRow>
-                <TableCell colSpan={7} className="py-16 text-center text-slate-400">
+                <TableCell
+                  colSpan={7}
+                  className="py-16 text-center text-slate-400"
+                >
                   Belum ada peminjam yang sesuai.
                 </TableCell>
               </TableRow>
@@ -148,192 +161,171 @@ export function LoanPaymentsTable({
         </Table>
       </div>
 
-      {bulkOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-5">
-          <div className="w-full max-w-3xl rounded-card bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-slate-100 p-6">
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">
-                  Pembayaran Pinjaman Serentak
-                </h3>
-                <p className="text-sm text-slate-500">
-                  Satu angsuran bulanan untuk setiap pinjaman aktif anggota
-                  terpilih.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setBulkOpen(false)}
-                aria-label="Tutup pembayaran serentak"
-              >
-                <X />
-              </button>
-            </div>
-            <form
-              data-financial-transaction
-              action={createBulkLoanPayments}
-              className="p-6"
-            >
-              <div className="grid gap-4 sm:grid-cols-3">
-                <label className="text-sm font-semibold">
-                  Periode
-                  <input
-                    name="period"
-                    type="month"
-                    defaultValue={localToday().slice(0, 7)}
-                    required
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-slate-900"
-                  />
-                </label>
-                <label className="text-sm font-semibold">
-                  Tanggal
-                  <input
-                    name="paymentDate"
-                    type="date"
-                    defaultValue={localToday()}
-                    required
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-slate-900"
-                  />
-                </label>
-                <label className="text-sm font-semibold">
-                  Catatan
-                  <input
-                    name="note"
-                    className="mt-2 h-11 w-full rounded-xl border border-slate-200 px-3 text-slate-900"
-                    placeholder="Potongan gaji"
-                  />
-                </label>
-              </div>
-              <div className="mt-5 flex items-center justify-between">
-                <p className="text-sm font-bold text-slate-700">
-                  {selected.length} anggota dipilih
-                </p>
-                <button
-                  type="button"
-                  onClick={toggleAll}
-                  className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700"
-                >
-                  {selected.length === borrowers.length
-                    ? "Tidak Centang Semua"
-                    : "Centang Semua"}
-                </button>
-              </div>
-              <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-200">
-                {borrowers.map((borrower) => (
-                  <label
-                    key={borrower.id}
-                    className="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-4 py-3"
-                  >
-                    <input
-                      type="checkbox"
-                      name="memberIds"
-                      value={borrower.id}
-                      checked={selected.includes(borrower.id)}
-                      onChange={() =>
-                        setSelected((current) =>
-                          current.includes(borrower.id)
-                            ? current.filter((id) => id !== borrower.id)
-                            : [...current, borrower.id],
-                        )
-                      }
-                    />
-                    <div>
-                      <p className="font-bold text-slate-900">
-                        {borrower.name}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {borrower.memberNumber} · {borrower.loans.length}{" "}
-                        pinjaman · {rupiah(borrower.installment)}/bulan
-                      </p>
-                    </div>
-                  </label>
-                ))}
-              </div>
-              <div className="mt-5 flex justify-end">
-                <button
-                  disabled={!selected.length}
-                  className="h-11 rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white disabled:opacity-50"
-                >
-                  Catat Pembayaran Terpilih
-                </button>
-              </div>
-            </form>
+      <Modal
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        title="Pembayaran Pinjaman Serentak"
+        description="Satu angsuran bulanan untuk setiap pinjaman aktif anggota terpilih."
+        closeLabel="Tutup pembayaran serentak"
+        className="max-w-3xl"
+      >
+        <form
+          data-financial-transaction
+          action={createBulkLoanPayments}
+          className="p-6"
+        >
+          <div className="grid gap-4 sm:grid-cols-3">
+            <label className="text-sm font-semibold">
+              Periode
+              <Input
+                name="period"
+                type="month"
+                defaultValue={localToday().slice(0, 7)}
+                required
+                size="compact"
+                surface="plain"
+                className="mt-2"
+              />
+            </label>
+            <label className="text-sm font-semibold">
+              Tanggal
+              <Input
+                name="paymentDate"
+                type="date"
+                defaultValue={localToday()}
+                required
+                size="compact"
+                surface="plain"
+                className="mt-2"
+              />
+            </label>
+            <label className="text-sm font-semibold">
+              Catatan
+              <Input
+                name="note"
+                size="compact"
+                surface="plain"
+                className="mt-2"
+                placeholder="Potongan gaji"
+              />
+            </label>
           </div>
-        </div>
-      )}
-      {detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-5">
-          <div className="w-full max-w-2xl rounded-card bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-xl font-bold text-slate-900">
-                  Detail Pinjaman {detail.name}
-                </h3>
-                <p className="text-sm text-slate-500">{detail.memberNumber}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDetail(null)}
-                aria-label="Tutup detail"
+          <div className="mt-5 flex items-center justify-between">
+            <p className="text-sm font-bold text-slate-700">
+              {selected.length} anggota dipilih
+            </p>
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700"
+            >
+              {selected.length === borrowers.length
+                ? "Tidak Centang Semua"
+                : "Centang Semua"}
+            </button>
+          </div>
+          <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-slate-200">
+            {borrowers.map((borrower) => (
+              <label
+                key={borrower.id}
+                className="flex cursor-pointer items-center gap-3 border-b border-slate-100 px-4 py-3"
               >
-                <X />
-              </button>
-            </div>
-            <div className="mt-5 space-y-4">
-              {detail.loans.map((loan, index) => {
-                const installmentPaid = Math.min(
-                  loan.tenureMonths,
-                  Math.floor(loan.paid / Math.max(1, loan.installment)),
-                );
-                const progress = loan.tenureMonths
-                  ? (installmentPaid / loan.tenureMonths) * 100
-                  : 0;
-                return (
-                  <div
-                    key={loan.id}
-                    className="rounded-2xl border border-slate-200 p-5"
-                  >
-                    <div className="flex justify-between">
-                      <div>
-                        <p className="text-xs font-bold uppercase text-blue-600">
-                          Pinjaman ke-{index + 1}
-                        </p>
-                        <p className="mt-1 font-bold text-slate-900">
-                          {loan.loanNumber}
-                        </p>
-                      </div>
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">
-                        {installmentPaid}/{loan.tenureMonths} angsuran
-                      </span>
+                <input
+                  type="checkbox"
+                  name="memberIds"
+                  value={borrower.id}
+                  checked={selected.includes(borrower.id)}
+                  onChange={() =>
+                    setSelected((current) =>
+                      current.includes(borrower.id)
+                        ? current.filter((id) => id !== borrower.id)
+                        : [...current, borrower.id],
+                    )
+                  }
+                />
+                <div>
+                  <p className="font-bold text-slate-900">{borrower.name}</p>
+                  <p className="text-xs text-slate-500">
+                    {borrower.memberNumber} · {borrower.loans.length} pinjaman ·{" "}
+                    {rupiah(borrower.installment)}/bulan
+                  </p>
+                </div>
+              </label>
+            ))}
+          </div>
+          <div className="mt-5 flex justify-end">
+            <Button
+              disabled={!selected.length}
+              variant="success"
+              className="px-5"
+            >
+              Catat Pembayaran Terpilih
+            </Button>
+          </div>
+        </form>
+      </Modal>
+      {detail && (
+        <Modal
+          open
+          onClose={() => setDetail(null)}
+          title={`Detail Pinjaman ${detail.name}`}
+          description={detail.memberNumber}
+          closeLabel="Tutup detail"
+        >
+          <ModalBody className="space-y-4">
+            {detail.loans.map((loan, index) => {
+              const installmentPaid = Math.min(
+                loan.tenureMonths,
+                Math.floor(loan.paid / Math.max(1, loan.installment)),
+              );
+              const progress = loan.tenureMonths
+                ? (installmentPaid / loan.tenureMonths) * 100
+                : 0;
+              return (
+                <div
+                  key={loan.id}
+                  className="rounded-2xl border border-slate-200 p-5"
+                >
+                  <div className="flex justify-between">
+                    <div>
+                      <p className="text-xs font-bold text-blue-600 uppercase">
+                        Pinjaman ke-{index + 1}
+                      </p>
+                      <p className="mt-1 font-bold text-slate-900">
+                        {loan.loanNumber}
+                      </p>
                     </div>
-                    <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className="h-full bg-blue-600"
-                        style={{ width: `${progress}%` }}
-                      />
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-sm font-bold text-blue-700">
+                      {installmentPaid}/{loan.tenureMonths} angsuran
+                    </span>
+                  </div>
+                  <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className="h-full bg-blue-600"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
+                    <div>
+                      <p className="text-xs text-slate-400">Angsuran</p>
+                      <b>{rupiah(loan.installment)}</b>
                     </div>
-                    <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
-                      <div>
-                        <p className="text-xs text-slate-400">Angsuran</p>
-                        <b>{rupiah(loan.installment)}</b>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-400">Terbayar</p>
-                        <b className="text-emerald-700">{rupiah(loan.paid)}</b>
-                      </div>
-                      <div>
-                        <p className="text-xs text-slate-400">Sisa</p>
-                        <b className="text-amber-700">
-                          {rupiah(loan.outstanding)}
-                        </b>
-                      </div>
+                    <div>
+                      <p className="text-xs text-slate-400">Terbayar</p>
+                      <b className="text-emerald-700">{rupiah(loan.paid)}</b>
+                    </div>
+                    <div>
+                      <p className="text-xs text-slate-400">Sisa</p>
+                      <b className="text-amber-700">
+                        {rupiah(loan.outstanding)}
+                      </b>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+                </div>
+              );
+            })}
+          </ModalBody>
+        </Modal>
       )}
       {payment && (
         <PayLoanModal borrower={payment} onClose={() => setPayment(null)} />
@@ -388,138 +380,117 @@ function PayLoanModal({
     : 0;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-5">
-      <div className="w-full max-w-xl rounded-card bg-white shadow-2xl">
-        <div className="flex items-start justify-between border-b border-slate-100 p-6">
-          <div>
-            <h3 className="text-xl font-bold text-slate-900">
-              Bayar Pinjaman
-            </h3>
-            <CardDescription>
-              {borrower.name} · {borrower.memberNumber}
-            </CardDescription>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup pembayaran pinjaman"
+    <Modal
+      open
+      onClose={onClose}
+      title="Bayar Pinjaman"
+      description={`${borrower.name} · ${borrower.memberNumber}`}
+      closeLabel="Tutup pembayaran pinjaman"
+      className="max-w-xl"
+    >
+      <form
+        data-financial-transaction
+        action={createLoanInstallmentPayments}
+        className="space-y-5 p-6"
+      >
+        <FormField label="Pilih Pinjaman">
+          <Select
+            name="loanId"
+            required
+            value={loanId}
+            onChange={(event) => {
+              setLoanId(event.target.value);
+              setSelected([]);
+            }}
+            surface="plain"
           >
-            <X />
-          </button>
-        </div>
-        <form
-          data-financial-transaction
-          action={createLoanInstallmentPayments}
-          className="space-y-5 p-6"
-        >
-          <Label>
-            Pilih Pinjaman
-            <select
-              name="loanId"
-              required
-              value={loanId}
-              onChange={(event) => {
-                setLoanId(event.target.value);
-                setSelected([]);
-              }}
-              className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-slate-900"
-            >
-              {borrower.loans.map((item, index) => (
-                <option key={item.id} value={item.id}>
-                  Pinjaman ke-{index + 1} · {item.loanNumber} · sisa{" "}
-                  {rupiah(item.outstanding)}
-                </option>
-              ))}
-            </select>
-          </Label>
-          <div>
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-slate-700">
-                Pilih Angsuran yang Dibayar
-              </p>
-              <button
-                type="button"
-                onClick={toggleAll}
-                className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700"
-              >
-                {selected.length === installmentNumbers.length
-                  ? "Tidak Centang Semua"
-                  : "Centang Semua"}
-              </button>
-            </div>
-            <div className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-slate-200">
-              {installmentNumbers.map((installmentNumber, index) => (
-                <label
-                  key={installmentNumber}
-                  className="flex cursor-pointer items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 last:border-b-0"
-                >
-                  <span className="flex items-center gap-3">
-                    <input
-                      type="checkbox"
-                      name="installments"
-                      value={installmentNumber}
-                      checked={selected.includes(installmentNumber)}
-                      onChange={() => toggleInstallment(installmentNumber)}
-                    />
-                    <span className="font-semibold text-slate-800">
-                      {installmentNumber > (loan?.tenureMonths ?? 0)
-                        ? "Pelunasan sisa kewajiban"
-                        : `Angsuran ke-${installmentNumber}/${loan?.tenureMonths}`}
-                    </span>
-                  </span>
-                  <span className="text-sm font-bold text-blue-700">
-                    {rupiah(rowAmount(index))}
-                  </span>
-                </label>
-              ))}
-              {!installmentNumbers.length && (
-                <p className="px-4 py-6 text-center text-sm text-slate-400">
-                  Tidak ada angsuran yang tersisa.
-                </p>
-              )}
-            </div>
-          </div>
-          <Label>
-            Tanggal Pembayaran
-            <input
-              name="paymentDate"
-              type="date"
-              defaultValue={localToday()}
-              required
-              className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-slate-900"
-            />
-          </Label>
-          <Label>
-            Catatan
-            <input
-              name="note"
-              className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-slate-900"
-              placeholder="Catatan opsional"
-            />
-          </Label>
-          <div className="flex items-center justify-between border-t border-slate-100 pt-5">
-            <p className="text-sm font-bold text-slate-700">
-              {selected.length} angsuran · {rupiah(estimatedTotal)}
+            {borrower.loans.map((item, index) => (
+              <option key={item.id} value={item.id}>
+                Pinjaman ke-{index + 1} · {item.loanNumber} · sisa{" "}
+                {rupiah(item.outstanding)}
+              </option>
+            ))}
+          </Select>
+        </FormField>
+        <div>
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold text-slate-700">
+              Pilih Angsuran yang Dibayar
             </p>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-11 rounded-xl border border-slate-200 px-5 text-sm font-bold text-slate-700"
-              >
-                Batal
-              </button>
-              <button
-                disabled={!selected.length}
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white disabled:opacity-50"
-              >
-                <Banknote size={18} />
-                Bayar Pinjaman
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700"
+            >
+              {selected.length === installmentNumbers.length
+                ? "Tidak Centang Semua"
+                : "Centang Semua"}
+            </button>
           </div>
-        </form>
-      </div>
-    </div>
+          <div className="mt-3 max-h-56 overflow-y-auto rounded-xl border border-slate-200">
+            {installmentNumbers.map((installmentNumber, index) => (
+              <label
+                key={installmentNumber}
+                className="flex cursor-pointer items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 last:border-b-0"
+              >
+                <span className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    name="installments"
+                    value={installmentNumber}
+                    checked={selected.includes(installmentNumber)}
+                    onChange={() => toggleInstallment(installmentNumber)}
+                  />
+                  <span className="font-semibold text-slate-800">
+                    {installmentNumber > (loan?.tenureMonths ?? 0)
+                      ? "Pelunasan sisa kewajiban"
+                      : `Angsuran ke-${installmentNumber}/${loan?.tenureMonths}`}
+                  </span>
+                </span>
+                <span className="text-sm font-bold text-blue-700">
+                  {rupiah(rowAmount(index))}
+                </span>
+              </label>
+            ))}
+            {!installmentNumbers.length && (
+              <p className="px-4 py-6 text-center text-sm text-slate-400">
+                Tidak ada angsuran yang tersisa.
+              </p>
+            )}
+          </div>
+        </div>
+        <FormField label="Tanggal Pembayaran">
+          <Input
+            name="paymentDate"
+            type="date"
+            defaultValue={localToday()}
+            required
+            surface="plain"
+          />
+        </FormField>
+        <FormField label="Catatan">
+          <Input name="note" surface="plain" placeholder="Catatan opsional" />
+        </FormField>
+        <div className="flex items-center justify-between border-t border-slate-100 pt-5">
+          <p className="text-sm font-bold text-slate-700">
+            {selected.length} angsuran · {rupiah(estimatedTotal)}
+          </p>
+          <div className="flex gap-3">
+            <Button
+              type="button"
+              onClick={onClose}
+              variant="outline"
+              className="px-5 text-slate-700"
+            >
+              Batal
+            </Button>
+            <Button disabled={!selected.length} className="px-5">
+              <Banknote size={18} />
+              Bayar Pinjaman
+            </Button>
+          </div>
+        </div>
+      </form>
+    </Modal>
   );
 }

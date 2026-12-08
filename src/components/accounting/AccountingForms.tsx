@@ -1,6 +1,5 @@
 "use client";
 
-import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import {
   createCashTransaction,
@@ -9,6 +8,7 @@ import {
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { FormField } from "@/components/shared/FormField";
 
 const today = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
@@ -22,16 +22,15 @@ export function CashFlowForm({ accounts }: { accounts: A[] }) {
       action={createCashTransaction}
       className="space-y-4"
     >
-      <Label>
-        Rekening Kas
-        <Select name="accountId" size="compact" surface="plain" className="mt-2">
+      <FormField label="Rekening Kas">
+        <Select name="accountId" size="compact" surface="plain">
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name} · Rp{a.balance.toLocaleString("id-ID")}
             </option>
           ))}
         </Select>
-      </Label>
+      </FormField>
       <div className="grid grid-cols-2 gap-4">
         <label className="text-sm font-semibold">
           Jenis
@@ -46,25 +45,22 @@ export function CashFlowForm({ accounts }: { accounts: A[] }) {
             name="transactionDate"
             type="date"
             defaultValue={today()}
-            size="compact" surface="plain" className="mt-2"
+            size="compact"
+            surface="plain"
+            className="mt-2"
           />
         </label>
       </div>
-      <Label>
-        Nominal
-        <MoneyInput name="amount" size="compact" surface="plain" className="mt-2" />
-      </Label>
-      <Label>
-        Keterangan
-        <Input name="description" required size="compact" surface="plain" className="mt-2" />
-      </Label>
-      <Label>
-        Catatan
-        <Input name="note" size="compact" surface="plain" className="mt-2" />
-      </Label>
-      <Button className="px-5">
-        Catat Arus Kas
-      </Button>
+      <FormField label="Nominal">
+        <MoneyInput name="amount" size="compact" surface="plain" />
+      </FormField>
+      <FormField label="Keterangan">
+        <Input name="description" required size="compact" surface="plain" />
+      </FormField>
+      <FormField label="Catatan">
+        <Input name="note" size="compact" surface="plain" />
+      </FormField>
+      <Button className="px-5">Catat Arus Kas</Button>
     </form>
   );
 }
@@ -75,9 +71,8 @@ export function ExpenseForm({ accounts }: { accounts: A[] }) {
       action={createOperationalExpense}
       className="space-y-4"
     >
-      <Label>
-        Kategori
-        <Select name="category" size="compact" surface="plain" className="mt-2">
+      <FormField label="Kategori">
+        <Select name="category" size="compact" surface="plain">
           <option value="KESEJAHTERAAN_MANAJER">Kesejahteraan Manajer</option>
           <option value="KESEJAHTERAAN_PEGAWAI">Kesejahteraan Pegawai</option>
           <option value="MAKAN_MINUM">Makan Minum</option>
@@ -85,17 +80,16 @@ export function ExpenseForm({ accounts }: { accounts: A[] }) {
           <option value="HONORARIUM_NARASUMBER">Honorarium Narasumber</option>
           <option value="HONORARIUM_SIDANG">Honorarium Sidang</option>
         </Select>
-      </Label>
-      <Label>
-        Sumber Kas
-        <Select name="accountId" size="compact" surface="plain" className="mt-2">
+      </FormField>
+      <FormField label="Sumber Kas">
+        <Select name="accountId" size="compact" surface="plain">
           {accounts.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name} · Rp{a.balance.toLocaleString("id-ID")}
             </option>
           ))}
         </Select>
-      </Label>
+      </FormField>
       <div className="grid grid-cols-2 gap-4">
         <label className="text-sm font-semibold">
           Tanggal
@@ -103,29 +97,31 @@ export function ExpenseForm({ accounts }: { accounts: A[] }) {
             name="transactionDate"
             type="date"
             defaultValue={today()}
-            size="compact" surface="plain" className="mt-2"
+            size="compact"
+            surface="plain"
+            className="mt-2"
           />
         </label>
         <label className="text-sm font-semibold">
           Penerima
-          <Input name="recipient" size="compact" surface="plain" className="mt-2" />
+          <Input
+            name="recipient"
+            size="compact"
+            surface="plain"
+            className="mt-2"
+          />
         </label>
       </div>
-      <Label>
-        Nominal
-        <MoneyInput name="amount" size="compact" surface="plain" className="mt-2" />
-      </Label>
-      <Label>
-        Keterangan
-        <Input name="description" required size="compact" surface="plain" className="mt-2" />
-      </Label>
-      <Label>
-        Catatan
-        <Input name="note" size="compact" surface="plain" className="mt-2" />
-      </Label>
-      <Button className="px-5">
-        Catat Belanja
-      </Button>
+      <FormField label="Nominal">
+        <MoneyInput name="amount" size="compact" surface="plain" />
+      </FormField>
+      <FormField label="Keterangan">
+        <Input name="description" required size="compact" surface="plain" />
+      </FormField>
+      <FormField label="Catatan">
+        <Input name="note" size="compact" surface="plain" />
+      </FormField>
+      <Button className="px-5">Catat Belanja</Button>
     </form>
   );
 }
