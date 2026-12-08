@@ -24,7 +24,7 @@ export function Topbar({
   const initial = user.name?.charAt(0).toUpperCase() ?? "P";
 
   return (
-    <header className="fixed left-0 right-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:left-[280px] lg:h-20 lg:px-10">
+    <header className="fixed left-0 right-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:left-sidebar lg:h-20 lg:px-10">
       <MobileNavButton />
 
       <div className="min-w-0 flex-1">

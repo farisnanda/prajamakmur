@@ -9,45 +9,49 @@ import { groupLines, type Line, loadBalanceSheet, SHU_ACCOUNT } from "@/lib/ledg
 import { REPORT_ROLES } from "@/lib/ledger/roles";
 import { prisma } from "@/lib/prisma";
 import { Alert, field, KasRekonsiliasiInfo, Notice, OpeningAlerts, rp, type SearchParams, dateParam } from "../laporan";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 function Side({ caption, lines, totalLabel, total }: { caption: string; lines: Line[]; totalLabel: string; total: string }) {
   return (
-    <table className="w-full text-left text-sm">
+    <Table className="w-full text-left text-sm">
       <caption className="pb-2 text-left text-xs font-bold uppercase tracking-wide text-slate-500">{caption}</caption>
-      <thead className="sr-only">
-        <tr>
-          <th scope="col">Akun</th>
-          <th scope="col">Jumlah (Rp)</th>
-        </tr>
-      </thead>
+      <TableHeader className="sr-only">
+        <TableRow>
+          <TableHead scope="col">Akun</TableHead>
+          <TableHead scope="col">Jumlah (Rp)</TableHead>
+        </TableRow>
+      </TableHeader>
       {groupLines(lines).map((g) => (
-        <tbody key={g.title}>
-          <tr>
-            <th scope="colgroup" colSpan={2} className="border-b pb-1 pt-4 text-xs font-bold uppercase text-slate-400">
+        <TableBody key={g.title}>
+          <TableRow>
+            <TableHead scope="colgroup" colSpan={2} className="border-b pb-1 pt-4 text-xs font-bold uppercase text-slate-400">
               {g.title}
-            </th>
-          </tr>
+            </TableHead>
+          </TableRow>
           {g.lines.map((l) => (
-            <tr key={l.code} className="text-slate-600">
-              <th scope="row" className="py-1.5 pr-3 font-normal">
+            <TableRow key={l.code} className="text-slate-600">
+              <TableHead scope="row" className="py-1.5 pr-3 font-normal">
                 <span className="mr-2 font-mono text-xs text-slate-400">{l.code}</span>
                 {l.name}
                 {l.code === SHU_ACCOUNT && <span className="ml-1 text-xs text-slate-400">(berjalan sampai tanggal ini)</span>}
-              </th>
-              <td className={`text-right tabular-nums ${l.amount.lt(0) ? "text-red-600" : ""}`}>{rp(l.amount)}</td>
-            </tr>
+              </TableHead>
+              <TableCell className={`text-right tabular-nums ${l.amount.lt(0) ? "text-red-600" : ""}`}>{rp(l.amount)}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
+        </TableBody>
       ))}
-      <tfoot>
-        <tr className="border-t-2 font-bold text-slate-900">
-          <th scope="row" className="pt-3 text-left">
+      <TableFooter>
+        <TableRow className="border-t-2 font-bold text-slate-900">
+          <TableHead scope="row" className="pt-3 text-left">
             {totalLabel}
-          </th>
-          <td className="pt-3 text-right tabular-nums">{total}</td>
-        </tr>
-      </tfoot>
-    </table>
+          </TableHead>
+          <TableCell className="pt-3 text-right tabular-nums">{total}</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
   );
 }
 
@@ -69,8 +73,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     <>
       <AppSidebar />
       <Topbar user={session.user} title="Neraca" subtitle="Posisi keuangan koperasi pada suatu tanggal" />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28 print:ml-0 print:pt-4">
-        <section className="rounded-card bg-white p-5 shadow-sm sm:p-7">
+      <PageMain printable>
+        <Card bordered={false}>
           <h3 className="text-lg font-bold">Neraca Koperasi (Unit Simpan Pinjam)</h3>
           <p className="text-sm text-slate-500">Per {formatDate(tanggal)}</p>
 
@@ -79,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
               Per tanggal
               <input name="tanggal" type="date" defaultValue={tanggal} className={field} />
             </label>
-            <button className="h-11 rounded-xl bg-slate-900 px-5 font-bold text-white">Terapkan</button>
+            <Button variant="dark" className="px-5">Terapkan</Button>
             {/* basePath is not applied to plain URLs, so the export path is spelled out (same as MemberImport). */}
             <button
               type="submit"
@@ -116,8 +120,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           <p className="mt-2 text-xs text-slate-500">
             SHU Neraca dihitung dari jurnal dan mencakup kas manual masuk/keluar; Hasil Usaha dari pendapatan &amp; belanja operasional.
           </p>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

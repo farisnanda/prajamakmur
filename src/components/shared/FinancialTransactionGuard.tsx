@@ -1,6 +1,9 @@
 "use client";
+
+import { CardDescription } from "@/components/ui/card";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, ShieldCheck, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 export function FinancialTransactionGuard() {
   const [form, setForm] = useState<HTMLFormElement | null>(null);
   const approved = useRef(new WeakSet<HTMLFormElement>());
@@ -48,9 +51,9 @@ export function FinancialTransactionGuard() {
               >
                 Apakah Anda yakin?
               </h3>
-              <p className="mt-1 text-sm text-slate-500">
+              <CardDescription>
                 Periksa kembali data transaksi sebelum melanjutkan.
-              </p>
+              </CardDescription>
             </div>
           </div>
           <button
@@ -88,13 +91,12 @@ export function FinancialTransactionGuard() {
           >
             Periksa Kembali
           </button>
-          <button
+          <Button
             type="button"
-            onClick={confirm}
-            className="h-11 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white"
+            onClick={confirm} className="px-5"
           >
             Ya, Catat Transaksi
-          </button>
+          </Button>
         </div>
       </div>
     </div>

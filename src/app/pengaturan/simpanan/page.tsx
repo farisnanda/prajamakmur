@@ -10,6 +10,11 @@ import { authOptions } from "@/lib/auth";
 import { missingPrincipalWhere } from "@/lib/principalSavings";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 const fields = [
   {
@@ -61,25 +66,25 @@ export default async function Page({
         title="Nominal Simpanan"
         subtitle="Atur besar simpanan pokok dan simpanan wajib"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.success && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             Nominal simpanan berhasil disimpan.
-          </div>
+          </Alert>
         )}
         {q.filled !== undefined && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+          <Alert variant="success" className="mb-5">
             {Number(q.filled) > 0
               ? `Simpanan pokok dicatat untuk ${Number(q.filled).toLocaleString("id-ID")} anggota aktif.`
               : "Semua anggota aktif sudah memiliki simpanan pokok."}
-          </div>
+          </Alert>
         )}
         {q.error && (
-          <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+          <Alert variant="error" className="mb-5">
             {q.error === "ledger"
               ? `Pengisian dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
               : "Nominal tidak valid. Isi angka bulat antara 0 dan 100.000.000."}
-          </div>
+          </Alert>
         )}
         <SettingsTabs active="simpanan" />
 
@@ -98,13 +103,13 @@ export default async function Page({
           action={updateSavingsSetting}
           className="max-w-2xl rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7"
         >
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+          <CardTitle>
             Besar simpanan anggota
-          </h3>
-          <p className="mt-1 text-sm text-slate-500">
+          </CardTitle>
+          <CardDescription>
             Nominal ini dipakai saat mencatat simpanan dan ditampilkan di landing
             page.
-          </p>
+          </CardDescription>
 
           <div className="mt-6 space-y-5">
             {fields.map((field) => (
@@ -134,27 +139,27 @@ export default async function Page({
           </div>
 
           <div className="mt-7 flex justify-end">
-            <button className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
+            <Button size="lg">
               <Save size={18} />
               Simpan Nominal
-            </button>
+            </Button>
           </div>
         </form>
 
-        <section className="mt-6 max-w-2xl rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+        <Card className="mt-6 max-w-2xl">
+          <CardTitle>
             Simpanan pokok anggota aktif
-          </h3>
-          <p className="mt-1 text-sm text-slate-500">
+          </CardTitle>
+          <CardDescription>
             Anggota baru (tambah manual atau impor) otomatis dicatat memiliki
             simpanan pokok. Gunakan ini untuk mengisi anggota aktif yang belum
             memilikinya.
-          </p>
+          </CardDescription>
 
           {missingCount === 0 ? (
-            <p className="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+            <Alert variant="success" className="mt-5 rounded-xl px-4 py-3 font-medium">
               Semua anggota aktif sudah memiliki simpanan pokok.
-            </p>
+            </Alert>
           ) : (
             <form action={fillPrincipalSavings} className="mt-5 space-y-4">
               <dl className="grid gap-4 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
@@ -175,7 +180,7 @@ export default async function Page({
                   </dd>
                 </div>
               </dl>
-              <label className="block text-sm font-semibold text-slate-700">
+              <Label>
                 Masuk ke kas
                 <select
                   name="channel"
@@ -185,7 +190,7 @@ export default async function Page({
                   <option value="BANK">Kas Umum – Rekening Bank</option>
                   <option value="TUNAI">Kas Umum – Uang Tunai</option>
                 </select>
-              </label>
+              </Label>
               <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
                 <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4" />
                 <span>
@@ -194,13 +199,13 @@ export default async function Page({
                   anggota. Tindakan ini tidak bisa dibatalkan sekaligus.
                 </span>
               </label>
-              <button className="inline-flex h-12 items-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
+              <Button size="lg">
                 Catat simpanan pokok {missingCount.toLocaleString("id-ID")} anggota
-              </button>
+              </Button>
             </form>
           )}
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

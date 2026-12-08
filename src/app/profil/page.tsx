@@ -6,6 +6,9 @@ import { Topbar } from "@/components/layout/Topbar";
 import { ProfileForm } from "@/components/members/ProfileForm";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { DescriptionItem } from "@/components/shared/DescriptionItem";
 
 const employmentLabels = {
   PNS: "PNS",
@@ -31,33 +34,33 @@ export default async function ProfilePage() {
         title="Profil Saya"
         subtitle="Data keanggotaan Anda"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {!member ? (
-          <section className="max-w-2xl rounded-card border border-slate-200/70 bg-white p-6 text-sm text-slate-600 shadow-sm">
+          <Card padding="none" className="max-w-2xl p-6 text-sm text-slate-600">
             Akun ini tidak terhubung dengan data anggota, jadi tidak ada profil
             yang bisa diubah.
-          </section>
+          </Card>
         ) : (
           <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
-            <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+            <Card>
+              <CardTitle>
                 Data keanggotaan
-              </h3>
-              <p className="mt-1 text-sm text-slate-500">
+              </CardTitle>
+              <CardDescription>
                 Data ini diatur pengurus. Hubungi pengurus jika ada yang keliru.
-              </p>
+              </CardDescription>
               <dl className="mt-6 grid gap-4 text-sm">
-                <Row label="Nama" value={member.name} />
-                <Row label="Nomor anggota" value={member.memberNumber} />
-                <Row
+                <DescriptionItem label="Nama" value={member.name} />
+                <DescriptionItem label="Nomor anggota" value={member.memberNumber} />
+                <DescriptionItem
                   label="NIP / NI (untuk login)"
                   value={member.employeeNumber ?? "Belum diisi"}
                 />
-                <Row
+                <DescriptionItem
                   label="Status kepegawaian"
                   value={employmentLabels[member.employmentStatus]}
                 />
-                <Row
+                <DescriptionItem
                   label="Bergabung"
                   value={new Intl.DateTimeFormat("id-ID", {
                     dateStyle: "long",
@@ -70,12 +73,12 @@ export default async function ProfilePage() {
               >
                 Ganti kata sandi
               </Link>
-            </section>
+            </Card>
 
-            <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+            <Card>
+              <CardTitle>
                 Data yang bisa Anda ubah
-              </h3>
+              </CardTitle>
               <p className="mb-6 mt-1 text-sm text-slate-500">
                 NIK, nomor telepon, dan alamat.
               </p>
@@ -86,21 +89,11 @@ export default async function ProfilePage() {
                   address: member.address ?? "",
                 }}
               />
-            </section>
+            </Card>
           </div>
         )}
-      </main>
+      </PageMain>
     </>
   );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs font-medium uppercase tracking-wider text-slate-400">
-        {label}
-      </dt>
-      <dd className="mt-1 font-medium text-slate-800">{value}</dd>
-    </div>
-  );
-}

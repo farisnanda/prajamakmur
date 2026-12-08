@@ -1,11 +1,15 @@
 "use client";
 
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+
 import { useActionState, useMemo, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import {
   addMandatorySavings,
   type VoluntarySavingsState,
 } from "@/app/anggota/saving-actions";
+import { Input } from "@/components/ui/input";
 
 const initial: VoluntarySavingsState = {};
 const field =
@@ -39,7 +43,7 @@ export function MandatorySavingsForm({
   return (
     <form action={action} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-3">
-        <label className="block text-sm font-semibold text-slate-700">
+        <Label>
           Dari bulan
           <input
             name="fromMonth"
@@ -54,8 +58,8 @@ export function MandatorySavingsForm({
               {err("fromMonth")}
             </span>
           )}
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
+        </Label>
+        <Label>
           Sampai bulan
           <input
             name="toMonth"
@@ -70,8 +74,8 @@ export function MandatorySavingsForm({
               {err("toMonth")}
             </span>
           )}
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
+        </Label>
+        <Label>
           Per bulan
           <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
             <span className="pl-4 text-slate-400">Rp</span>
@@ -92,18 +96,18 @@ export function MandatorySavingsForm({
               {err("amount")}
             </span>
           )}
-        </label>
+        </Label>
       </div>
 
-      <label className="block text-sm font-semibold text-slate-700">
+      <Label>
         Catatan (opsional)
-        <input
+        <Input
           name="note"
           maxLength={200}
           placeholder="Simpanan wajib sebelum migrasi"
-          className={field}
+          surface="plain" className="mt-2 font-normal"
         />
-      </label>
+      </Label>
 
       {months > 0 && (
         <p className="rounded-2xl bg-slate-50 px-4 py-3 text-sm tabular-nums text-slate-700">
@@ -122,12 +126,10 @@ export function MandatorySavingsForm({
       </p>
 
       {state.message && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        <Alert variant="error" className="rounded-xl px-4 py-3 font-medium"
         >
           {state.message}
-        </p>
+        </Alert>
       )}
 
       <button

@@ -1,8 +1,13 @@
 "use client";
 
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+
 import { useActionState } from "react";
 import { LoaderCircle, Save } from "lucide-react";
 import type { MemberFormState } from "@/app/anggota/actions";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 type MemberDefaults = {
   memberNumber?: string;
@@ -17,8 +22,7 @@ type MemberDefaults = {
 };
 
 const initialState: MemberFormState = {};
-const fieldClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
+
 
 export function MemberForm({
   action,
@@ -39,20 +43,18 @@ export function MemberForm({
   return (
     <form action={formAction} className="space-y-7">
       {state.message && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
+        <Alert variant="error" className="rounded-xl border border-red-100 px-4 py-3 font-medium"
         >
           {state.message}
-        </p>
+        </Alert>
       )}
 
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Nomor Anggota" error={error("memberNumber")}>
           {autoNumber ? (
             <>
-              <input
-                className={`${fieldClass} cursor-not-allowed font-semibold tabular-nums text-slate-700`}
+              <Input
+                className="mt-2 cursor-not-allowed font-semibold tabular-nums text-slate-700"
                 value={autoNumber}
                 readOnly
                 aria-describedby="member-number-hint"
@@ -62,8 +64,8 @@ export function MemberForm({
               </span>
             </>
           ) : (
-            <input
-              className={fieldClass}
+            <Input
+              className="mt-2"
               name="memberNumber"
               defaultValue={defaults.memberNumber}
               placeholder="PM-0001"
@@ -72,8 +74,8 @@ export function MemberForm({
           )}
         </Field>
         <Field label="Nama Lengkap" error={error("name")}>
-          <input
-            className={fieldClass}
+          <Input
+            className="mt-2"
             name="name"
             defaultValue={defaults.name}
             placeholder="Nama sesuai dokumen"
@@ -81,8 +83,8 @@ export function MemberForm({
           />
         </Field>
         <Field label="NIK" error={error("nik")}>
-          <input
-            className={fieldClass}
+          <Input
+            className="mt-2"
             name="nik"
             defaultValue={defaults.nik}
             inputMode="numeric"
@@ -91,27 +93,27 @@ export function MemberForm({
           />
         </Field>
         <Field label="NIP / NI PPPK" error={error("employeeNumber")}>
-          <input
-            className={fieldClass}
+          <Input
+            className="mt-2"
             name="employeeNumber"
             defaultValue={defaults.employeeNumber ?? ""}
             placeholder="Opsional"
           />
         </Field>
         <Field label="Status Kepegawaian" error={error("employmentStatus")}>
-          <select
-            className={fieldClass}
+          <Select
+            className="mt-2"
             name="employmentStatus"
             defaultValue={defaults.employmentStatus ?? "PNS"}
           >
             <option value="PNS">PNS</option>
             <option value="PPPK">PPPK</option>
             <option value="PPPK_PARUH_WAKTU">PPPK Paruh Waktu</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Nomor Telepon" error={error("phone")}>
-          <input
-            className={fieldClass}
+          <Input
+            className="mt-2"
             name="phone"
             defaultValue={defaults.phone ?? ""}
             inputMode="tel"
@@ -119,8 +121,8 @@ export function MemberForm({
           />
         </Field>
         <Field label="Tanggal Bergabung" error={error("joinedAt")}>
-          <input
-            className={fieldClass}
+          <Input
+            className="mt-2"
             name="joinedAt"
             type="date"
             defaultValue={
@@ -130,14 +132,14 @@ export function MemberForm({
           />
         </Field>
         <Field label="Status Keanggotaan" error={error("isActive")}>
-          <select
-            className={fieldClass}
+          <Select
+            className="mt-2"
             name="isActive"
             defaultValue={String(defaults.isActive ?? true)}
           >
             <option value="true">Aktif</option>
             <option value="false">Nonaktif</option>
-          </select>
+          </Select>
         </Field>
       </div>
 
@@ -177,7 +179,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm font-semibold text-slate-700">
+    <Label>
       {label}
       {children}
       {error && (
@@ -185,6 +187,6 @@ function Field({
           {error}
         </span>
       )}
-    </label>
+    </Label>
   );
 }

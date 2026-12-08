@@ -9,6 +9,12 @@ import { prisma } from "@/lib/prisma";
 import { LedgerError, ledgerMessageByCode } from "@/lib/ledger/errors";
 import { computeOpening, openingState, parseManualInputs, type OpeningPreview } from "@/lib/ledger/openingBalance";
 import { postOpeningAction, voidOpeningAction } from "./actions";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 const VIEW_ROLES = ["SUPER_ADMIN", "ADMIN_KOPERASI", "BENDAHARA", "PENGURUS", "AUDITOR", "KETUA_KOPERASI"];
 const EDIT_ROLES = ["SUPER_ADMIN", "BENDAHARA"];
@@ -63,13 +69,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     <>
       <AppSidebar />
       <Topbar user={session.user} title="Saldo Awal" subtitle="Saldo pembukaan buku besar dari data migrasi" />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {error && (
-          <div role="alert" className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+          <Alert variant="error" className="mb-5">
             {error}
-          </div>
+          </Alert>
         )}
-        {success && <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{success}</div>}
+        {success && <Alert variant="success" className="mb-5">{success}</Alert>}
         <SettingsTabs active="akuntansi" />
         <p className="mb-5 text-sm">
           <Link href="/pengaturan/akuntansi" className="font-semibold text-blue-600 hover:underline">
@@ -82,44 +88,44 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </p>
         )}
 
-        <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Isian manual</h3>
-          <p className="mt-1 text-sm text-slate-500">
+        <Card>
+          <CardTitle>Isian manual</CardTitle>
+          <CardDescription>
             Isi saldo kas, inventaris, dan akun lain pada tanggal pembukaan. Piutang pinjaman dan simpanan dari data migrasi (tanpa baris kas)
             dihitung otomatis; selisih masuk ke Saldo Awal Modal (3106).
-          </p>
+          </CardDescription>
           <form method="get" className="mt-4 grid gap-3 sm:grid-cols-2">
             {fixedCodes.map((c) => (
               <label key={c} className="text-sm text-slate-600">
                 {c} {nameOf.get(c)}
-                <input name={`amt-${c}`} defaultValue={q[`amt-${c}`] ?? ""} inputMode="decimal" placeholder="0" className={`${input} mt-1 w-full`} />
+                <Input name={`amt-${c}`} defaultValue={q[`amt-${c}`] ?? ""} inputMode="decimal" placeholder="0" surface="plain" className="mt-1 w-full" />
               </label>
             ))}
             {Array.from({ length: FREE_ROWS }, (_, i) => (
               <div key={i} className="flex gap-2 sm:col-span-2">
-                <select name={`xc-${i}`} defaultValue={q[`xc-${i}`] ?? ""} aria-label={`Akun lain ${i + 1}`} className={`${input} min-w-[260px]`}>
+                <Select name={`xc-${i}`} defaultValue={q[`xc-${i}`] ?? ""} aria-label={`Akun lain ${i + 1}`} surface="plain" className="min-w-[260px]">
                   <option value="">Akun lain (opsional)</option>
                   {freeAccounts.map((a) => (
                     <option key={a.code} value={a.code}>
                       {a.code} {a.name}
                     </option>
                   ))}
-                </select>
-                <input name={`xa-${i}`} defaultValue={q[`xa-${i}`] ?? ""} inputMode="decimal" placeholder="Nominal" aria-label={`Nominal akun lain ${i + 1}`} className={`${input} w-48`} />
+                </Select>
+                <Input name={`xa-${i}`} defaultValue={q[`xa-${i}`] ?? ""} inputMode="decimal" placeholder="Nominal" aria-label={`Nominal akun lain ${i + 1}`} surface="plain" className="w-48" />
               </div>
             ))}
             <div className="sm:col-span-2">
               <button className={ghost}>Hitung pratinjau</button>
             </div>
           </form>
-        </section>
+        </Card>
 
         {preview && (
-          <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Pratinjau</h3>
-            <p className="mt-1 text-sm text-slate-500">
+          <Card className="mt-6">
+            <CardTitle>Pratinjau</CardTitle>
+            <CardDescription>
               Tanggal pembukaan: {new Intl.DateTimeFormat("id-ID", { dateStyle: "long", timeZone: "Asia/Jakarta" }).format(preview.date)}
-            </p>
+            </CardDescription>
             <dl className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-5">
               <div><dt className="text-xs uppercase text-slate-400">Piutang otomatis</dt><dd className="font-semibold text-slate-900">{rupiah(preview.autoPiutang)}</dd></div>
               <div><dt className="text-xs uppercase text-slate-400">Simpanan pokok</dt><dd className="font-semibold text-slate-900">{rupiah(preview.autoSimpanan.POKOK)}</dd></div>
@@ -128,27 +134,27 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
               <div><dt className="text-xs uppercase text-slate-400">Selisih (3106)</dt><dd className="font-semibold text-slate-900">{rupiah(preview.plug)}</dd></div>
             </dl>
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                    <th className="py-3">Akun</th>
-                    <th className="text-right">Debit</th>
-                    <th className="text-right">Kredit</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full min-w-[520px] text-left text-sm">
+                <TableHeader>
+                  <TableRow className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
+                    <TableHead className="py-3">Akun</TableHead>
+                    <TableHead className="text-right">Debit</TableHead>
+                    <TableHead className="text-right">Kredit</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {preview.lines.map((l, i) => (
-                    <tr key={i} className="border-b border-slate-50 text-slate-600">
-                      <td className="py-2">{l.accountCode} {nameOf.get(l.accountCode)}</td>
-                      <td className="text-right">{l.debit.isZero() ? "" : rupiah(l.debit)}</td>
-                      <td className="text-right">{l.credit.isZero() ? "" : rupiah(l.credit)}</td>
-                    </tr>
+                    <TableRow key={i} className="border-b border-slate-50 text-slate-600">
+                      <TableCell className="py-2">{l.accountCode} {nameOf.get(l.accountCode)}</TableCell>
+                      <TableCell className="text-right">{l.debit.isZero() ? "" : rupiah(l.debit)}</TableCell>
+                      <TableCell className="text-right">{l.credit.isZero() ? "" : rupiah(l.credit)}</TableCell>
+                    </TableRow>
                   ))}
                   {preview.lines.length === 0 && (
-                    <tr><td colSpan={3} className="py-3 text-slate-400">Belum ada saldo.</td></tr>
+                    <TableRow><TableCell colSpan={3} className="py-3 text-slate-400">Belum ada saldo.</TableCell></TableRow>
                   )}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
 
             {canEdit && (
@@ -171,9 +177,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             {state.activeJournalId && (
               <p className="mt-3 text-sm text-slate-500">Saldo awal sudah diposting. Batalkan dahulu untuk memposting ulang.</p>
             )}
-          </section>
+          </Card>
         )}
-      </main>
+      </PageMain>
     </>
   );
 }

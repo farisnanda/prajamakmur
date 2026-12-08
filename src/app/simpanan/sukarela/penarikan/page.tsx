@@ -9,6 +9,11 @@ import { Pagination } from "@/components/shared/Pagination";
 import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -75,22 +80,22 @@ export default async function Page({
         title="Verifikasi Penarikan Sukarela"
         subtitle="Verifikasi transfer dan catat pembukuan otomatis"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.error && (
-          <div className="mb-5 rounded-xl bg-red-50 p-4 text-sm font-bold text-red-700">
+          <Alert variant="error" className="mb-5 rounded-xl font-bold">
             {q.error === "cash"
               ? "Saldo Kas Umum – Rekening Bank tidak mencukupi untuk penarikan ini."
               : q.error === "ledger"
                 ? `Transfer dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
                 : "Pengajuan tidak ditemukan atau sudah diproses."}
-          </div>
+          </Alert>
         )}
         {q.success && (
-          <div className="mb-5 rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
+          <Alert variant="success" className="mb-5 rounded-xl font-bold">
             Transfer, transaksi, dan jurnal pembukuan berhasil dicatat.
-          </div>
+          </Alert>
         )}
-        <section className="rounded-card bg-white p-7 shadow-sm">
+        <Card padding="none" bordered={false} className="p-7">
           <h3 className="text-lg font-bold">Daftar Pengajuan Penarikan</h3>
           <ListFilters
             basePath="/simpanan/sukarela/penarikan"
@@ -110,40 +115,40 @@ export default async function Page({
             ]}
           />
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b text-xs uppercase text-slate-400">
-                  <th className="py-4">Anggota</th>
-                  <th>Nominal</th>
-                  <th>Rekening</th>
-                  <th>Status</th>
-                  <th className="text-right">Transfer</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-left text-sm">
+              <TableHeader>
+                <TableRow className="border-b text-xs uppercase text-slate-400">
+                  <TableHead className="py-4">Anggota</TableHead>
+                  <TableHead>Nominal</TableHead>
+                  <TableHead>Rekening</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Transfer</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {requests.map((r) => (
-                  <tr key={r.id} className="border-b align-top">
-                    <td className="py-4">
+                  <TableRow key={r.id} className="border-b align-top">
+                    <TableCell className="py-4">
                       <b>{r.member.name}</b>
                       <p className="text-xs text-slate-500">
                         {r.member.memberNumber} · {r.requestNumber}
                       </p>
-                    </td>
-                    <td className="py-4 font-bold">
+                    </TableCell>
+                    <TableCell className="py-4 font-bold">
                       {rp(r.amount.toNumber())}
-                    </td>
-                    <td className="py-4">
+                    </TableCell>
+                    <TableCell className="py-4">
                       {r.bankName} · {r.accountNumber}
                       <p className="text-xs text-slate-500">
                         {r.accountHolder}
                       </p>
-                    </td>
-                    <td className="py-4">
+                    </TableCell>
+                    <TableCell className="py-4">
                       {r.status === "TRANSFERRED"
                         ? "Sudah Ditransfer"
                         : "Menunggu"}
-                    </td>
-                    <td className="py-4 text-right">
+                    </TableCell>
+                    <TableCell className="py-4 text-right">
                       {r.status === "SUBMITTED" ? (
                         <form
                           data-financial-transaction
@@ -164,27 +169,27 @@ export default async function Page({
                             required
                             className="h-9 rounded-lg border px-2 text-xs text-slate-900"
                           />
-                          <button className="h-9 rounded-lg bg-emerald-600 px-4 text-xs font-bold text-white">
+                          <Button variant="success" size="sm" className="px-4">
                             Sudah Ditransfer
-                          </button>
+                          </Button>
                         </form>
                       ) : (
                         <span className="text-xs text-slate-500">
                           {r.transferReference}
                         </span>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {!requests.length && (
-                  <tr>
-                    <td colSpan={5} className="py-12 text-center text-slate-400">
+                  <TableRow>
+                    <TableCell colSpan={5} className="py-12 text-center text-slate-400">
                       Tidak ada pengajuan yang sesuai.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <Pagination
             basePath="/simpanan/sukarela/penarikan"
@@ -192,8 +197,8 @@ export default async function Page({
             page={page}
             total={total}
           />
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

@@ -8,6 +8,10 @@ import { LoanSimulator } from "@/components/loans/LoanSimulator";
 import { LoanStatusBadge } from "@/components/loans/LoanStatusBadge";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/shared/StatCard";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -71,16 +75,16 @@ export default async function MemberLoanApplicationPage({
         title="Pengajuan Pinjaman"
         subtitle="Ajukan dan pantau proses persetujuan pinjaman Anda"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {query.success && (
           <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-700">
             Pengajuan berhasil dikirim ke Bendahara Gaji.
           </div>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Stat label="Plafon Anda" value={rupiah(limit)} />
-          <Stat label="Pinjaman Berjalan" value={rupiah(activeTotal)} />
-          <Stat label="Sisa Limit" value={rupiah(remainingLimit)} highlight />
+          <StatCard label="Plafon Anda" value={rupiah(limit)} />
+          <StatCard label="Pinjaman Berjalan" value={rupiah(activeTotal)} />
+          <StatCard label="Sisa Limit" value={rupiah(remainingLimit)} highlight />
         </section>
 
         <LoanSimulator />
@@ -120,28 +124,28 @@ export default async function MemberLoanApplicationPage({
         )}
 
         {!pending && (
-          <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+          <Card className="mt-6">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
                 <FileCheck2 size={23} />
               </div>
               <div>
-                <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+                <CardTitle>
                   Ajukan Pinjaman Baru
-                </h3>
+                </CardTitle>
                 <p className="text-sm text-slate-500">
                   Bunga tetap 10% per tahun, tenor maksimal 20 bulan.
                 </p>
               </div>
             </div>
             <MemberLoanApplicationForm remainingLimit={remainingLimit} />
-          </section>
+          </Card>
         )}
 
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+        <Card className="mt-6">
+          <CardTitle>
             Kewajiban Pinjaman Saya
-          </h3>
+          </CardTitle>
           <p className="text-sm text-slate-500">
             Rincian total kewajiban, pembayaran, dan saldo yang belum dibayar
           </p>
@@ -214,51 +218,51 @@ export default async function MemberLoanApplicationPage({
               </div>
             )}
           </div>
-        </section>
+        </Card>
 
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+        <Card className="mt-6">
+          <CardTitle>
             Riwayat Pengajuan
-          </h3>
+          </CardTitle>
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase text-slate-400">
-                  <th className="py-4">Nomor</th>
-                  <th>Nominal</th>
-                  <th>Tenor</th>
-                  <th>Status</th>
-                  <th>Tanggal</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-left text-sm">
+              <TableHeader>
+                <TableRow className="border-b border-slate-100 text-xs uppercase text-slate-400">
+                  <TableHead className="py-4">Nomor</TableHead>
+                  <TableHead>Nominal</TableHead>
+                  <TableHead>Tenor</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {member.loans.map((loan) => (
-                  <tr key={loan.id} className="border-b border-slate-50">
-                    <td className="py-4 font-bold text-slate-800">
+                  <TableRow key={loan.id} className="border-b border-slate-50">
+                    <TableCell className="py-4 font-bold text-slate-800">
                       {loan.loanNumber}
-                    </td>
-                    <td>{rupiah(loan.principalAmount.toNumber())}</td>
-                    <td>{loan.tenureMonths} bulan</td>
-                    <td>
+                    </TableCell>
+                    <TableCell>{rupiah(loan.principalAmount.toNumber())}</TableCell>
+                    <TableCell>{loan.tenureMonths} bulan</TableCell>
+                    <TableCell>
                       <LoanStatusBadge
                         status={loan.status}
                         label={statusInfo[loan.status].label}
                         loanNumber={loan.loanNumber}
                         rejectionNote={loan.rejectionNote}
                       />
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {new Intl.DateTimeFormat("id-ID", {
                         dateStyle: "medium",
                       }).format(loan.applicationDate)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -292,28 +296,6 @@ function Progress({ activeStep }: { activeStep: number }) {
           </div>
         );
       })}
-    </div>
-  );
-}
-function Stat({
-  label,
-  value,
-  highlight = false,
-}: {
-  label: string;
-  value: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-card border p-6 shadow-sm ${highlight ? "border-blue-600 bg-blue-600 text-white" : "border-slate-100 bg-white"}`}
-    >
-      <p
-        className={`text-sm font-medium ${highlight ? "text-blue-100" : "text-slate-500"}`}
-      >
-        {label}
-      </p>
-      <p className="mt-2 text-2xl font-bold">{value}</p>
     </div>
   );
 }

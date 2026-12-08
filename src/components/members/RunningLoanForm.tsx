@@ -1,9 +1,13 @@
 "use client";
 
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+
 import { useActionState, useMemo, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import { addRunningLoan, type RunningLoanState } from "@/app/anggota/loan-actions";
 import { annuityPayment, annuitySchedule } from "@/lib/annuity";
+import { Input } from "@/components/ui/input";
 
 const initial: RunningLoanState = {};
 const RATE = 10;
@@ -43,7 +47,7 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
   return (
     <form action={action} className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm font-semibold text-slate-700">
+        <Label>
           Jumlah pinjaman (pokok)
           <div className="mt-2 flex h-12 items-center rounded-xl border border-slate-200 bg-white focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-50">
             <span className="pl-4 text-slate-400">Rp</span>
@@ -62,9 +66,9 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
           {err("principalAmount") && (
             <span className="mt-1.5 block text-xs font-normal text-red-600">{err("principalAmount")}</span>
           )}
-        </label>
+        </Label>
 
-        <label className="block text-sm font-semibold text-slate-700">
+        <Label>
           Tenor (bulan)
           <input
             name="tenureMonths"
@@ -81,9 +85,9 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
           {err("tenureMonths") && (
             <span className="mt-1.5 block text-xs font-normal text-red-600">{err("tenureMonths")}</span>
           )}
-        </label>
+        </Label>
 
-        <label className="block text-sm font-semibold text-slate-700">
+        <Label>
           Mulai angsuran (bulan pertama)
           <input
             name="startMonth"
@@ -99,9 +103,9 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
           {err("startMonth") && (
             <span className="block text-xs font-normal text-red-600">{err("startMonth")}</span>
           )}
-        </label>
+        </Label>
 
-        <label className="block text-sm font-semibold text-slate-700">
+        <Label>
           Angsuran yang sudah dibayar
           <input
             name="paidInstallments"
@@ -119,18 +123,18 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
           {err("paidInstallments") && (
             <span className="block text-xs font-normal text-red-600">{err("paidInstallments")}</span>
           )}
-        </label>
+        </Label>
       </div>
 
-      <label className="block text-sm font-semibold text-slate-700">
+      <Label>
         Tujuan pinjaman (opsional)
-        <input
+        <Input
           name="purpose"
           maxLength={200}
           placeholder="Pinjaman berjalan (migrasi dari Excel)"
-          className={field}
+          surface="plain" className="mt-2 font-normal"
         />
-      </label>
+      </Label>
 
       {preview && (
         <dl className="grid gap-4 rounded-2xl bg-slate-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -151,9 +155,9 @@ export function RunningLoanForm({ memberId }: { memberId: string }) {
       </p>
 
       {state.message && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <Alert variant="error" className="rounded-xl px-4 py-3 font-medium">
           {state.message}
-        </p>
+        </Alert>
       )}
 
       <button

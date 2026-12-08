@@ -19,6 +19,11 @@ import {
 } from "@/components/loans/LoanPaymentsTable";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Card, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { StatCard } from "@/components/shared/StatCard";
 
 const PAGE_SIZE = 25;
 const rupiah = (value: number) =>
@@ -194,7 +199,7 @@ export default async function LoanPaymentsPage({
         title="Pembayaran Pinjaman"
         subtitle="Daftar kewajiban dan pencatatan angsuran peminjam"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {query.success && (
           <Notice tone="success">
             {query.success === "bulk"
@@ -214,28 +219,28 @@ export default async function LoanPaymentsPage({
           </Notice>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Stat
+          <StatCard
             label="Total Peminjam Aktif"
             value={`${totalBorrowers} anggota`}
             icon={ReceiptText}
           />
-          <Stat
+          <StatCard
             label="Sisa Kewajiban Halaman Ini"
             value={rupiah(pageOutstanding)}
             icon={Banknote}
           />
-          <Stat
+          <StatCard
             label="Pembayaran Halaman Ini"
             value={`${pagePayments} transaksi`}
             icon={CheckCircle2}
           />
         </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+        <Card className="mt-6">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+              <CardTitle>
                 Daftar Anggota yang Memiliki Kewajiban
-              </h3>
+              </CardTitle>
               <p className="text-sm text-slate-500">
                 Maksimal 25 peminjam per halaman
               </p>
@@ -267,8 +272,8 @@ export default async function LoanPaymentsPage({
               </PageLink>
             </div>
           </div>
-        </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+        </Card>
+        <Card className="mt-6">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h3 className="text-lg font-bold">Riwayat Pembayaran Pinjaman</h3>
@@ -286,9 +291,9 @@ export default async function LoanPaymentsPage({
                 defaultValue={bulanFilter}
                 className="h-11 rounded-xl border border-slate-200 px-3 text-sm text-slate-900"
               />
-              <button className="h-11 rounded-xl bg-blue-50 px-4 text-xs font-bold text-blue-700">
+              <Button variant="soft" className="text-xs">
                 Filter
-              </button>
+              </Button>
               {bulanFilter && (
                 <Link
                   href={`/pinjaman/pembayaran${keyword ? `?q=${encodeURIComponent(keyword)}` : ""}`}
@@ -300,65 +305,65 @@ export default async function LoanPaymentsPage({
             </form>
           </div>
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Anggota</th>
-                  <th>Pinjaman</th>
-                  <th>Angsuran Ke</th>
-                  <th>Pokok</th>
-                  <th>Bunga Jasa</th>
-                  <th className="text-right">Total Bayar</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-left text-sm">
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Anggota</TableHead>
+                  <TableHead>Pinjaman</TableHead>
+                  <TableHead>Angsuran Ke</TableHead>
+                  <TableHead>Pokok</TableHead>
+                  <TableHead>Bunga Jasa</TableHead>
+                  <TableHead className="text-right">Total Bayar</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {recentPayments.map((p) => (
-                  <tr key={p.id}>
-                    <td>
+                  <TableRow key={p.id}>
+                    <TableCell>
                       {new Intl.DateTimeFormat("id-ID", {
                         dateStyle: "medium",
                       }).format(p.paymentDate)}
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <b>{p.loan.member.name}</b>
                       <p className="text-xs text-slate-400">
                         {p.loan.member.memberNumber}
                       </p>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {p.loan.loanNumber}
                       <p className="text-xs text-slate-400">
                         {p.receiptNumber}
                       </p>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
                         {p.installmentNumber}/{p.loan.tenureMonths}
                       </span>
-                    </td>
-                    <td>{rupiah(p.principalComponent.toNumber())}</td>
-                    <td className="font-semibold text-emerald-700">
+                    </TableCell>
+                    <TableCell>{rupiah(p.principalComponent.toNumber())}</TableCell>
+                    <TableCell className="font-semibold text-emerald-700">
                       {rupiah(p.interestComponent.toNumber())}
-                    </td>
-                    <td className="text-right font-bold">
+                    </TableCell>
+                    <TableCell className="text-right font-bold">
                       {rupiah(p.amount.toNumber())}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {!recentPayments.length && (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center text-slate-400">
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-12 text-center text-slate-400">
                       Tidak ada transaksi pembayaran
                       {bulanFilter ? ` pada periode ${bulanFilter}.` : "."}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -397,28 +402,5 @@ function PageLink({
     >
       {children}
     </Link>
-  );
-}
-function Stat({
-  label,
-  value,
-  icon: Icon,
-}: {
-  label: string;
-  value: string;
-  icon: typeof ReceiptText;
-}) {
-  return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-slate-500">{label}</p>
-          <p className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
-        </div>
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-          <Icon size={23} />
-        </div>
-      </div>
-    </div>
   );
 }

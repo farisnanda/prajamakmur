@@ -8,6 +8,12 @@ import { SavingsEntryModal } from "@/components/savings/SavingsEntryModal";
 import { missingPrincipalWhere } from "@/lib/principalSavings";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { StatCard } from "@/components/shared/StatCard";
 
 const SIZE = 25,
   labels = { POKOK: "Pokok", WAJIB: "Wajib", SUKARELA: "Sukarela" };
@@ -126,9 +132,9 @@ export async function SavingsLedger({
         title={title}
         subtitle="Ledger transaksi simpanan anggota"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {filters.success && (
-          <div className="mb-5 rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
+          <Alert variant="success" className="mb-5 rounded-xl font-bold">
             {filters.success === "batch"
               ? `${Number(filters.created) || 0} transaksi berhasil dicatat.${
                   Number(filters.skipped) > 0
@@ -136,14 +142,14 @@ export async function SavingsLedger({
                     : ""
                 }`
               : "Transaksi berhasil dicatat."}
-          </div>
+          </Alert>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <Stat label="Total Simpanan" value={rupiah(deposits - withdrawals)} />
-          <Stat label="Total Setoran" value={rupiah(deposits)} />
-          <Stat label="Total Penarikan" value={rupiah(withdrawals)} />
+          <StatCard label="Total Simpanan" value={rupiah(deposits - withdrawals)} />
+          <StatCard label="Total Setoran" value={rupiah(deposits)} />
+          <StatCard label="Total Penarikan" value={rupiah(withdrawals)} />
         </section>
-        <section className="mt-6 rounded-card bg-white p-7 shadow-sm">
+        <Card padding="none" bordered={false} className="mt-6 p-7">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold">Transaksi {title}</h3>
@@ -204,60 +210,60 @@ export async function SavingsLedger({
                 <option value="PENARIKAN">Penarikan</option>
               </select>
             )}
-            <button className="h-11 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white">
+            <Button variant="dark">
               Terapkan
-            </button>
+            </Button>
           </form>
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b text-xs uppercase text-slate-400">
-                  <th className="py-4">Anggota</th>
-                  <th>Tanggal</th>
-                  <th>Jenis</th>
-                  <th>Transaksi</th>
-                  <th>Periode</th>
-                  <th className="text-right">Nominal</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full text-left text-sm">
+              <TableHeader>
+                <TableRow className="border-b text-xs uppercase text-slate-400">
+                  <TableHead className="py-4">Anggota</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                  <TableHead>Jenis</TableHead>
+                  <TableHead>Transaksi</TableHead>
+                  <TableHead>Periode</TableHead>
+                  <TableHead className="text-right">Nominal</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {transactions.map((t) => (
-                  <tr key={t.id} className="border-b">
-                    <td className="py-4">
+                  <TableRow key={t.id} className="border-b">
+                    <TableCell className="py-4">
                       <b>{t.member.name}</b>
                       <p className="text-xs text-slate-400">
                         {t.member.memberNumber}
                       </p>
-                    </td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
                       {new Intl.DateTimeFormat("id-ID").format(
                         t.transactionDate,
                       )}
-                    </td>
-                    <td>{labels[t.savingsType]}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell>{labels[t.savingsType]}</TableCell>
+                    <TableCell>
                       {t.transactionType === "SETORAN"
                         ? "Setoran"
                         : "Penarikan"}
-                    </td>
-                    <td>{t.periodKey ?? "-"}</td>
-                    <td className="text-right font-bold">
+                    </TableCell>
+                    <TableCell>{t.periodKey ?? "-"}</TableCell>
+                    <TableCell className="text-right font-bold">
                       {rupiah(t.amount.toNumber())}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
                 {!transactions.length && (
-                  <tr>
-                    <td
+                  <TableRow>
+                    <TableCell
                       colSpan={6}
                       className="py-14 text-center text-slate-400"
                     >
                       Belum ada transaksi.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <div className="mt-5 flex justify-between border-t pt-5">
             <p className="text-sm text-slate-500">
@@ -278,16 +284,8 @@ export async function SavingsLedger({
               </Link>
             </div>
           </div>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
-  );
-}
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-card bg-white p-6 shadow-sm">
-      <p className="text-sm text-slate-500">{label}</p>
-      <p className="mt-2 text-2xl font-bold">{value}</p>
-    </div>
   );
 }

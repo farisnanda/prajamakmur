@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert } from "@/components/ui/alert";
+
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Download, FileSpreadsheet, Loader2, TriangleAlert, Upload } from "lucide-react";
@@ -94,7 +96,7 @@ export function MemberImport() {
         )}
 
         {state.status === "error" && (
-          <div role="alert" className="rounded-2xl bg-red-50 p-4 text-sm text-red-800">
+          <Alert variant="error">
             <p className="flex items-start gap-2 font-semibold">
               <TriangleAlert size={18} className="mt-0.5 shrink-0" />
               {state.message}
@@ -111,7 +113,7 @@ export function MemberImport() {
                 ))}
               </ul>
             )}
-          </div>
+          </Alert>
         )}
       </form>
 

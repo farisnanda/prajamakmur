@@ -8,6 +8,12 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { PostingRuleDef } from "@/lib/ledger/defaults";
 import { saveAccount, saveCashMapping, saveRule, setAccountActive } from "./actions";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardDescription, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 const VIEW_ROLES = ["SUPER_ADMIN", "ADMIN_KOPERASI", "BENDAHARA", "PENGURUS", "AUDITOR", "KETUA_KOPERASI"];
 const EDIT_ROLES = ["SUPER_ADMIN", "BENDAHARA"];
@@ -61,14 +67,14 @@ export default async function Page({
     <>
       <AppSidebar />
       <Topbar user={session.user} title="Pengaturan Akuntansi" subtitle="Daftar akun, aturan posting jurnal, dan pemetaan kas" />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {error && (
-          <div role="alert" className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+          <Alert variant="error" className="mb-5">
             {error}
-          </div>
+          </Alert>
         )}
         {success && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">{success}</div>
+          <Alert variant="success" className="mb-5">{success}</Alert>
         )}
         <SettingsTabs active="akuntansi" />
         <p className="mb-5 text-sm">
@@ -82,91 +88,91 @@ export default async function Page({
           </p>
         )}
 
-        <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Daftar akun</h3>
-          <p className="mt-1 text-sm text-slate-500">
+        <Card>
+          <CardTitle>Daftar akun</CardTitle>
+          <CardDescription>
             Kode tidak dapat diubah setelah dibuat. Akun yang dipakai aturan posting tidak bisa dinonaktifkan.
-          </p>
+          </CardDescription>
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
-                  <th className="py-3">Kode</th>
-                  <th>Nama</th>
-                  <th>Kategori</th>
-                  <th>Saldo normal</th>
-                  <th>Laporan</th>
-                  <th>Status</th>
-                  {canEdit && <th className="text-right">Aksi</th>}
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full min-w-[760px] text-left text-sm">
+              <TableHeader>
+                <TableRow className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-400">
+                  <TableHead className="py-3">Kode</TableHead>
+                  <TableHead>Nama</TableHead>
+                  <TableHead>Kategori</TableHead>
+                  <TableHead>Saldo normal</TableHead>
+                  <TableHead>Laporan</TableHead>
+                  <TableHead>Status</TableHead>
+                  {canEdit && <TableHead className="text-right">Aksi</TableHead>}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {accounts.map((a) => (
-                  <tr key={a.id} className="border-b border-slate-50 text-slate-600">
-                    <td className="py-2 font-mono font-semibold text-slate-900">{a.code}</td>
-                    <td>
+                  <TableRow key={a.id} className="border-b border-slate-50 text-slate-600">
+                    <TableCell className="py-2 font-mono font-semibold text-slate-900">{a.code}</TableCell>
+                    <TableCell>
                       {canEdit ? (
                         <form action={saveAccount} className="flex gap-2">
                           <input type="hidden" name="id" value={a.id} />
-                          <input name="name" defaultValue={a.name} required minLength={2} maxLength={120} aria-label={`Nama akun ${a.code}`} className={`${input} h-9 w-full min-w-[220px]`} />
+                          <Input name="name" defaultValue={a.name} required minLength={2} maxLength={120} aria-label={`Nama akun ${a.code}`} surface="plain" className="h-9 w-full min-w-[220px]" />
                           <button className={ghost}>Simpan</button>
                         </form>
                       ) : (
                         a.name
                       )}
-                    </td>
-                    <td>{a.category}</td>
-                    <td>{a.normalBalance}</td>
-                    <td>{a.reportType}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell>{a.category}</TableCell>
+                    <TableCell>{a.normalBalance}</TableCell>
+                    <TableCell>{a.reportType}</TableCell>
+                    <TableCell>
                       <span className={a.isActive ? "text-emerald-700" : "text-slate-400"}>
                         {a.isActive ? "Aktif" : "Nonaktif"}
                       </span>
-                    </td>
+                    </TableCell>
                     {canEdit && (
-                      <td className="text-right">
+                      <TableCell className="text-right">
                         <form action={setAccountActive.bind(null, a.id, !a.isActive)}>
                           <button className={ghost}>{a.isActive ? "Nonaktifkan" : "Aktifkan"}</button>
                         </form>
-                      </td>
+                      </TableCell>
                     )}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
 
           {canEdit && (
             <form action={saveAccount} className="mt-6 grid gap-3 rounded-2xl bg-slate-50 p-4 sm:grid-cols-6">
               <p className="text-sm font-semibold text-slate-900 sm:col-span-6">Tambah akun</p>
-              <input name="code" required pattern="\d{4}" maxLength={4} placeholder="Kode (4 angka)" aria-label="Kode akun" className={input} />
-              <input name="name" required minLength={2} maxLength={120} placeholder="Nama akun" aria-label="Nama akun" className={`${input} sm:col-span-2`} />
-              <select name="category" required aria-label="Kategori" className={input}>
+              <Input name="code" required pattern="\d{4}" maxLength={4} placeholder="Kode (4 angka)" aria-label="Kode akun" surface="plain" />
+              <Input name="name" required minLength={2} maxLength={120} placeholder="Nama akun" aria-label="Nama akun" surface="plain" className="sm:col-span-2" />
+              <Select name="category" required aria-label="Kategori" surface="plain">
                 {["ASET", "KEWAJIBAN", "EKUITAS", "PENDAPATAN", "BEBAN"].map((c) => (
                   <option key={c}>{c}</option>
                 ))}
-              </select>
-              <select name="normalBalance" required aria-label="Saldo normal" className={input}>
+              </Select>
+              <Select name="normalBalance" required aria-label="Saldo normal" surface="plain">
                 <option>DEBIT</option>
                 <option>KREDIT</option>
-              </select>
-              <select name="reportType" required aria-label="Laporan" className={input}>
+              </Select>
+              <Select name="reportType" required aria-label="Laporan" surface="plain">
                 <option>NERACA</option>
                 <option>PHU</option>
-              </select>
+              </Select>
               <div className="sm:col-span-6">
                 <button className={button}>Tambah akun</button>
               </div>
             </form>
           )}
-        </section>
+        </Card>
 
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Aturan posting jurnal</h3>
-          <p className="mt-1 text-sm text-slate-500">
+        <Card className="mt-6">
+          <CardTitle>Aturan posting jurnal</CardTitle>
+          <CardDescription>
             Baris &ldquo;Kas&rdquo; mengikuti akun kas yang dipakai transaksi (lihat pemetaan di bawah). Menyimpan
             perubahan menaikkan versi aturan; jurnal lama tidak berubah.
-          </p>
+          </CardDescription>
           <div className="mt-4 space-y-4">
             {ruleRows.map((row) => {
               const lines = row.lines as PostingRuleDef["lines"];
@@ -186,7 +192,7 @@ export default async function Page({
                         {line.account === "KAS" ? (
                           <span className="font-medium text-slate-900">Kas (sesuai pemetaan)</span>
                         ) : canEdit ? (
-                          <select name={`line-${i}`} defaultValue={line.account} aria-label={`${row.eventType} ${line.side} ${i + 1}`} className={`${input} h-9 min-w-[280px]`}>
+                          <Select name={`line-${i}`} defaultValue={line.account} aria-label={`${row.eventType} ${line.side} ${i + 1}`} surface="plain" className="h-9 min-w-sidebar">
                             {accounts
                               .filter((a) => a.isActive || a.code === line.account)
                               .map((a) => (
@@ -195,7 +201,7 @@ export default async function Page({
                                   {a.isActive ? "" : " (nonaktif)"}
                                 </option>
                               ))}
-                          </select>
+                          </Select>
                         ) : (
                           <span className="font-medium text-slate-900">
                             {line.account} {nameOf.get(line.account)}
@@ -219,10 +225,10 @@ export default async function Page({
               </p>
             )}
           </div>
-        </section>
+        </Card>
 
-        <section className="mt-6 max-w-3xl rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
-          <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Pemetaan kas ke akun</h3>
+        <Card className="mt-6 max-w-3xl">
+          <CardTitle>Pemetaan kas ke akun</CardTitle>
           <div className="mt-4 space-y-3">
             {cashAccounts.map((c) => (
               <form key={c.id} action={saveCashMapping} className="flex flex-wrap items-center gap-3">
@@ -230,14 +236,14 @@ export default async function Page({
                 <span className="w-56 text-sm font-medium text-slate-900">{c.name}</span>
                 {canEdit ? (
                   <>
-                    <select name="accountCode" defaultValue={c.accountCode ?? ""} required aria-label={`Akun untuk ${c.name}`} className={`${input} min-w-[260px]`}>
+                    <Select name="accountCode" defaultValue={c.accountCode ?? ""} required aria-label={`Akun untuk ${c.name}`} surface="plain" className="min-w-[260px]">
                       {!c.accountCode && <option value="" disabled>Belum dipetakan</option>}
                       {assetAccounts.map((a) => (
                         <option key={a.code} value={a.code}>
                           {a.code} {a.name}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     <button className={ghost}>Simpan</button>
                   </>
                 ) : (
@@ -248,8 +254,8 @@ export default async function Page({
               </form>
             ))}
           </div>
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

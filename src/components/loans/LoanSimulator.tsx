@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Calculator } from "lucide-react";
 import { annuityPayment, annuitySchedule } from "@/lib/annuity";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 const rupiah = (value: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -184,56 +185,56 @@ export function LoanSimulator() {
           </span>
         </div>
         <div className="max-h-[520px] overflow-auto">
-          <table className="w-full min-w-[760px] text-right text-sm">
-            <thead className="sticky top-0 bg-blue-900 text-xs uppercase tracking-wide text-white">
-              <tr>
-                <th className="px-4 py-3 text-left">Periode</th>
-                <th className="px-4 py-3">Angsuran Bunga</th>
-                <th className="px-4 py-3">Angsuran Pokok</th>
-                <th className="px-4 py-3">Total Angsuran</th>
-                <th className="px-4 py-3">Sisa Pinjaman</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full min-w-[760px] text-right text-sm">
+            <TableHeader className="sticky top-0 bg-blue-900 text-xs uppercase tracking-wide text-white">
+              <TableRow>
+                <TableHead className="px-4 py-3 text-left">Periode</TableHead>
+                <TableHead className="px-4 py-3">Angsuran Bunga</TableHead>
+                <TableHead className="px-4 py-3">Angsuran Pokok</TableHead>
+                <TableHead className="px-4 py-3">Total Angsuran</TableHead>
+                <TableHead className="px-4 py-3">Sisa Pinjaman</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {schedule.map((row, index) => (
-                <tr
+                <TableRow
                   key={`${row.period}-${index}`}
                   className={index % 2 === 0 ? "bg-white" : "bg-blue-50/70"}
                 >
-                  <td className="border-b border-blue-100 px-4 py-3 text-left font-semibold">
+                  <TableCell className="border-b border-blue-100 px-4 py-3 text-left font-semibold">
                     {row.period}
-                  </td>
-                  <td className="border-b border-blue-100 px-4 py-3">
+                  </TableCell>
+                  <TableCell className="border-b border-blue-100 px-4 py-3">
                     {rupiahDecimal(row.interest)}
-                  </td>
-                  <td className="border-b border-blue-100 px-4 py-3">
+                  </TableCell>
+                  <TableCell className="border-b border-blue-100 px-4 py-3">
                     {rupiahDecimal(row.principal)}
-                  </td>
-                  <td className="border-b border-blue-100 px-4 py-3 font-semibold">
+                  </TableCell>
+                  <TableCell className="border-b border-blue-100 px-4 py-3 font-semibold">
                     {rupiahDecimal(row.payment)}
-                  </td>
-                  <td className="border-b border-blue-100 px-4 py-3 font-semibold">
+                  </TableCell>
+                  <TableCell className="border-b border-blue-100 px-4 py-3 font-semibold">
                     {rupiahDecimal(row.balance)}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-            <tfoot className="bg-cyan-100 font-bold text-slate-900">
-              <tr>
-                <td className="px-4 py-3 text-left">Total</td>
-                <td className="px-4 py-3">
+            </TableBody>
+            <TableFooter className="bg-cyan-100 font-bold text-slate-900">
+              <TableRow>
+                <TableCell className="px-4 py-3 text-left">Total</TableCell>
+                <TableCell className="px-4 py-3">
                   {rupiahDecimal(scheduleTotals.interest)}
-                </td>
-                <td className="px-4 py-3">
+                </TableCell>
+                <TableCell className="px-4 py-3">
                   {rupiahDecimal(scheduleTotals.principal)}
-                </td>
-                <td className="px-4 py-3">
+                </TableCell>
+                <TableCell className="px-4 py-3">
                   {rupiahDecimal(scheduleTotals.payment)}
-                </td>
-                <td className="px-4 py-3">—</td>
-              </tr>
-            </tfoot>
-          </table>
+                </TableCell>
+                <TableCell className="px-4 py-3">—</TableCell>
+              </TableRow>
+            </TableFooter>
+          </Table>
         </div>
       </div>
       {amount > maximum && (

@@ -8,40 +8,44 @@ import { type CashDetail, crossCheck, loadBalanceSheet, loadCashFlow } from "@/l
 import { REPORT_ROLES } from "@/lib/ledger/roles";
 import { prisma } from "@/lib/prisma";
 import { Alert, dateParam, field, KasRekonsiliasiInfo, Notice, OpeningAlerts, rp, type SearchParams } from "../laporan";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 type Dec = Parameters<typeof rp>[0];
 
 function Section({ title, lines, subtotal, subtotalLabel }: { title: string; lines: CashDetail[]; subtotal: Dec; subtotalLabel: string }) {
   return (
-    <tbody>
-      <tr>
-        <th scope="colgroup" colSpan={2} className="border-b pb-1 pt-5 text-xs font-bold uppercase text-slate-400">
+    <TableBody>
+      <TableRow>
+        <TableHead scope="colgroup" colSpan={2} className="border-b pb-1 pt-5 text-xs font-bold uppercase text-slate-400">
           {title}
-        </th>
-      </tr>
+        </TableHead>
+      </TableRow>
       {lines.map((l) => (
-        <tr key={l.accountCode} className="text-slate-600">
-          <th scope="row" className="py-1.5 pl-3 pr-3 font-normal">
+        <TableRow key={l.accountCode} className="text-slate-600">
+          <TableHead scope="row" className="py-1.5 pl-3 pr-3 font-normal">
             <span className="mr-2 font-mono text-xs text-slate-400">{l.accountCode}</span>
             {l.name}
-          </th>
-          <td className="text-right tabular-nums">{rp(l.amount)}</td>
-        </tr>
+          </TableHead>
+          <TableCell className="text-right tabular-nums">{rp(l.amount)}</TableCell>
+        </TableRow>
       ))}
       {lines.length === 0 && (
-        <tr>
-          <td colSpan={2} className="py-1.5 pl-3 text-slate-400">
+        <TableRow>
+          <TableCell colSpan={2} className="py-1.5 pl-3 text-slate-400">
             Tidak ada pergerakan kas.
-          </td>
-        </tr>
+          </TableCell>
+        </TableRow>
       )}
-      <tr className="border-t font-bold text-slate-900">
-        <th scope="row" className="py-2 text-left">
+      <TableRow className="border-t font-bold text-slate-900">
+        <TableHead scope="row" className="py-2 text-left">
           {subtotalLabel}
-        </th>
-        <td className="text-right tabular-nums">{rp(subtotal)}</td>
-      </tr>
-    </tbody>
+        </TableHead>
+        <TableCell className="text-right tabular-nums">{rp(subtotal)}</TableCell>
+      </TableRow>
+    </TableBody>
   );
 }
 
@@ -76,8 +80,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
     <>
       <AppSidebar />
       <Topbar user={session.user} title="Laporan Arus Kas" subtitle="Pergerakan kas dan bank per kegiatan" />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28 print:ml-0 print:pt-4">
-        <section className="rounded-card bg-white p-5 shadow-sm sm:p-7">
+      <PageMain printable>
+        <Card bordered={false}>
           <h3 className="text-lg font-bold">Laporan Arus Kas</h3>
           <p className="text-sm text-slate-500">
             Periode {formatDate(dari)} sampai {formatDate(sampai)}
@@ -92,7 +96,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
               Sampai tanggal
               <input name="sampai" type="date" defaultValue={sampai} className={field} />
             </label>
-            <button className="h-11 rounded-xl bg-slate-900 px-5 font-bold text-white">Terapkan</button>
+            <Button variant="dark" className="px-5">Terapkan</Button>
           </form>
           {notices.map((n) => (
             <Notice key={n}>{n}</Notice>
@@ -108,16 +112,16 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           )}
 
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left text-sm">
+            <Table className="w-full min-w-[480px] text-left text-sm">
               <caption className="sr-only">
                 Arus kas {formatDate(dari)} sampai {formatDate(sampai)}
               </caption>
-              <thead className="sr-only">
-                <tr>
-                  <th scope="col">Uraian</th>
-                  <th scope="col">Jumlah (Rp)</th>
-                </tr>
-              </thead>
+              <TableHeader className="sr-only">
+                <TableRow>
+                  <TableHead scope="col">Uraian</TableHead>
+                  <TableHead scope="col">Jumlah (Rp)</TableHead>
+                </TableRow>
+              </TableHeader>
               <Section title="Arus kas dari kegiatan operasi" lines={d.operasi} subtotal={flow.operasi} subtotalLabel="Kas bersih dari kegiatan operasi" />
               <Section title="Arus kas dari kegiatan investasi" lines={d.investasi} subtotal={flow.investasi} subtotalLabel="Kas bersih dari kegiatan investasi" />
               <Section title="Arus kas dari kegiatan pendanaan" lines={d.pendanaan} subtotal={flow.pendanaan} subtotalLabel="Kas bersih dari kegiatan pendanaan" />
@@ -129,27 +133,27 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
                   subtotalLabel="Jumlah kas tanpa kategori"
                 />
               )}
-              <tfoot>
-                <tr className="border-t-2 font-bold text-slate-900">
-                  <th scope="row" className="pt-4 text-left">
+              <TableFooter>
+                <TableRow className="border-t-2 font-bold text-slate-900">
+                  <TableHead scope="row" className="pt-4 text-left">
                     Kenaikan / (Penurunan) Kas Bersih
-                  </th>
-                  <td className="pt-4 text-right tabular-nums">{rp(flow.kenaikan)}</td>
-                </tr>
-                <tr className="text-slate-600">
-                  <th scope="row" className="py-1.5 text-left font-normal">
+                  </TableHead>
+                  <TableCell className="pt-4 text-right tabular-nums">{rp(flow.kenaikan)}</TableCell>
+                </TableRow>
+                <TableRow className="text-slate-600">
+                  <TableHead scope="row" className="py-1.5 text-left font-normal">
                     Saldo kas awal ({formatDate(dari)})
-                  </th>
-                  <td className="text-right tabular-nums">{rp(flow.saldoAwal)}</td>
-                </tr>
-                <tr className="border-t font-bold text-slate-900">
-                  <th scope="row" className="py-2 text-left">
+                  </TableHead>
+                  <TableCell className="text-right tabular-nums">{rp(flow.saldoAwal)}</TableCell>
+                </TableRow>
+                <TableRow className="border-t font-bold text-slate-900">
+                  <TableHead scope="row" className="py-2 text-left">
                     Saldo kas akhir ({formatDate(sampai)})
-                  </th>
-                  <td className="text-right tabular-nums">{rp(flow.saldoAkhir)}</td>
-                </tr>
-              </tfoot>
-            </table>
+                  </TableHead>
+                  <TableCell className="text-right tabular-nums">{rp(flow.saldoAkhir)}</TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
           </div>
 
           {check.ok ? (
@@ -159,8 +163,8 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
           ) : (
             <p className="mt-5 text-sm font-bold text-red-700">Tidak sesuai dengan Neraca, lihat peringatan di atas.</p>
           )}
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

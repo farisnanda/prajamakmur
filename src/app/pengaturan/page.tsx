@@ -8,6 +8,9 @@ import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { landingData, mediaUrl } from "@/lib/landing";
+import { PageMain } from "@/components/shared/PageMain";
+import { Alert } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 const groups = [
   {
     title: "Bagian Atas (Hero)",
@@ -60,20 +63,20 @@ export default async function Page({
         title="Pengaturan Landing Page"
         subtitle="Kelola konten halaman publik Praja Makmur"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.success && (
-          <div className="mb-5 rounded-2xl bg-emerald-50 p-4 text-sm font-bold text-emerald-700">
+          <Alert variant="success" className="mb-5 font-bold">
             Konten landing page berhasil diperbarui.
-          </div>
+          </Alert>
         )}
         {q.error && (
-          <div className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-bold text-red-700">
+          <Alert variant="error" className="mb-5 font-bold">
             Foto harus berupa JPG, PNG, atau WebP dengan ukuran maksimal 5 MB.
-          </div>
+          </Alert>
         )}
         <SettingsTabs active="landing" />
         <form action={updateLanding} className="space-y-6">
-          <section className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm sm:p-7">
+          <Card>
             <h3 className="text-lg font-bold">Foto Showcase</h3>
             <p className="text-sm text-slate-500">
               Kosongkan input jika ingin mempertahankan gambar saat ini.
@@ -126,7 +129,7 @@ export default async function Page({
                 </label>
               ))}
             </div>
-          </section>
+          </Card>
           {groups.map((group) => (
             <section
               key={group.title}
@@ -168,7 +171,7 @@ export default async function Page({
             </button>
           </div>
         </form>
-      </main>
+      </PageMain>
     </>
   );
 }

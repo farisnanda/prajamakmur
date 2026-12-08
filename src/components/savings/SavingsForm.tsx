@@ -7,10 +7,13 @@ import {
   type SavingsFormState,
 } from "@/app/simpanan/actions";
 import { MoneyInput } from "@/components/ui/MoneyInput";
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 const initialState: SavingsFormState = {};
-const inputClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
+
 const currentLocalDate = () => {
   const now = new Date();
   const offset = now.getTimezoneOffset() * 60000;
@@ -48,18 +51,16 @@ export function SavingsForm({
   return (
     <form data-financial-transaction action={action} className="space-y-6">
       {state.message && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+        <Alert variant="error" className="rounded-xl border border-red-100 px-4 py-3"
         >
           {state.message}
-        </p>
+        </Alert>
       )}
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Anggota" error={state.errors?.memberId?.[0]}>
-          <select
+          <Select
             name="memberId"
-            className={inputClass}
+            className="mt-2"
             required
             value={memberId}
             onChange={(event) => setMemberId(event.target.value)}
@@ -76,15 +77,15 @@ export function SavingsForm({
                 )
               </option>
             ))}
-          </select>
+          </Select>
         </Field>
         {lockedType ? (
           <input type="hidden" name="savingsType" value={lockedType} />
         ) : (
           <Field label="Jenis Simpanan" error={state.errors?.savingsType?.[0]}>
-            <select
+            <Select
               name="savingsType"
-              className={inputClass}
+              className="mt-2"
               value={type}
               onChange={(e) => {
                 setType(e.target.value as "POKOK" | "WAJIB" | "SUKARELA");
@@ -95,16 +96,16 @@ export function SavingsForm({
               <option value="POKOK">Simpanan Pokok</option>
               <option value="WAJIB">Simpanan Wajib</option>
               <option value="SUKARELA">Simpanan Sukarela</option>
-            </select>
+            </Select>
           </Field>
         )}
         <Field
           label="Jenis Transaksi"
           error={state.errors?.transactionType?.[0]}
         >
-          <select
+          <Select
             name="transactionType"
-            className={inputClass}
+            className="mt-2"
             value={transactionType}
             onChange={(e) => setTransactionType(e.target.value)}
           >
@@ -112,29 +113,29 @@ export function SavingsForm({
             {type === "SUKARELA" && (
               <option value="PENARIKAN">Penarikan</option>
             )}
-          </select>
+          </Select>
         </Field>
         <Field label="Tempat Uang" error={state.errors?.cashChannel?.[0]}>
-          <select name="cashChannel" className={inputClass} defaultValue="BANK">
+          <Select name="cashChannel" className="mt-2" defaultValue="BANK">
             <option value="BANK">Rekening Bank</option>
             <option value="TUNAI">Uang Tunai (Cash)</option>
-          </select>
+          </Select>
         </Field>
         <Field label="Nominal" error={state.errors?.amount?.[0]}>
           <MoneyInput
             key={`${type}-${fixedAmount ?? "free"}`}
             name="amount"
-            className={inputClass}
+            className="mt-2"
             defaultValue={fixedAmount}
             readOnly={fixedAmount !== undefined}
           />
         </Field>
         {type === "WAJIB" && (
           <Field label="Periode Bulan" error={state.errors?.period?.[0]}>
-            <input
+            <Input
               name="period"
               type="month"
-              className={inputClass}
+              className="mt-2"
               defaultValue={currentLocalDate().slice(0, 7)}
               required
             />
@@ -144,10 +145,10 @@ export function SavingsForm({
           label="Tanggal Transaksi"
           error={state.errors?.transactionDate?.[0]}
         >
-          <input
+          <Input
             name="transactionDate"
             type="date"
-            className={inputClass}
+            className="mt-2"
             defaultValue={currentLocalDate().slice(0, 10)}
             required
           />
@@ -198,12 +199,12 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm font-semibold text-slate-700">
+    <Label>
       {label}
       {children}
       {error && (
         <span className="mt-1 block text-xs text-red-600">{error}</span>
       )}
-    </label>
+    </Label>
   );
 }

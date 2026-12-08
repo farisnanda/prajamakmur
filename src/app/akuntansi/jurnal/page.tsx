@@ -9,6 +9,11 @@ import { formatRp } from "@/lib/ledger/format";
 import { REPORT_ROLES } from "@/lib/ledger/roles";
 import { clampPage, dateRange, firstParam, pageWindow, parsePage } from "@/lib/listing";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 const rp = (v: Prisma.Decimal) => (v.isZero() ? "" : formatRp(v));
 const day = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Jakarta" });
@@ -46,65 +51,65 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
   });
 
   const query = { q: search, from, to };
-  const field = "h-11 rounded-xl border px-3 text-sm";
+  
 
   return (
     <>
       <AppSidebar />
       <Topbar user={session.user} title="Jurnal" subtitle="Catatan jurnal otomatis dari seluruh transaksi uang" />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
-        <section className="rounded-card bg-white p-5 shadow-sm sm:p-7">
+      <PageMain>
+        <Card bordered={false}>
           <h3 className="text-lg font-bold">Jurnal Umum</h3>
           <p className="text-sm text-slate-500">Hanya baca. Koreksi dilakukan dengan jurnal balik. 25 jurnal per halaman.</p>
           <form className="mt-5 grid gap-3 sm:grid-cols-4">
-            <input name="q" defaultValue={search} placeholder="Cari referensi / keterangan" className={`${field} sm:col-span-2`} />
-            <input name="from" type="date" defaultValue={from} aria-label="Dari tanggal" className={field} />
-            <input name="to" type="date" defaultValue={to} aria-label="Sampai tanggal" className={field} />
-            <button className="h-11 rounded-xl bg-slate-900 font-bold text-white sm:col-start-4">Terapkan</button>
+            <Input name="q" defaultValue={search} placeholder="Cari referensi / keterangan" size="compact" surface="plain" className="sm:col-span-2" />
+            <Input name="from" type="date" defaultValue={from} aria-label="Dari tanggal" size="compact" surface="plain" />
+            <Input name="to" type="date" defaultValue={to} aria-label="Sampai tanggal" size="compact" surface="plain" />
+            <Button variant="dark" className="sm:col-start-4">Terapkan</Button>
           </form>
 
           <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead>
-                <tr className="border-b text-xs uppercase text-slate-400">
-                  <th className="py-3">Tanggal</th>
-                  <th>Referensi</th>
-                  <th>Keterangan</th>
-                  <th>Akun</th>
-                  <th className="text-right">Debit</th>
-                  <th className="text-right">Kredit</th>
-                  <th>Sumber</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full min-w-[820px] text-left text-sm">
+              <TableHeader>
+                <TableRow className="border-b text-xs uppercase text-slate-400">
+                  <TableHead className="py-3">Tanggal</TableHead>
+                  <TableHead>Referensi</TableHead>
+                  <TableHead>Keterangan</TableHead>
+                  <TableHead>Akun</TableHead>
+                  <TableHead className="text-right">Debit</TableHead>
+                  <TableHead className="text-right">Kredit</TableHead>
+                  <TableHead>Sumber</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {journals.map((j) =>
                   j.details.map((d, i) => (
-                    <tr key={d.id} className={`text-slate-600 ${i === j.details.length - 1 ? "border-b" : ""}`}>
-                      <td className="py-2 align-top">{i === 0 ? day.format(j.transactionDate) : ""}</td>
-                      <td className="align-top font-mono text-xs">{i === 0 ? j.referenceNo : ""}</td>
-                      <td className="align-top">{i === 0 ? j.description : ""}</td>
-                      <td className={d.credit.greaterThan(0) ? "pl-6" : ""}>
+                    <TableRow key={d.id} className={`text-slate-600 ${i === j.details.length - 1 ? "border-b" : ""}`}>
+                      <TableCell className="py-2 align-top">{i === 0 ? day.format(j.transactionDate) : ""}</TableCell>
+                      <TableCell className="align-top font-mono text-xs">{i === 0 ? j.referenceNo : ""}</TableCell>
+                      <TableCell className="align-top">{i === 0 ? j.description : ""}</TableCell>
+                      <TableCell className={d.credit.greaterThan(0) ? "pl-6" : ""}>
                         <span className="font-mono">{d.accountCode}</span> {d.account.name}
-                      </td>
-                      <td className="text-right tabular-nums">{rp(d.debit)}</td>
-                      <td className="text-right tabular-nums">{rp(d.credit)}</td>
-                      <td className="align-top text-xs text-slate-400">{i === 0 ? j.sourceType : ""}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{rp(d.debit)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{rp(d.credit)}</TableCell>
+                      <TableCell className="align-top text-xs text-slate-400">{i === 0 ? j.sourceType : ""}</TableCell>
+                    </TableRow>
                   )),
                 )}
                 {journals.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="py-14 text-center text-slate-400">
+                  <TableRow>
+                    <TableCell colSpan={7} className="py-14 text-center text-slate-400">
                       Belum ada jurnal.
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <Pagination basePath="/akuntansi/jurnal" query={query} page={page} total={total} />
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

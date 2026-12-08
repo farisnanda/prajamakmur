@@ -8,6 +8,11 @@ import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -85,15 +90,15 @@ export default async function Page({
         title="Arus Kas"
         subtitle="Saldo dan pencatatan seluruh rekening kas koperasi"
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         {q.error && (
-          <div role="alert" className="mb-5 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
+          <Alert variant="error" className="mb-5">
             {q.error === "cash"
               ? "Saldo kas tidak mencukupi untuk transaksi ini."
               : q.error === "ledger"
                 ? `Transaksi dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
                 : "Data belum valid. Periksa kembali isian Anda."}
-          </div>
+          </Alert>
         )}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {accounts.map((a) => (
@@ -105,7 +110,7 @@ export default async function Page({
             </div>
           ))}
         </section>
-        <section className="mt-6 rounded-card bg-white p-7 shadow-sm">
+        <Card padding="none" bordered={false} className="mt-6 p-7">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-bold">Riwayat Arus Kas</h3>
@@ -153,53 +158,53 @@ export default async function Page({
               <option value="INFLOW">Kas masuk</option>
               <option value="OUTFLOW">Kas keluar</option>
             </select>
-            <button className="col-start-6 h-11 rounded-xl bg-slate-900 font-bold text-white">
+            <Button variant="dark" className="col-start-6">
               Terapkan
-            </button>
+            </Button>
           </form>
-          <table className="mt-5 w-full text-left text-sm">
-            <thead>
-              <tr className="border-b text-xs uppercase text-slate-400">
-                <th className="py-3">Tanggal</th>
-                <th>Kas</th>
-                <th>Jenis</th>
-                <th>Keterangan</th>
-                <th className="text-right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="mt-5 w-full text-left text-sm">
+            <TableHeader>
+              <TableRow className="border-b text-xs uppercase text-slate-400">
+                <TableHead className="py-3">Tanggal</TableHead>
+                <TableHead>Kas</TableHead>
+                <TableHead>Jenis</TableHead>
+                <TableHead>Keterangan</TableHead>
+                <TableHead className="text-right">Nominal</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {txs.map((t) => (
-                <tr key={t.id} className="border-b">
-                  <td className="py-4">
+                <TableRow key={t.id} className="border-b">
+                  <TableCell className="py-4">
                     {new Intl.DateTimeFormat("id-ID").format(t.transactionDate)}
-                  </td>
-                  <td>{t.account.name}</td>
-                  <td>{t.type === "INFLOW" ? "Masuk" : "Keluar"}</td>
-                  <td>{t.description}</td>
-                  <td
+                  </TableCell>
+                  <TableCell>{t.account.name}</TableCell>
+                  <TableCell>{t.type === "INFLOW" ? "Masuk" : "Keluar"}</TableCell>
+                  <TableCell>{t.description}</TableCell>
+                  <TableCell
                     className={`text-right font-bold ${t.type === "INFLOW" ? "text-emerald-700" : "text-red-700"}`}
                   >
                     {rp(t.amount.toNumber())}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
               {!txs.length && (
-                <tr>
-                  <td colSpan={5} className="py-14 text-center text-slate-400">
+                <TableRow>
+                  <TableCell colSpan={5} className="py-14 text-center text-slate-400">
                     Belum ada transaksi.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           <Pager
             page={page}
             pages={pages}
             base="/akuntansi/arus-kas"
             filters={q}
           />
-        </section>
-      </main>
+        </Card>
+      </PageMain>
     </>
   );
 }

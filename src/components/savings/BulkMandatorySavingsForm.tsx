@@ -7,6 +7,11 @@ import {
   createBulkPrincipalSavings,
   type BulkMandatorySavingsState,
 } from "@/app/simpanan/actions";
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+import { CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 
 type MemberOption = {
   id: string;
@@ -16,8 +21,7 @@ type MemberOption = {
 };
 
 const initialState: BulkMandatorySavingsState = {};
-const inputClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
+
 const currentLocalDate = () => {
   const now = new Date();
   const offset = now.getTimezoneOffset() * 60000;
@@ -107,10 +111,10 @@ export function BulkMandatorySavingsForm({
                 <h3 className="text-xl font-bold text-slate-900">
                   {principal ? "Simpanan Pokok Serentak" : "Simpanan Wajib Bulanan"}
                 </h3>
-                <p className="mt-1 text-sm text-slate-500">
+                <CardDescription>
                   Pilih tanggal transaksi lalu tentukan anggota yang akan
                   dicatat.
-                </p>
+                </CardDescription>
               </div>
               <button
                 type="button"
@@ -125,12 +129,10 @@ export function BulkMandatorySavingsForm({
             <form data-financial-transaction action={formAction}>
               <div className="space-y-6 px-7 py-6">
                 {state.message && (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+                  <Alert variant="error" className="rounded-xl border border-red-100 px-4 py-3"
                   >
                     {state.message}
-                  </p>
+                  </Alert>
                 )}
 
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -139,10 +141,10 @@ export function BulkMandatorySavingsForm({
                       label="Periode Bulan"
                       error={state.errors?.period?.[0]}
                     >
-                      <input
+                      <Input
                         name="period"
                         type="month"
-                        className={inputClass}
+                        className="mt-2"
                         value={period}
                         onChange={(event) => setPeriod(event.target.value)}
                         required
@@ -153,10 +155,10 @@ export function BulkMandatorySavingsForm({
                     label="Tanggal Transaksi"
                     error={state.errors?.transactionDate?.[0]}
                   >
-                    <input
+                    <Input
                       name="transactionDate"
                       type="date"
-                      className={inputClass}
+                      className="mt-2"
                       value={transactionDate}
                       onChange={(event) =>
                         setTransactionDate(event.target.value)
@@ -168,19 +170,19 @@ export function BulkMandatorySavingsForm({
                     label="Tempat Uang"
                     error={state.errors?.cashChannel?.[0]}
                   >
-                    <select
+                    <Select
                       name="cashChannel"
-                      className={inputClass}
+                      className="mt-2"
                       defaultValue="BANK"
                     >
                       <option value="BANK">Rekening Bank</option>
                       <option value="TUNAI">Uang Tunai (Cash)</option>
-                    </select>
+                    </Select>
                   </Field>
                   <Field label="Catatan">
-                    <input
+                    <Input
                       name="note"
-                      className={inputClass}
+                      className="mt-2"
                       placeholder="Opsional, mis. potongan gaji bulan ini"
                     />
                   </Field>
@@ -317,7 +319,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm font-semibold text-slate-700">
+    <Label>
       {label}
       {children}
       {error && (
@@ -325,6 +327,6 @@ function Field({
           {error}
         </span>
       )}
-    </label>
+    </Label>
   );
 }

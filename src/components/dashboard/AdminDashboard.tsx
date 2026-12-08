@@ -13,6 +13,10 @@ import {
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Alert } from "@/components/ui/alert";
+import { Card, CardTitle } from "@/components/ui/card";
 
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -244,7 +248,7 @@ export async function AdminDashboard({
         title="Dashboard Admin"
         subtitle={`Ringkasan koperasi · ${new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(now)}`}
       />
-      <main className="min-h-screen bg-slate-50 px-4 pb-12 pt-24 sm:px-6 lg:ml-[280px] lg:px-10 lg:pt-28">
+      <PageMain>
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           <Stat
             icon={Users}
@@ -321,12 +325,12 @@ export async function AdminDashboard({
           </div>
         </section>
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-8">
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-8">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-base font-semibold text-slate-900 sm:text-lg">
+                <CardTitle>
                   Perkembangan Keuangan 12 Bulan
-                </h3>
+                </CardTitle>
                 <p className="text-sm text-slate-500">
                   Simpanan bersih serta arus kas masuk dan keluar
                 </p>
@@ -336,9 +340,9 @@ export async function AdminDashboard({
               </span>
             </div>
             <TrendChart data={trend} />
-          </div>
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-4">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Pekerjaan Menunggu</h3>
+          </Card>
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-4">
+            <CardTitle>Pekerjaan Menunggu</CardTitle>
             <p className="text-sm text-slate-500">
               Tindakan yang perlu segera diselesaikan
             </p>
@@ -370,15 +374,15 @@ export async function AdminDashboard({
                 </p>
               </div>
             ) : (
-              <div className="mt-5 rounded-2xl bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+              <Alert variant="success" className="mt-5">
                 Semua antrean telah ditangani.
-              </div>
+              </Alert>
             )}
-          </div>
+          </Card>
         </section>
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-5">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Komposisi Simpanan</h3>
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-5">
+            <CardTitle>Komposisi Simpanan</CardTitle>
             <p className="text-sm text-slate-500">
               Saldo bersih per jenis simpanan
             </p>
@@ -400,9 +404,9 @@ export async function AdminDashboard({
                 </div>
               ))}
             </div>
-          </div>
-          <div className="rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7 xl:col-span-7">
-            <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Kondisi Pinjaman</h3>
+          </Card>
+          <Card padding="none" className="p-6 sm:p-7 xl:col-span-7">
+            <CardTitle>Kondisi Pinjaman</CardTitle>
             <p className="text-sm text-slate-500">
               Posisi seluruh proses pinjaman
             </p>
@@ -421,12 +425,12 @@ export async function AdminDashboard({
                 {rp(payments.reduce((n, x) => n + x.amount.toNumber(), 0))}
               </b>
             </div>
-          </div>
+          </Card>
         </section>
-        <section className="mt-6 rounded-card border border-slate-200/70 bg-white p-6 shadow-sm sm:p-7">
+        <Card padding="none" className="mt-6 p-6 sm:p-7">
           <div className="flex justify-between">
             <div>
-              <h3 className="text-base font-semibold text-slate-900 sm:text-lg">Aktivitas Simpanan Terbaru</h3>
+              <CardTitle>Aktivitas Simpanan Terbaru</CardTitle>
               <p className="text-sm text-slate-500">
                 Enam transaksi terakhir yang tercatat
               </p>
@@ -435,30 +439,30 @@ export async function AdminDashboard({
               Lihat semua
             </Link>
           </div>
-          <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
-            <thead>
-              <tr className="border-b text-xs uppercase text-slate-400">
-                <th className="py-3">Anggota</th>
-                <th>Jenis</th>
-                <th>Tanggal</th>
-                <th>Transaksi</th>
-                <th className="text-right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody>
+          <div className="mt-5 overflow-x-auto"><Table className="w-full min-w-[640px] text-left text-sm">
+            <TableHeader>
+              <TableRow className="border-b text-xs uppercase text-slate-400">
+                <TableHead className="py-3">Anggota</TableHead>
+                <TableHead>Jenis</TableHead>
+                <TableHead>Tanggal</TableHead>
+                <TableHead>Transaksi</TableHead>
+                <TableHead className="text-right">Nominal</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {recentSavings.map((x) => (
-                <tr key={x.id} className="border-b border-slate-50">
-                  <td className="py-4">
+                <TableRow key={x.id} className="border-b border-slate-50">
+                  <TableCell className="py-4">
                     <b>{x.member.name}</b>
                     <p className="text-xs text-slate-400">
                       {x.member.memberNumber}
                     </p>
-                  </td>
-                  <td>{x.savingsType}</td>
-                  <td>
+                  </TableCell>
+                  <TableCell>{x.savingsType}</TableCell>
+                  <TableCell>
                     {new Intl.DateTimeFormat("id-ID").format(x.transactionDate)}
-                  </td>
-                  <td>
+                  </TableCell>
+                  <TableCell>
                     <span
                       className={`inline-flex items-center gap-1 font-semibold ${x.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
                     >
@@ -471,16 +475,16 @@ export async function AdminDashboard({
                         ? "Setoran"
                         : "Penarikan"}
                     </span>
-                  </td>
-                  <td className="text-right font-bold">
+                  </TableCell>
+                  <TableCell className="text-right font-bold">
                     {rp(x.amount.toNumber())}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table></div>
-        </section>
-      </main>
+            </TableBody>
+          </Table></div>
+        </Card>
+      </PageMain>
     </>
   );
 }
@@ -496,14 +500,14 @@ function Stat({
   note: string;
 }) {
   return (
-    <div className="rounded-card border border-slate-200/70 bg-white p-5 shadow-sm">
+    <Card padding="compact">
       <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
         <Icon size={21} />
       </div>
       <p className="mt-4 text-xs font-semibold text-slate-500">{label}</p>
       <p className="mt-1 truncate text-xl font-semibold tracking-tight text-slate-900 tabular-nums">{value}</p>
       <p className="mt-1 truncate text-xs text-slate-400">{note}</p>
-    </div>
+    </Card>
   );
 }
 function FinanceSummary({

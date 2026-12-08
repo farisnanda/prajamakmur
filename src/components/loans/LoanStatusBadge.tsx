@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 
 export function LoanStatusBadge({
   status,
@@ -56,9 +57,9 @@ export function LoanStatusBadge({
               <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
                 Alasan Penolakan
               </p>
-              <p className="mt-3 rounded-2xl bg-red-50 p-4 text-sm leading-6 text-red-800">
+              <Alert variant="error" className="mt-3 leading-6">
                 {rejectionNote || "Tidak ada catatan penolakan."}
-              </p>
+              </Alert>
               <div className="mt-5 flex justify-end">
                 <button
                   type="button"

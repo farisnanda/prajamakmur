@@ -6,6 +6,9 @@ import {
   createBulkLoanPayments,
   createLoanInstallmentPayments,
 } from "@/app/pinjaman/pembayaran/actions";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Label } from "@/components/ui/label";
+import { CardDescription } from "@/components/ui/card";
 
 export type BorrowerPaymentRow = {
   id: string;
@@ -66,53 +69,53 @@ export function LoanPaymentsTable({
         </button>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1180px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 text-xs uppercase text-slate-400">
-              <th className="py-4">Peminjam</th>
-              <th>Pinjaman</th>
-              <th>Angsuran/Bulan</th>
-              <th>Sudah Dibayar</th>
-              <th>Sisa Kewajiban</th>
-              <th>Detail</th>
-              <th className="text-right">Catat Pembayaran</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table className="w-full min-w-[1180px] text-left text-sm">
+          <TableHeader>
+            <TableRow className="border-b border-slate-100 text-xs uppercase text-slate-400">
+              <TableHead className="py-4">Peminjam</TableHead>
+              <TableHead>Pinjaman</TableHead>
+              <TableHead>Angsuran/Bulan</TableHead>
+              <TableHead>Sudah Dibayar</TableHead>
+              <TableHead>Sisa Kewajiban</TableHead>
+              <TableHead>Detail</TableHead>
+              <TableHead className="text-right">Catat Pembayaran</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {borrowers.map((borrower) => (
-              <tr
+              <TableRow
                 key={borrower.id}
                 className="border-b border-slate-50 align-top"
               >
-                <td className="py-5">
+                <TableCell className="py-5">
                   <p className="font-bold text-slate-900">{borrower.name}</p>
                   <p className="text-xs text-slate-500">
                     {borrower.memberNumber}
                   </p>
-                </td>
-                <td className="py-5">
+                </TableCell>
+                <TableCell className="py-5">
                   <p className="font-semibold text-slate-800">
                     {borrower.loans.length} pinjaman aktif
                   </p>
                   <p className="max-w-44 text-xs text-slate-400">
                     {borrower.loans.map((loan) => loan.loanNumber).join(", ")}
                   </p>
-                </td>
-                <td className="py-5 font-bold text-blue-700">
+                </TableCell>
+                <TableCell className="py-5 font-bold text-blue-700">
                   {rupiah(borrower.installment)}
-                </td>
-                <td className="py-5">
+                </TableCell>
+                <TableCell className="py-5">
                   <p className="font-bold text-emerald-700">
                     {rupiah(borrower.paid)}
                   </p>
                   <p className="text-xs text-slate-400">
                     {borrower.paymentCount} pembayaran
                   </p>
-                </td>
-                <td className="py-5 font-bold text-amber-700">
+                </TableCell>
+                <TableCell className="py-5 font-bold text-amber-700">
                   {rupiah(borrower.outstanding)}
-                </td>
-                <td className="py-4">
+                </TableCell>
+                <TableCell className="py-4">
                   <button
                     type="button"
                     onClick={() => setDetail(borrower)}
@@ -121,8 +124,8 @@ export function LoanPaymentsTable({
                     <Eye size={15} />
                     Detail
                   </button>
-                </td>
-                <td className="py-4 text-right">
+                </TableCell>
+                <TableCell className="py-4 text-right">
                   <button
                     type="button"
                     onClick={() => setPayment(borrower)}
@@ -131,18 +134,18 @@ export function LoanPaymentsTable({
                     <Banknote size={16} />
                     Bayar Pinjaman
                   </button>
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
             {!borrowers.length && (
-              <tr>
-                <td colSpan={7} className="py-16 text-center text-slate-400">
+              <TableRow>
+                <TableCell colSpan={7} className="py-16 text-center text-slate-400">
                   Belum ada peminjam yang sesuai.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {bulkOpen && (
@@ -392,9 +395,9 @@ function PayLoanModal({
             <h3 className="text-xl font-bold text-slate-900">
               Bayar Pinjaman
             </h3>
-            <p className="mt-1 text-sm text-slate-500">
+            <CardDescription>
               {borrower.name} · {borrower.memberNumber}
-            </p>
+            </CardDescription>
           </div>
           <button
             type="button"
@@ -409,7 +412,7 @@ function PayLoanModal({
           action={createLoanInstallmentPayments}
           className="space-y-5 p-6"
         >
-          <label className="block text-sm font-semibold text-slate-700">
+          <Label>
             Pilih Pinjaman
             <select
               name="loanId"
@@ -428,7 +431,7 @@ function PayLoanModal({
                 </option>
               ))}
             </select>
-          </label>
+          </Label>
           <div>
             <div className="flex items-center justify-between">
               <p className="text-sm font-semibold text-slate-700">
@@ -476,7 +479,7 @@ function PayLoanModal({
               )}
             </div>
           </div>
-          <label className="block text-sm font-semibold text-slate-700">
+          <Label>
             Tanggal Pembayaran
             <input
               name="paymentDate"
@@ -485,15 +488,15 @@ function PayLoanModal({
               required
               className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-slate-900"
             />
-          </label>
-          <label className="block text-sm font-semibold text-slate-700">
+          </Label>
+          <Label>
             Catatan
             <input
               name="note"
               className="mt-2 h-12 w-full rounded-xl border border-slate-200 px-4 text-sm text-slate-900"
               placeholder="Catatan opsional"
             />
-          </label>
+          </Label>
           <div className="flex items-center justify-between border-t border-slate-100 pt-5">
             <p className="text-sm font-bold text-slate-700">
               {selected.length} angsuran · {rupiah(estimatedTotal)}

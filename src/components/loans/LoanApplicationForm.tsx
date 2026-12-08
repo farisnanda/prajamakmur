@@ -7,10 +7,13 @@ import {
   type LoanFormState,
 } from "@/app/pinjaman/actions";
 import { MoneyInput } from "@/components/ui/MoneyInput";
+import { Alert } from "@/components/ui/alert";
+import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 const initialState: LoanFormState = {};
-const inputClass =
-  "mt-2 h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 placeholder:text-slate-400 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+
 const today = () =>
   new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
     .toISOString()
@@ -37,17 +40,15 @@ export function LoanApplicationForm({
   return (
     <form data-financial-transaction action={action} className="space-y-5">
       {state.message && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"
+        <Alert variant="error" className="rounded-xl px-4 py-3"
         >
           {state.message}
-        </p>
+        </Alert>
       )}
       <Field label="Anggota" error={state.errors?.memberId?.[0]}>
-        <select
+        <Select
           name="memberId"
-          className={inputClass}
+          surface="plain" className="mt-2 font-semibold"
           required
           value={memberId}
           onChange={(event) => setMemberId(event.target.value)}
@@ -64,7 +65,7 @@ export function LoanApplicationForm({
               )
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <div className="grid grid-cols-2 gap-4">
         <Field
@@ -74,18 +75,18 @@ export function LoanApplicationForm({
           <MoneyInput
             name="principalAmount"
             max={maximumAmount}
-            className={inputClass}
+            surface="plain" className="mt-2 font-semibold"
             placeholder="Contoh: 10000000"
           />
         </Field>
         <Field label="Tenor (bulan)" error={state.errors?.tenureMonths?.[0]}>
-          <input
+          <Input
             name="tenureMonths"
             type="number"
             min="1"
             max="20"
             defaultValue="12"
-            className={inputClass}
+            surface="plain" className="mt-2 font-semibold"
             required
           />
         </Field>
@@ -93,12 +94,12 @@ export function LoanApplicationForm({
           label="Bunga per tahun (%)"
           error={state.errors?.interestRate?.[0]}
         >
-          <input
+          <Input
             name="interestRate"
             type="number"
             value="10"
             readOnly
-            className={`${inputClass} cursor-not-allowed bg-slate-100 text-slate-600`}
+            surface="plain" className="mt-2 font-semibold cursor-not-allowed bg-slate-100 text-slate-600"
             required
           />
         </Field>
@@ -106,11 +107,11 @@ export function LoanApplicationForm({
           label="Tanggal Pengajuan"
           error={state.errors?.applicationDate?.[0]}
         >
-          <input
+          <Input
             name="applicationDate"
             type="date"
             defaultValue={today()}
-            className={inputClass}
+            surface="plain" className="mt-2 font-semibold"
             required
           />
         </Field>
@@ -124,9 +125,9 @@ export function LoanApplicationForm({
         maksimal 20 bulan. Angsuran dihitung menggunakan bunga anuitas.
       </p>
       <Field label="Tujuan Pinjaman" error={state.errors?.purpose?.[0]}>
-        <input
+        <Input
           name="purpose"
-          className={inputClass}
+          surface="plain" className="mt-2 font-semibold"
           placeholder="Contoh: Renovasi rumah"
           required
         />
@@ -163,12 +164,12 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="block text-sm font-semibold text-slate-700">
+    <Label>
       {label}
       {children}
       {error && (
         <span className="mt-1 block text-xs text-red-600">{error}</span>
       )}
-    </label>
+    </Label>
   );
 }
