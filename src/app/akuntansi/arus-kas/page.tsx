@@ -23,6 +23,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { TableEmpty } from "@/components/shared/TableEmpty";
+import { VoidCell } from "@/components/voiding/VoidCell";
+import { isManualCashRef, loadPendingIds, loadVoidedCashRefs } from "@/lib/voiding/requests";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -77,6 +79,7 @@ export default async function Page({
     where,
     select: {
       id: true,
+      reference: true,
       transactionDate: true,
       type: true,
       amount: true,
@@ -87,6 +90,9 @@ export default async function Page({
     skip: (page - 1) * SIZE,
     take: SIZE,
   });
+  const manualIds = txs.filter((t) => isManualCashRef(t.reference)).map((t) => t.id);
+  const pendingVoid = await loadPendingIds(prisma, "KAS_MANUAL", manualIds);
+  const voidedRefs = await loadVoidedCashRefs(prisma, txs.map((t) => t.reference));
   const options = accounts.map((a) => ({
     id: a.id,
     name: a.name,
@@ -188,6 +194,7 @@ export default async function Page({
                 <TableHead>Jenis</TableHead>
                 <TableHead>Keterangan</TableHead>
                 <TableHead className="text-right">Nominal</TableHead>
+                <TableHead>Pembatalan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -206,10 +213,22 @@ export default async function Page({
                   >
                     {rp(t.amount.toNumber())}
                   </TableCell>
+                  <TableCell>
+                    {isManualCashRef(t.reference) && (
+                      <VoidCell
+                        role={s.user.role}
+                        targetType="KAS_MANUAL"
+                        targetId={t.id}
+                        voided={voidedRefs.has(t.reference)}
+                        pending={pendingVoid.has(t.id)}
+                        summary={`Kas ${t.type === "INFLOW" ? "masuk" : "keluar"} ${rp(t.amount.toNumber())}: ${t.description}`}
+                      />
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
               {!txs.length && (
-                <TableEmpty colSpan={5}>Belum ada transaksi.</TableEmpty>
+                <TableEmpty colSpan={6}>Belum ada transaksi.</TableEmpty>
               )}
             </TableBody>
           </Table>

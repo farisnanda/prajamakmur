@@ -1,3 +1,5 @@
+import { VoidCell } from "@/components/voiding/VoidCell";
+import { loadPendingIds } from "@/lib/voiding/requests";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -84,7 +86,7 @@ export async function SavingsLedger({
     prisma.savingsTransaction.count({ where }),
     prisma.savingsTransaction.groupBy({
       by: ["transactionType"],
-      where: { savingsType: type },
+      where: { savingsType: type, voidedAt: null },
       _sum: { amount: true },
     }),
     prisma.member.findMany({
@@ -110,12 +112,14 @@ export async function SavingsLedger({
       transactionType: true,
       amount: true,
       periodKey: true,
+      voidedAt: true,
       member: { select: { name: true, memberNumber: true } },
     },
     orderBy: { transactionDate: "desc" },
     skip: (page - 1) * SIZE,
     take: SIZE,
   });
+  const pendingVoid = await loadPendingIds(prisma, "SIMPANAN", transactions.map((t) => t.id));
   const deposits =
       totals
         .find((x) => x.transactionType === "SETORAN")
@@ -249,11 +253,12 @@ export async function SavingsLedger({
                   <TableHead>Transaksi</TableHead>
                   <TableHead>Periode</TableHead>
                   <TableHead className="text-right">Nominal</TableHead>
+                  <TableHead>Pembatalan</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {transactions.map((t) => (
-                  <TableRow key={t.id}>
+                  <TableRow key={t.id} className={t.voidedAt ? "text-slate-400 line-through" : undefined}>
                     <TableCell>
                       <b>{t.member.name}</b>
                       <p className="text-xs text-slate-400">
@@ -271,14 +276,24 @@ export async function SavingsLedger({
                         ? "Setoran"
                         : "Penarikan"}
                     </TableCell>
-                    <TableCell>{t.periodKey ?? "-"}</TableCell>
+                    <TableCell>{t.periodKey?.split("~")[0] ?? "-"}</TableCell>
                     <TableCell className="text-right font-bold">
                       {rupiah(t.amount.toNumber())}
+                    </TableCell>
+                    <TableCell className="no-underline">
+                      <VoidCell
+                        role={session.user.role}
+                        targetType="SIMPANAN"
+                        targetId={t.id}
+                        voided={!!t.voidedAt}
+                        pending={pendingVoid.has(t.id)}
+                        summary={`${t.transactionType === "SETORAN" ? "Setoran" : "Penarikan"} ${labels[t.savingsType]} ${rupiah(t.amount.toNumber())} - ${t.member.name}`}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
                 {!transactions.length && (
-                  <TableEmpty colSpan={6}>Belum ada transaksi.</TableEmpty>
+                  <TableEmpty colSpan={7}>Belum ada transaksi.</TableEmpty>
                 )}
               </TableBody>
             </Table>

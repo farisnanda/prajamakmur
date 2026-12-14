@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Ban,
   BookOpen,
   ChevronDown,
   FileCheck2,
@@ -48,6 +49,7 @@ const adminNav: NavSection[] = [
             title: "Verifikasi Penarikan",
             href: "/simpanan/sukarela/penarikan",
           },
+          { title: "Impor Saldo 2025", href: "/simpanan/impor" },
         ],
       },
       {
@@ -59,6 +61,7 @@ const adminNav: NavSection[] = [
           { title: "Tagihan Bulanan", href: "/tagihan" },
         ],
       },
+      { title: "Pembatalan", icon: Ban, href: "/pembatalan" },
     ],
   },
   {

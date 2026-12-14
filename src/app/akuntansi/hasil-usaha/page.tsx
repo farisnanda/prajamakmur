@@ -83,7 +83,7 @@ export default async function Page({
       _sum: { amount: true },
     }),
     prisma.operationalExpense.aggregate({
-      where: { transactionDate: range },
+      where: { transactionDate: range, voidedAt: null },
       _sum: { amount: true },
     }),
     prisma.loan.findMany({

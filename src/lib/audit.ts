@@ -30,6 +30,10 @@ export const AUDIT_ACTIONS = {
   NEWS_CHANGE: "Berita",
   NERACA_EXPORT: "Unduh Neraca (Excel)",
   TAGIHAN_EXPORT: "Unduh tagihan potongan gaji (Excel)",
+  SALDO_IMPORT: "Impor saldo simpanan 2025 (Excel)",
+  VOID_REQUEST: "Ajukan pembatalan transaksi",
+  VOID_APPROVE: "Setujui pembatalan transaksi",
+  VOID_REJECT: "Tolak pembatalan transaksi",
   LEDGER_BACKFILL: "Backfill jurnal buku besar (skrip)",
 } as const;
 

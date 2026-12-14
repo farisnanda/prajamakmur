@@ -60,7 +60,7 @@ export async function AdminDashboard({
   ] = await Promise.all([
     prisma.member.count({ where: { isActive: true } }),
     prisma.savingsTransaction.findMany({
-      where: { transactionDate: { gte: start } },
+      where: { transactionDate: { gte: start }, voidedAt: null },
       select: {
         amount: true,
         transactionType: true,
@@ -93,7 +93,7 @@ export async function AdminDashboard({
       select: { type: true, amount: true, transactionDate: true },
     }),
     prisma.operationalExpense.findMany({
-      where: { transactionDate: { gte: start } },
+      where: { transactionDate: { gte: start }, voidedAt: null },
       select: { amount: true, transactionDate: true },
     }),
     prisma.businessIncome.findMany({
@@ -103,6 +103,7 @@ export async function AdminDashboard({
     prisma.savingsWithdrawalRequest.count({ where: { status: "SUBMITTED" } }),
     prisma.savingsTransaction.findMany({
       take: 6,
+      where: { voidedAt: null },
       orderBy: { transactionDate: "desc" },
       select: {
         id: true,
@@ -115,6 +116,7 @@ export async function AdminDashboard({
     }),
     prisma.savingsTransaction.groupBy({
       by: ["savingsType", "transactionType"],
+      where: { voidedAt: null },
       _sum: { amount: true },
     }),
     prisma.loanPayment.groupBy({

@@ -113,7 +113,7 @@ export async function createSavingsTransaction(
   if (data.transactionType === "PENARIKAN") {
     const totals = await prisma.savingsTransaction.groupBy({
       by: ["transactionType"],
-      where: { memberId: data.memberId, savingsType: "SUKARELA" },
+      where: { memberId: data.memberId, savingsType: "SUKARELA", voidedAt: null },
       _sum: { amount: true },
     });
     const deposits =
@@ -324,6 +324,7 @@ export async function createBulkMandatorySavings(
         memberId: { in: data.memberIds },
         savingsType: "WAJIB",
         periodKey: data.period,
+        voidedAt: null,
       },
       select: { memberId: true },
     }),

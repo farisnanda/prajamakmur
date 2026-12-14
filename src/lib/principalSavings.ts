@@ -9,7 +9,7 @@ export const DEFAULT_PRINCIPAL_AMOUNT = 500_000;
 /** Anggota aktif yang belum punya setoran simpanan pokok. */
 export const missingPrincipalWhere = {
   isActive: true,
-  savings: { none: { savingsType: "POKOK" as const, transactionType: "SETORAN" as const } },
+  savings: { none: { savingsType: "POKOK" as const, transactionType: "SETORAN" as const, voidedAt: null } },
 };
 
 export const AUTO_NOTE = "Simpanan pokok otomatis";
@@ -44,6 +44,7 @@ export async function recordPrincipalSavings(
       memberId: { in: members.map((m) => m.id) },
       savingsType: "POKOK",
       transactionType: "SETORAN",
+      voidedAt: null,
     },
     select: { memberId: true },
   });

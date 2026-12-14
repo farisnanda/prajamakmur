@@ -78,7 +78,12 @@ export async function computeOpening(db: Db, manual: ManualOpening[], now: Date 
       savingsType: keyof SavingsTotals;
       transactionType: "SETORAN" | "PENARIKAN";
       amount: Decimal;
-    }>(db.savingsTransaction, { id: true, receiptNumber: true, savingsType: true, transactionType: true, amount: true }, 1000),
+      voidedAt?: Date | null;
+    }>(
+      db.savingsTransaction,
+      { id: true, receiptNumber: true, savingsType: true, transactionType: true, amount: true, voidedAt: true },
+      1000,
+    ),
   ]);
 
   const refs = new Set(cash.map((c) => c.reference));
@@ -105,6 +110,7 @@ export async function computeOpening(db: Db, manual: ManualOpening[], now: Date 
   const autoSimpanan: SavingsTotals = { POKOK: ZERO, WAJIB: ZERO, SUKARELA: ZERO };
   for (const s of savings) {
     if (!(s.receiptNumber.startsWith("SLD-") || s.receiptNumber.startsWith("WJB-"))) continue;
+    if (s.voidedAt) continue;
     if (refs.has(`KAS-${s.receiptNumber}`)) continue;
     const signed = s.transactionType === "SETORAN" ? dec(s.amount) : dec(s.amount).negated();
     autoSimpanan[s.savingsType] = autoSimpanan[s.savingsType].plus(signed);

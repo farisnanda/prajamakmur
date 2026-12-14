@@ -56,7 +56,11 @@ export default async function DashboardPage({
     const member = await prisma.member.findFirst({
       where: { user: { id: session.user.id } },
       include: {
-        savings: { orderBy: { transactionDate: "desc" }, take: 8 },
+        savings: {
+          where: { voidedAt: null },
+          orderBy: { transactionDate: "desc" },
+          take: 8,
+        },
         loans: {
           where: {
             status: {

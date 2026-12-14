@@ -23,6 +23,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { TableEmpty } from "@/components/shared/TableEmpty";
+import { VoidCell } from "@/components/voiding/VoidCell";
+import { loadPendingIds } from "@/lib/voiding/requests";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -79,7 +81,7 @@ export default async function Page({
       orderBy: { name: "asc" },
     }),
     prisma.operationalExpense.count({ where }),
-    prisma.operationalExpense.aggregate({ where, _sum: { amount: true } }),
+    prisma.operationalExpense.aggregate({ where: { ...where, voidedAt: null }, _sum: { amount: true } }),
   ]);
   const pages = Math.max(1, Math.ceil(count / SIZE));
   const page = Math.min(requested, pages);
@@ -91,12 +93,14 @@ export default async function Page({
       category: true,
       description: true,
       amount: true,
+      voidedAt: true,
       account: { select: { name: true } },
     },
     orderBy: { transactionDate: "desc" },
     skip: (page - 1) * SIZE,
     take: SIZE,
   });
+  const pendingVoid = await loadPendingIds(prisma, "BELANJA", expenses.map((e) => e.id));
   return (
     <>
       <AppSidebar />
@@ -199,11 +203,12 @@ export default async function Page({
                 <TableHead>Sumber Kas</TableHead>
                 <TableHead>Keterangan</TableHead>
                 <TableHead className="text-right">Nominal</TableHead>
+                <TableHead>Pembatalan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {expenses.map((e) => (
-                <TableRow key={e.id}>
+                <TableRow key={e.id} className={e.voidedAt ? "text-slate-400 line-through" : undefined}>
                   <TableCell>
                     {new Intl.DateTimeFormat("id-ID").format(e.transactionDate)}
                   </TableCell>
@@ -213,10 +218,20 @@ export default async function Page({
                   <TableCell className="text-right font-bold">
                     {rp(e.amount.toNumber())}
                   </TableCell>
+                  <TableCell className="no-underline">
+                    <VoidCell
+                      role={s.user.role}
+                      targetType="BELANJA"
+                      targetId={e.id}
+                      voided={!!e.voidedAt}
+                      pending={pendingVoid.has(e.id)}
+                      summary={`Belanja ${labels[e.category]} ${rp(e.amount.toNumber())}: ${e.description}`}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
               {!expenses.length && (
-                <TableEmpty colSpan={5}>
+                <TableEmpty colSpan={6}>
                   Belum ada belanja operasional.
                 </TableEmpty>
               )}

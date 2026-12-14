@@ -10,7 +10,7 @@ export async function loadTagihan(db: PrismaClient, period: string): Promise<Tag
       select: { id: true, memberNumber: true, employeeNumber: true, name: true, employmentStatus: true },
     }),
     db.savingsTransaction.findMany({
-      where: { savingsType: "WAJIB", transactionType: "SETORAN", periodKey: period },
+      where: { savingsType: "WAJIB", transactionType: "SETORAN", periodKey: period, voidedAt: null },
       select: { memberId: true },
     }),
     db.loan.findMany({

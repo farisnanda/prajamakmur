@@ -95,6 +95,7 @@ type SavingRow = {
   transactionDate: Date;
   periodKey: string | null;
   note: string | null;
+  voidedAt?: Date | null;
 };
 type RequestRow = { id: string; requestNumber: string; memberId: string; amount: Decimal; status: string };
 type ExpenseRow = {
@@ -172,6 +173,7 @@ export async function planBackfill(db: Db, opts: { pageSize?: number } = {}): Pr
         transactionDate: true,
         periodKey: true,
         note: true,
+        voidedAt: true,
       },
       pageSize,
     ),
@@ -289,7 +291,7 @@ export async function planBackfill(db: Db, opts: { pageSize?: number } = {}): Pr
     const direct = claim(cashByRef.get(`KAS-${s.receiptNumber}`));
     if (s.receiptNumber.startsWith("SLD-") || s.receiptNumber.startsWith("WJB-")) {
       if (direct) flag("savings", s.id, "simpanan migrasi (SLD-/WJB-) ternyata punya baris kas");
-      else migrated.savings++;
+      else if (!s.voidedAt) migrated.savings++; // simpanan migrasi yang dibatalkan tidak masuk Saldo Awal
       continue;
     }
     if (!s.receiptNumber.startsWith("TRX-")) {
@@ -384,6 +386,7 @@ export async function planBackfill(db: Db, opts: { pageSize?: number } = {}): Pr
   // ---- Kas manual: rows not explained by any flow above ----
   for (const row of cash) {
     if (claimed.has(row.id)) continue;
+    if (row.reference.startsWith("KAS-VOID-")) continue; // kas lawan pembatalan: jurnalnya jurnal pembalik, bukan kas manual
     if (MANUAL_CASH_REF.test(row.reference)) {
       candidates.push(
         manualCashPostInput(
