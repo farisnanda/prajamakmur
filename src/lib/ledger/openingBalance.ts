@@ -1,6 +1,7 @@
 import { Prisma } from "@prisma/client";
 import { readAll } from "./backfill";
 import { LedgerError } from "./errors";
+import { isMigratedPokok } from "./migratedPokok";
 import { assertAccountsActive, createJournal, reverseJournal, type JournalLineInput } from "./post";
 
 /*
@@ -56,7 +57,7 @@ const line = (accountCode: string, amount: Decimal, debitSide: boolean): Journal
 });
 
 export async function computeOpening(db: Db, manual: ManualOpening[], now: Date = new Date()): Promise<OpeningPreview> {
-  const [cash, loans, payments, savings] = await Promise.all([
+  const [cash, loans, payments, savings, savingsJournals] = await Promise.all([
     readAll<{ id: string; reference: string; transactionDate: Date }>(
       db.cashTransaction,
       { id: true, reference: true, transactionDate: true },
@@ -84,7 +85,11 @@ export async function computeOpening(db: Db, manual: ManualOpening[], now: Date 
       { id: true, receiptNumber: true, savingsType: true, transactionType: true, amount: true, voidedAt: true },
       1000,
     ),
+    readAll<{ id: string; sourceId: string | null }>(db.journal, { id: true, sourceId: true }, 1000, {
+      sourceType: "SIMPANAN",
+    }),
   ]);
+  const journaledSavings = new Set(savingsJournals.map((j) => j.sourceId));
 
   const refs = new Set(cash.map((c) => c.reference));
   const oldest = cash.reduce<Date | null>(
@@ -105,13 +110,17 @@ export async function computeOpening(db: Db, manual: ManualOpening[], now: Date 
   }
   const autoPiutang = [...migratedLoans.values()].reduce((s, v) => s.plus(v), ZERO);
 
-  // Migrated savings = SLD-/WJB- receipts with no cash row (planBackfill gives them no journal).
+  // Migrated savings = SLD-/WJB- receipts with no cash row, plus old TRX- pokok that has no journal yet
+  // (planBackfill gives neither a journal).
   // A migrated PENARIKAN (never produced by the app today) reduces the balance, as a real one would.
   const autoSimpanan: SavingsTotals = { POKOK: ZERO, WAJIB: ZERO, SUKARELA: ZERO };
   for (const s of savings) {
-    if (!(s.receiptNumber.startsWith("SLD-") || s.receiptNumber.startsWith("WJB-"))) continue;
-    if (s.voidedAt) continue;
-    if (refs.has(`KAS-${s.receiptNumber}`)) continue;
+    const legacyPokok = isMigratedPokok(s, refs.has(`KAS-${s.receiptNumber}`), journaledSavings.has(s.id));
+    if (!legacyPokok) {
+      if (!(s.receiptNumber.startsWith("SLD-") || s.receiptNumber.startsWith("WJB-"))) continue;
+      if (s.voidedAt) continue;
+      if (refs.has(`KAS-${s.receiptNumber}`)) continue;
+    }
     const signed = s.transactionType === "SETORAN" ? dec(s.amount) : dec(s.amount).negated();
     autoSimpanan[s.savingsType] = autoSimpanan[s.savingsType].plus(signed);
   }

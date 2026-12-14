@@ -313,6 +313,23 @@ describe("planBackfill: simpanan", () => {
     assert.equal(plan.migrated.savings, 2);
   });
 
+  it("old TRX- pokok with cash row and no journal → covered by Saldo Awal (no journal, cash claimed); a journaled one is untouched", async () => {
+    const p1 = saving({ id: "P1", receiptNumber: "TRX-P1", savingsType: "POKOK" });
+    const p2 = saving({ id: "P2", receiptNumber: "TRX-P2", savingsType: "POKOK" });
+    const db = fakeDb({
+      savings: [p1, p2],
+      cash: [
+        cashRow("KAS-TRX-P1", { amount: p1.amount, accountId: "bank" }),
+        cashRow("KAS-TRX-P2", { amount: p2.amount, accountId: "bank" }),
+      ],
+      journals: [{ id: "J1", sourceType: "SIMPANAN", sourceId: "P2" }],
+    });
+    const plan = await planBackfill(db);
+    assert.deepEqual(plan.journals, []);
+    assert.deepEqual(plan.unclassified, []);
+    assert.equal(plan.migrated.savings, 1); // P1 only; P2 already has its journal
+  });
+
   it("TRX- savings with KAS-<receipt> → SIMPANAN journal on that row's account", async () => {
     const s = saving();
     const db = fakeDb({ savings: [s], cash: [cashRow(`KAS-${s.receiptNumber}`, { amount: s.amount, accountId: "tunai" })] });

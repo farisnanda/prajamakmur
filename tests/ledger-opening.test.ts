@@ -131,6 +131,26 @@ describe("computeOpening", () => {
     assert.ok(find(r.lines, "3102")[0].credit.equals(300000));
   });
 
+  it("old TRX- pokok with a cash row but no journal credits 3101; journaled, voided and non-pokok TRX- are ignored", async () => {
+    const pokok = (id: string, over: any = {}) =>
+      sav({ id, receiptNumber: `TRX-${id}`, savingsType: "POKOK", amount: D(500000), ...over });
+    const db = fakeDb({
+      savings: [
+        pokok("A"),
+        pokok("B"),
+        pokok("C", { voidedAt: iso("2026-02-01T00:00:00Z") }),
+        pokok("D"),
+        sav({ id: "E", receiptNumber: "TRX-E", savingsType: "WAJIB", amount: D(300000) }),
+      ],
+      cash: ["A", "B", "C", "E"].map((x) => cash(`KAS-TRX-${x}`, "2026-03-01T00:00:00Z")),
+    });
+    db.journals.push({ id: "J0", sourceType: "SIMPANAN", sourceId: "B", details: [] });
+    const r = await computeOpening(db, []);
+    assert.ok(r.autoSimpanan.POKOK.equals(500000)); // only A: B journaled, C voided, D has no cash row
+    assert.ok(r.autoSimpanan.WAJIB.isZero());
+    assert.ok(find(r.lines, "3101")[0].credit.equals(500000));
+  });
+
   it("migrated withdrawal reduces the balance", async () => {
     const db = fakeDb({ savings: [sav(), sav({ id: "S2", receiptNumber: "SLD-2", transactionType: "PENARIKAN", amount: D(1000000) })] });
     assert.ok((await computeOpening(db, [])).autoSimpanan.SUKARELA.equals(4000000));

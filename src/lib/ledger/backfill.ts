@@ -9,6 +9,7 @@ import {
   savingsEventType,
   savingsPostInput,
 } from "./events";
+import { isMigratedPokok } from "./migratedPokok";
 import { buildLines, postJournal, type PostInput } from "./post";
 
 /*
@@ -109,12 +110,13 @@ type ExpenseRow = {
 };
 
 /** Read a whole table in id-ordered pages (take + cursor) instead of one unbounded findMany. */
-export async function readAll<T extends { id: string }>(model: Db, select: object, pageSize: number): Promise<T[]> {
+export async function readAll<T extends { id: string }>(model: Db, select: object, pageSize: number, where?: object): Promise<T[]> {
   const out: T[] = [];
   let cursor: string | undefined;
   for (;;) {
     const page: T[] = await model.findMany({
       select,
+      ...(where ? { where } : {}),
       orderBy: { id: "asc" },
       take: pageSize,
       ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
@@ -200,6 +202,7 @@ export async function planBackfill(db: Db, opts: { pageSize?: number } = {}): Pr
   ]);
 
   const cashByRef = new Map(cash.map((row) => [row.reference, row]));
+  const existingKeys = new Set(existing.filter((j) => j.sourceId != null).map((j) => keyOf(j.sourceType, j.sourceId!)));
   const claimed = new Set<string>(); // cash row ids explained by a source record
   const candidates: PostInput[] = [];
   const unclassified: Unclassified[] = [];
@@ -296,6 +299,11 @@ export async function planBackfill(db: Db, opts: { pageSize?: number } = {}): Pr
     }
     if (!s.receiptNumber.startsWith("TRX-")) {
       flag("savings", s.id, `awalan nomor bukti simpanan tidak dikenal: ${s.receiptNumber}`);
+      continue;
+    }
+    // Pokok lama (belum berjurnal) tercakup Saldo Awal, bukan jurnal kas baru.
+    if (isMigratedPokok(s, !!direct, existingKeys.has(keyOf("SIMPANAN", s.id)))) {
+      migrated.savings++;
       continue;
     }
     try {
@@ -406,7 +414,6 @@ export async function planBackfill(db: Db, opts: { pageSize?: number } = {}): Pr
   }
 
   // ---- Existing journals: never re-plan, and an unclassified record already journaled needs nothing ----
-  const existingKeys = new Set(existing.filter((j) => j.sourceId != null).map((j) => keyOf(j.sourceType, j.sourceId!)));
   let skippedExisting = 0;
   const pending = candidates.filter((c) => {
     if (!existingKeys.has(keyOf(c.sourceType, c.sourceId))) return true;

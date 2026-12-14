@@ -36,6 +36,7 @@ describe("pembaca mengabaikan transaksi batal", () => {
       cashTransaction: model([]),
       loan: model([]),
       loanPayment: model([]),
+      journal: model([]),
       savingsTransaction: model([
         { id: "s1", receiptNumber: "WJB-1-AAA", savingsType: "WAJIB", transactionType: "SETORAN", amount: new Prisma.Decimal(1000), voidedAt },
       ]),
