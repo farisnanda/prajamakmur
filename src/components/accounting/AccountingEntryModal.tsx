@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import {
   CashFlowForm,
   ExpenseForm,
+  type FundOption,
 } from "@/components/accounting/AccountingForms";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalBody } from "@/components/ui/modal";
@@ -13,9 +14,11 @@ type Account = { id: string; name: string; balance: number };
 export function AccountingEntryModal({
   kind,
   accounts,
+  funds,
 }: {
   kind: "cash" | "expense";
   accounts: Account[];
+  funds?: FundOption[];
 }) {
   const [open, setOpen] = useState(false);
   const title =
@@ -37,7 +40,7 @@ export function AccountingEntryModal({
           {kind === "cash" ? (
             <CashFlowForm accounts={accounts} />
           ) : (
-            <ExpenseForm accounts={accounts} />
+            <ExpenseForm accounts={accounts} funds={funds} />
           )}
         </ModalBody>
       </Modal>

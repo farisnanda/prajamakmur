@@ -9,6 +9,7 @@ import { audit } from "@/lib/audit";
 import { prisma } from "@/lib/prisma";
 import { LedgerError } from "@/lib/ledger/errors";
 import { postExpense, postManualCash } from "@/lib/ledger/events";
+import { ALL_EXPENSE_CATEGORIES, FUNDS, fundBalance, isFundCategory, lockFund } from "@/lib/ledger/funds";
 async function access() {
   const s = await getServerSession(authOptions);
   if (
@@ -20,6 +21,7 @@ async function access() {
     throw new Error("Tidak memiliki akses akuntansi.");
 }
 class InsufficientCash extends Error {}
+class InsufficientFund extends Error {}
 
 export async function createCashTransaction(fd: FormData) {
   await access();
@@ -93,14 +95,7 @@ export async function createOperationalExpense(fd: FormData) {
   const parsedExpense = z
     .object({
       accountId: z.string().min(1),
-      category: z.enum([
-        "KESEJAHTERAAN_MANAJER",
-        "KESEJAHTERAAN_PEGAWAI",
-        "MAKAN_MINUM",
-        "BANTUAN_TRANSPORTASI",
-        "HONORARIUM_NARASUMBER",
-        "HONORARIUM_SIDANG",
-      ]),
+      category: z.enum(ALL_EXPENSE_CATEGORIES),
       amount: z.coerce.number().positive(),
       transactionDate: z.coerce.date(),
       recipient: z.string().trim().optional(),
@@ -115,6 +110,12 @@ export async function createOperationalExpense(fd: FormData) {
   await prisma.$transaction(async (tx) => {
     const a = await tx.cashAccount.findUnique({ where: { id: d.accountId } });
     if (!a) throw new InsufficientCash();
+    // Penjaga dana: saldo dana (dari jurnal) harus cukup. Dibaca di transaksi yang sama dengan posting.
+    if (isFundCategory(d.category)) {
+      await lockFund(tx, FUNDS[d.category].accountCode); // serialkan pembelanjaan dana yang bersamaan
+      const balance = await fundBalance(tx, FUNDS[d.category].accountCode);
+      if (balance.lessThan(new Prisma.Decimal(d.amount))) throw new InsufficientFund();
+    }
     const no = `BO-${Date.now()}-${crypto.randomUUID().slice(0, 5).toUpperCase()}`;
     // Kurangi kas hanya jika saldo cukup, dalam satu pernyataan atomik.
     const moved = await tx.cashAccount.updateMany({
@@ -160,6 +161,8 @@ export async function createOperationalExpense(fd: FormData) {
   } catch (error) {
     if (error instanceof InsufficientCash)
       redirect("/akuntansi/belanja-operasional?error=cash");
+    if (error instanceof InsufficientFund)
+      redirect("/akuntansi/belanja-operasional?error=fund");
     if (error instanceof LedgerError) ledgerCode = error.code;
     else throw error;
   }

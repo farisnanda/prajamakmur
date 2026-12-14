@@ -47,6 +47,11 @@ enum OperationalExpenseCategory {
   BANTUAN_TRANSPORTASI
   HONORARIUM_NARASUMBER
   HONORARIUM_SIDANG
+  DANA_PENDIDIKAN
+  DANA_SOSIAL
+  DANA_KESEJAHTERAAN
+  DANA_MANAJER
+  DANA_PEMBANGUNAN
 }
 model CashAccount {
   id String @id @default(cuid())
