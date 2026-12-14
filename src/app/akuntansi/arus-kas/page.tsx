@@ -24,7 +24,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { TableEmpty } from "@/components/shared/TableEmpty";
 import { VoidCell } from "@/components/voiding/VoidCell";
-import { isManualCashRef, loadPendingIds, loadVoidedCashRefs } from "@/lib/voiding/requests";
+import { loadPendingIds, resolveCashRowTargets } from "@/lib/voiding/requests";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -90,9 +90,14 @@ export default async function Page({
     skip: (page - 1) * SIZE,
     take: SIZE,
   });
-  const manualIds = txs.filter((t) => isManualCashRef(t.reference)).map((t) => t.id);
-  const pendingVoid = await loadPendingIds(prisma, "KAS_MANUAL", manualIds);
-  const voidedRefs = await loadVoidedCashRefs(prisma, txs.map((t) => t.reference));
+  const targets = await resolveCashRowTargets(prisma, txs);
+  const idsOf = (type: "SIMPANAN" | "KAS_MANUAL" | "BELANJA") =>
+    [...targets.values()].flatMap((t) => (t.kind === "void" && t.targetType === type ? [t.targetId] : []));
+  const pendingVoid = new Set([
+    ...(await loadPendingIds(prisma, "SIMPANAN", idsOf("SIMPANAN"))),
+    ...(await loadPendingIds(prisma, "KAS_MANUAL", idsOf("KAS_MANUAL"))),
+    ...(await loadPendingIds(prisma, "BELANJA", idsOf("BELANJA"))),
+  ]);
   const options = accounts.map((a) => ({
     id: a.id,
     name: a.name,
@@ -214,16 +219,22 @@ export default async function Page({
                     {rp(t.amount.toNumber())}
                   </TableCell>
                   <TableCell>
-                    {isManualCashRef(t.reference) && (
-                      <VoidCell
-                        role={s.user.role}
-                        targetType="KAS_MANUAL"
-                        targetId={t.id}
-                        voided={voidedRefs.has(t.reference)}
-                        pending={pendingVoid.has(t.id)}
-                        summary={`Kas ${t.type === "INFLOW" ? "masuk" : "keluar"} ${rp(t.amount.toNumber())}: ${t.description}`}
-                      />
-                    )}
+                    {(() => {
+                      const target = targets.get(t.reference);
+                      if (!target) return null;
+                      if (target.kind === "note")
+                        return <span className="text-xs text-muted-foreground">{target.text}</span>;
+                      return (
+                        <VoidCell
+                          role={s.user.role}
+                          targetType={target.targetType}
+                          targetId={target.targetId}
+                          voided={target.voided}
+                          pending={pendingVoid.has(target.targetId)}
+                          summary={`Kas ${t.type === "INFLOW" ? "masuk" : "keluar"} ${rp(t.amount.toNumber())}: ${t.description}`}
+                        />
+                      );
+                    })()}
                   </TableCell>
                 </TableRow>
               ))}

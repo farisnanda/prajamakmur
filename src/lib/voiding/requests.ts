@@ -115,3 +115,54 @@ export async function loadVoidedCashRefs(db: Db, refs: string[]): Promise<Set<st
 
 /** Referensi kas manual buatan aplikasi (lihat MANUAL_CASH_REF di backfill). */
 export const isManualCashRef = (reference: string) => /^KAS-\d{12,}-[0-9A-F]{5}$/.test(reference);
+
+export type CashRowTarget =
+  | { kind: "void"; targetType: VoidTargetType; targetId: string; voided: boolean }
+  | { kind: "note"; text: string };
+
+/**
+ * Untuk tiap baris Arus Kas: transaksi sumber mana yang dibatalkan lewat tombol di baris itu.
+ * Kas manual, simpanan (KAS-TRX-) dan belanja (KAS-BO-) bisa dibatalkan; jenis lain diberi keterangan.
+ */
+export async function resolveCashRowTargets(
+  db: Db,
+  rows: { id: string; reference: string }[],
+): Promise<Map<string, CashRowTarget>> {
+  const out = new Map<string, CashRowTarget>();
+  const manual = rows.filter((r) => isManualCashRef(r.reference));
+  const savingRefs = rows.filter((r) => r.reference.startsWith("KAS-TRX-")).map((r) => r.reference.slice(4));
+  const expenseRefs = rows.filter((r) => r.reference.startsWith("KAS-BO-")).map((r) => r.reference.slice(4));
+
+  const [voidedManual, savings, expenses]: [Set<string>, { id: string; receiptNumber: string; voidedAt: Date | null }[], { id: string; expenseNumber: string; voidedAt: Date | null }[]] =
+    await Promise.all([
+      loadVoidedCashRefs(db, manual.map((r) => r.reference)),
+      savingRefs.length
+        ? db.savingsTransaction.findMany({ where: { receiptNumber: { in: savingRefs } }, select: { id: true, receiptNumber: true, voidedAt: true } })
+        : [],
+      expenseRefs.length
+        ? db.operationalExpense.findMany({ where: { expenseNumber: { in: expenseRefs } }, select: { id: true, expenseNumber: true, voidedAt: true } })
+        : [],
+    ]);
+  const savingBy = new Map(savings.map((s) => [s.receiptNumber, s]));
+  const expenseBy = new Map(expenses.map((e) => [e.expenseNumber, e]));
+
+  for (const r of rows) {
+    const ref = r.reference;
+    if (isManualCashRef(ref)) {
+      out.set(ref, { kind: "void", targetType: "KAS_MANUAL", targetId: r.id, voided: voidedManual.has(ref) });
+    } else if (ref.startsWith("KAS-TRX-")) {
+      const s = savingBy.get(ref.slice(4));
+      if (s) out.set(ref, { kind: "void", targetType: "SIMPANAN", targetId: s.id, voided: !!s.voidedAt });
+    } else if (ref.startsWith("KAS-BO-")) {
+      const e = expenseBy.get(ref.slice(4));
+      if (e) out.set(ref, { kind: "void", targetType: "BELANJA", targetId: e.id, voided: !!e.voidedAt });
+    } else if (ref.startsWith("KAS-WAJIB-")) {
+      out.set(ref, { kind: "note", text: "Setoran wajib massal: batalkan per anggota di menu Simpanan" });
+    } else if (/^KAS-(POKOK-ANG|BUNGA-ANG|ANG|ANGSURAN|PENCAIRAN)-/.test(ref)) {
+      out.set(ref, { kind: "note", text: "Pinjaman/angsuran: belum bisa dibatalkan" });
+    } else if (ref.startsWith("KAS-VOID-")) {
+      out.set(ref, { kind: "note", text: "Koreksi pembatalan" });
+    }
+  }
+  return out;
+}
