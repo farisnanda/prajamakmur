@@ -1,4 +1,5 @@
 import type { OperationalExpenseCategory } from "@prisma/client";
+import { FUND_CATEGORIES, FUNDS } from "./funds";
 
 export type AccountCategory = "ASET" | "KEWAJIBAN" | "EKUITAS" | "PENDAPATAN" | "BEBAN";
 export type NormalBalance = "DEBIT" | "KREDIT";
@@ -56,6 +57,7 @@ export const DEFAULT_ACCOUNTS: AccountDef[] = [
   a("3104", "Dana Cadangan", "EKUITAS", "KREDIT", "NERACA"),
   a("3105", "SHU Tahun Berjalan", "EKUITAS", "KREDIT", "NERACA"),
   a("3106", "Saldo Awal Modal", "EKUITAS", "KREDIT", "NERACA"),
+  ...FUND_CATEGORIES.map((c) => a(FUNDS[c].accountCode, FUNDS[c].accountName, "EKUITAS", "KREDIT", "NERACA")),
   a("4101", "Pendapatan Jasa / Bunga Pinjaman", "PENDAPATAN", "KREDIT", "PHU"),
   a("4102", "Pendapatan Provisi / Admin Pinjaman", "PENDAPATAN", "KREDIT", "PHU"),
   a("4103", "Pendapatan Denda Keterlambatan", "PENDAPATAN", "KREDIT", "PHU"),
@@ -108,4 +110,6 @@ export const DEFAULT_RULES: PostingRuleDef[] = [
   rule("BELANJA_HONORARIUM_NARASUMBER", "OPERASI", "5201", "KAS"),
   rule("BELANJA_HONORARIUM_SIDANG", "OPERASI", "5201", "KAS"),
   rule("BELANJA_MAKAN_MINUM", "OPERASI", "5102", "KAS"),
+  // Belanja dari dana: mengurangi akun modal dana itu, bukan beban (tidak mengurangi SHU).
+  ...FUND_CATEGORIES.map((c) => rule(`BELANJA_${c}`, "OPERASI", FUNDS[c].accountCode, "KAS")),
 ];

@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
+import { FUND_CATEGORY_LIST } from "@/lib/ledger/funds";
 import { StatCard } from "@/components/shared/StatCard";
 import { TableEmpty } from "@/components/shared/TableEmpty";
 
@@ -83,7 +84,7 @@ export default async function Page({
       _sum: { amount: true },
     }),
     prisma.operationalExpense.aggregate({
-      where: { transactionDate: range },
+      where: { transactionDate: range, voidedAt: null, category: { notIn: FUND_CATEGORY_LIST } },
       _sum: { amount: true },
     }),
     prisma.loan.findMany({

@@ -25,6 +25,8 @@ import { Card, CardTitle } from "@/components/ui/card";
 import { StatCard } from "@/components/shared/StatCard";
 import { DescriptionItem } from "@/components/shared/DescriptionItem";
 import { buttonVariants } from "@/components/ui/button";
+import { VoidCell } from "@/components/voiding/VoidCell";
+import { loadPendingIds } from "@/lib/voiding/requests";
 
 const employmentLabels = {
   PNS: "PNS",
@@ -133,7 +135,7 @@ export default async function MemberDetailPage({
   // --- Simpanan ---
   const net = (type: "POKOK" | "WAJIB" | "SUKARELA") =>
     member.savings
-      .filter((row) => row.savingsType === type)
+      .filter((row) => row.savingsType === type && !row.voidedAt)
       .reduce(
         (sum, row) =>
           sum +
@@ -143,6 +145,8 @@ export default async function MemberDetailPage({
   const principalSavings = net("POKOK");
   const mandatorySavings = net("WAJIB");
   const voluntarySavings = net("SUKARELA");
+  const pendingVoid = await loadPendingIds(prisma, "SIMPANAN", member.savings.map((row) => row.id));
+  const voidCtx = { role: session.user.role, pending: pendingVoid };
   const principalRows = member.savings.filter(
     (row) => row.savingsType === "POKOK",
   );
@@ -559,6 +563,7 @@ export default async function MemberDetailPage({
         ) : (
           <div className="grid gap-6 xl:grid-cols-2">
             <SavingsPanel
+              voidCtx={voidCtx}
               title="Simpanan pokok"
               note="Dibayar sekali saat mendaftar"
               total={principalSavings}
@@ -575,6 +580,7 @@ export default async function MemberDetailPage({
               empty="Simpanan pokok belum dibayar."
             />
             <SavingsPanel
+              voidCtx={voidCtx}
               title="Simpanan wajib"
               note="Dibayar setiap bulan"
               total={mandatorySavings}
@@ -592,6 +598,7 @@ export default async function MemberDetailPage({
             />
             <div className="space-y-6 xl:col-span-2">
               <SavingsPanel
+              voidCtx={voidCtx}
                 title="Simpanan sukarela"
                 note="Setoran dan penarikan, nominal bebas"
                 total={voluntarySavings}
@@ -695,7 +702,9 @@ function SavingsPanel({
   rows,
   footer,
   empty,
+  voidCtx,
 }: {
+  voidCtx: { role: string; pending: Set<string> };
   title: string;
   note: string;
   total: number;
@@ -706,6 +715,7 @@ function SavingsPanel({
     amount: { toNumber(): number };
     transactionDate: Date;
     periodKey: string | null;
+    voidedAt: Date | null;
   }[];
   footer?: React.ReactNode;
   empty: string;
@@ -728,13 +738,14 @@ function SavingsPanel({
                   <TableHead>Periode</TableHead>
                   <TableHead>Bukti</TableHead>
                   <TableHead className="text-right">Jumlah</TableHead>
+                  <TableHead>Pembatalan</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={row.id}>
+                  <TableRow key={row.id} className={row.voidedAt ? "text-slate-400 line-through" : undefined}>
                     <TableCell>{date(row.transactionDate)}</TableCell>
-                    <TableCell>{row.periodKey ?? "-"}</TableCell>
+                    <TableCell>{row.periodKey?.split("~")[0] ?? "-"}</TableCell>
                     <TableCell className="text-xs text-slate-400">
                       {row.receiptNumber}
                     </TableCell>
@@ -743,6 +754,16 @@ function SavingsPanel({
                     >
                       {row.transactionType === "SETORAN" ? "" : "-"}
                       {rupiah(row.amount.toNumber())}
+                    </TableCell>
+                    <TableCell className="no-underline">
+                      <VoidCell
+                        role={voidCtx.role}
+                        targetType="SIMPANAN"
+                        targetId={row.id}
+                        voided={!!row.voidedAt}
+                        pending={voidCtx.pending.has(row.id)}
+                        summary={`${title}: ${row.transactionType === "SETORAN" ? "setoran" : "penarikan"} ${rupiah(row.amount.toNumber())} (${row.receiptNumber})`}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

@@ -8,6 +8,7 @@ import { Topbar } from "@/components/layout/Topbar";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ledgerMessageByCode } from "@/lib/ledger/errors";
+import { EXPENSE_LABELS, FUND_CATEGORIES, FUNDS, isFundCategory } from "@/lib/ledger/funds";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,
@@ -23,6 +24,8 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { TableEmpty } from "@/components/shared/TableEmpty";
+import { VoidCell } from "@/components/voiding/VoidCell";
+import { loadPendingIds } from "@/lib/voiding/requests";
 const SIZE = 25;
 const rp = (v: number) =>
   new Intl.NumberFormat("id-ID", {
@@ -30,14 +33,7 @@ const rp = (v: number) =>
     currency: "IDR",
     maximumFractionDigits: 0,
   }).format(v);
-const labels: { [k: string]: string } = {
-  KESEJAHTERAAN_MANAJER: "Kesejahteraan Manajer",
-  KESEJAHTERAAN_PEGAWAI: "Kesejahteraan Pegawai",
-  MAKAN_MINUM: "Makan Minum",
-  BANTUAN_TRANSPORTASI: "Bantuan Transportasi",
-  HONORARIUM_NARASUMBER: "Honorarium Narasumber",
-  HONORARIUM_SIDANG: "Honorarium Sidang",
-};
+const labels = EXPENSE_LABELS;
 export default async function Page({
   searchParams,
 }: {
@@ -73,14 +69,24 @@ export default async function Page({
       : undefined,
   };
   const requested = Math.max(1, parseInt(q.page ?? "1") || 1);
-  const [accounts, count, total] = await Promise.all([
+  const [accounts, count, total, fundSums] = await Promise.all([
     prisma.cashAccount.findMany({
       select: { id: true, name: true, balance: true },
       orderBy: { name: "asc" },
     }),
     prisma.operationalExpense.count({ where }),
-    prisma.operationalExpense.aggregate({ where, _sum: { amount: true } }),
+    prisma.operationalExpense.aggregate({ where: { ...where, voidedAt: null }, _sum: { amount: true } }),
+    prisma.journalDetail.groupBy({
+      by: ["accountCode"],
+      where: { accountCode: { in: FUND_CATEGORIES.map((c) => FUNDS[c].accountCode) } },
+      _sum: { debit: true, credit: true },
+    }),
   ]);
+  const funds = FUND_CATEGORIES.map((c) => {
+    const row = fundSums.find((r) => r.accountCode === FUNDS[c].accountCode);
+    const bal = (row?._sum.credit?.toNumber() ?? 0) - (row?._sum.debit?.toNumber() ?? 0);
+    return { category: c as string, label: FUNDS[c].label, balance: Math.max(0, bal) };
+  });
   const pages = Math.max(1, Math.ceil(count / SIZE));
   const page = Math.min(requested, pages);
   const expenses = await prisma.operationalExpense.findMany({
@@ -91,12 +97,14 @@ export default async function Page({
       category: true,
       description: true,
       amount: true,
+      voidedAt: true,
       account: { select: { name: true } },
     },
     orderBy: { transactionDate: "desc" },
     skip: (page - 1) * SIZE,
     take: SIZE,
   });
+  const pendingVoid = await loadPendingIds(prisma, "BELANJA", expenses.map((e) => e.id));
   return (
     <>
       <AppSidebar />
@@ -110,7 +118,9 @@ export default async function Page({
           <Alert variant="error" className="mb-5">
             {q.error === "cash"
               ? "Saldo kas tidak mencukupi untuk transaksi ini."
-              : q.error === "ledger"
+              : q.error === "fund"
+                ? "Saldo dana tidak mencukupi. Isi saldo awal dana di Pengaturan > Akuntansi > Saldo Awal, atau kurangi jumlahnya."
+                : q.error === "ledger"
                 ? `Transaksi dibatalkan: ${ledgerMessageByCode(q.code) ?? "jurnal gagal dicatat."}`
                 : "Data belum valid. Periksa kembali isian Anda."}
           </Alert>
@@ -131,6 +141,7 @@ export default async function Page({
             </div>
             <AccountingEntryModal
               kind="expense"
+              funds={funds}
               accounts={accounts.map((a) => ({
                 id: a.id,
                 name: a.name,
@@ -199,24 +210,42 @@ export default async function Page({
                 <TableHead>Sumber Kas</TableHead>
                 <TableHead>Keterangan</TableHead>
                 <TableHead className="text-right">Nominal</TableHead>
+                <TableHead>Pembatalan</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {expenses.map((e) => (
-                <TableRow key={e.id}>
+                <TableRow key={e.id} className={e.voidedAt ? "text-slate-400 line-through" : undefined}>
                   <TableCell>
                     {new Intl.DateTimeFormat("id-ID").format(e.transactionDate)}
                   </TableCell>
-                  <TableCell>{labels[e.category]}</TableCell>
+                  <TableCell>
+                    {labels[e.category]}
+                    {isFundCategory(e.category) && (
+                      <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                        Dana
+                      </span>
+                    )}
+                  </TableCell>
                   <TableCell>{e.account.name}</TableCell>
                   <TableCell>{e.description}</TableCell>
                   <TableCell className="text-right font-bold">
                     {rp(e.amount.toNumber())}
                   </TableCell>
+                  <TableCell className="no-underline">
+                    <VoidCell
+                      role={s.user.role}
+                      targetType="BELANJA"
+                      targetId={e.id}
+                      voided={!!e.voidedAt}
+                      pending={pendingVoid.has(e.id)}
+                      summary={`Belanja ${labels[e.category]} ${rp(e.amount.toNumber())}: ${e.description}`}
+                    />
+                  </TableCell>
                 </TableRow>
               ))}
               {!expenses.length && (
-                <TableEmpty colSpan={5}>
+                <TableEmpty colSpan={6}>
                   Belum ada belanja operasional.
                 </TableEmpty>
               )}

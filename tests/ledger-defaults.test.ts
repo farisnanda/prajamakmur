@@ -7,8 +7,8 @@ import { ensureLedgerSeed, findUnmappedCash, unmappedCashWarning } from "../src/
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 describe("ledger defaults", () => {
-  it("has 28 unique 4-digit accounts including 3106", () => {
-    assert.equal(DEFAULT_ACCOUNTS.length, 28);
+  it("has 33 unique 4-digit accounts including 3106 and the fund accounts", () => {
+    assert.equal(DEFAULT_ACCOUNTS.length, 33);
     const codes = DEFAULT_ACCOUNTS.map((a) => a.code);
     assert.equal(new Set(codes).size, codes.length);
     for (const c of codes) assert.match(c, /^\d{4}$/);
@@ -73,7 +73,7 @@ describe("ensureLedgerSeed", () => {
     const { db, accounts, rules, cash } = fakeDb();
     await ensureLedgerSeed(db);
     await ensureLedgerSeed(db);
-    assert.equal(accounts.size, 28);
+    assert.equal(accounts.size, 33);
     assert.equal(rules.size, DEFAULT_RULES.length);
     assert.equal(cash.get("KAS_UMUM_TUNAI").accountCode, "1101");
     assert.equal(cash.get("KAS_UMUM_BANK").accountCode, "1102");

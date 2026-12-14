@@ -47,6 +47,11 @@ enum OperationalExpenseCategory {
   BANTUAN_TRANSPORTASI
   HONORARIUM_NARASUMBER
   HONORARIUM_SIDANG
+  DANA_PENDIDIKAN
+  DANA_SOSIAL
+  DANA_KESEJAHTERAAN
+  DANA_MANAJER
+  DANA_PEMBANGUNAN
 }
 model CashAccount {
   id String @id @default(cuid())
@@ -86,6 +91,9 @@ model OperationalExpense {
   description String
   note String?
   createdAt DateTime @default(now())
+  voidedAt DateTime?
+  voidedById String?
+  voidRequestId String?
   @@index([transactionDate,category])
   @@map("operational_expenses")
 }
@@ -198,6 +206,36 @@ model LoanPayment {
   @@map("loan_payments")
 }
 
+enum VoidTarget {
+  SIMPANAN
+  KAS_MANUAL
+  BELANJA
+}
+
+enum VoidStatus {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
+model VoidRequest {
+  id            String     @id @default(cuid())
+  targetType    VoidTarget
+  targetId      String
+  reason        String
+  status        VoidStatus @default(MENUNGGU)
+  requestedById String
+  requestedAt   DateTime   @default(now())
+  decidedById   String?
+  decidedAt     DateTime?
+  decisionNote  String?
+  snapshot      Json?
+
+  @@index([status, requestedAt])
+  @@index([targetType, targetId])
+  @@map("void_requests")
+}
+
 model SavingsSetting {
   id                  String   @id @default("default")
   principalAmount     Decimal  @default(500000) @db.Decimal(18, 2)
@@ -222,6 +260,9 @@ model SavingsTransaction {
   createdById     String
   createdBy       User                   @relation(fields: [createdById], references: [id], onDelete: Restrict)
   createdAt       DateTime               @default(now())
+  voidedAt        DateTime?
+  voidedById      String?
+  voidRequestId   String?
 
   @@unique([memberId, savingsType, periodKey])
   @@index([memberId, transactionDate])

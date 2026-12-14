@@ -31,7 +31,7 @@ export default async function Page({
   if (!member) redirect("/dashboard");
   const totals = await prisma.savingsTransaction.groupBy({
     by: ["transactionType"],
-    where: { memberId: member.id, savingsType: "SUKARELA" },
+    where: { memberId: member.id, savingsType: "SUKARELA", voidedAt: null },
     _sum: { amount: true },
   });
   const saldo =
