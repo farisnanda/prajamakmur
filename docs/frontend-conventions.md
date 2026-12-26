@@ -6,7 +6,7 @@ Stack: Next.js 16 (App Router, `basePath=/prajamakmur`), Tailwind v4, shadcn/ui
 Tujuan struktur ini: **merombak tampilan cukup dengan mengubah token atau satu
 komponen**, bukan menyentuh puluhan halaman.
 
-## 1. Design token — `src/app/globals.css`
+## 1. Design token — `src/styles/base/theme.css` + `tokens.css`
 
 Semua warna, radius, bayangan, lebar sidebar, dan font ada di sini.
 
@@ -25,7 +25,7 @@ untuk warna fungsional pakai token (`text-muted-foreground`, `border-border`,
 
 Catatan cascade: aturan dasar (`body`, `h1–h3`, fokus) sengaja **di luar**
 `@layer` agar menang atas utilitas, sama seperti sebelum refactor. CSS
-landing ada di `src/styles/landing.css` (semua di bawah `.landing-page`).
+landing ada di `src/styles/pages/landing.css` (semua di bawah `.landing-page`).
 
 ## 2. Util
 

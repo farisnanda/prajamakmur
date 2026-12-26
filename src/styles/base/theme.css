@@ -1,0 +1,39 @@
+/* ==================================================================
+   Praja Makmur design tokens
+   ------------------------------------------------------------------
+   Satu-satunya tempat warna, radius, bayangan dan font didefinisikan.
+   Untuk merombak tampilan cukup ubah nilai di file ini:
+     1. Palet merek       -> --color-blue-* / --color-slate-50 (@theme)
+     2. Token semantik    -> --primary, --border, --ring, ... (:root)
+     3. Bentuk & bayangan -> --radius-*, --shadow-* (@theme)
+   Komponen di src/components/ui memakai token semantik (bg-primary,
+   text-muted-foreground, ...); halaman memakai palet slate/blue yang
+   nilainya juga berasal dari token di bawah.
+   ================================================================== */
+
+/* ---- Palet merek (mengganti skala bawaan Tailwind) ---- */
+@theme {
+  --color-blue-50: oklch(0.972 0.013 262);
+  --color-blue-100: oklch(0.938 0.028 262);
+  --color-blue-200: oklch(0.882 0.054 262);
+  --color-blue-300: oklch(0.8 0.092 262);
+  --color-blue-400: oklch(0.68 0.14 262);
+  --color-blue-500: oklch(0.585 0.168 262);
+  --color-blue-600: oklch(0.505 0.172 262);
+  --color-blue-700: oklch(0.445 0.156 262);
+  --color-blue-800: oklch(0.375 0.128 263);
+  --color-blue-900: oklch(0.31 0.098 264);
+  --color-blue-950: oklch(0.225 0.07 265);
+
+  /* Kanvas halaman: sedikit lebih dingin dari slate-50 bawaan. */
+  --color-slate-50: oklch(0.977 0.004 260);
+
+  /* Bentuk */
+  --radius-card: 1.25rem;
+
+  /* Bayangan berlapis yang lembut */
+  --shadow-sm: 0 1px 2px oklch(0.25 0.03 262 / 0.04),
+    0 1px 3px oklch(0.25 0.03 262 / 0.04);
+  --shadow-md: 0 2px 4px oklch(0.25 0.03 262 / 0.04),
+    0 8px 24px -6px oklch(0.25 0.03 262 / 0.1);
+}

@@ -1,0 +1,14 @@
+/*
+ * Pintu masuk CSS tunggal (diimpor sekali di src/app/layout.tsx).
+ *   base/theme.css      palet merek, radius, bayangan  (ubah di sini untuk merombak tampilan)
+ *   base/tokens.css     token semantik shadcn/ui
+ *   base/base.css       gaya dasar elemen (body, heading, fokus)
+ *   base/utilities.css  utilitas kecil (skeleton, kunci scroll, reduced-motion)
+ *   pages/landing.css   gaya khusus halaman landing
+ */
+@import "tailwindcss";
+@import "./base/theme.css";
+@import "./base/tokens.css";
+@import "./base/base.css";
+@import "./base/utilities.css";
+@import "./pages/landing.css";
