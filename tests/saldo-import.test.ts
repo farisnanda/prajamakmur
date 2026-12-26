@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import ExcelJS from "exceljs";
-import { parseSaldoWorkbook } from "../src/lib/saldoImport/parse";
+import { parseSaldoWorkbook } from "../src/server/saldoImport/parse";
 import {
   CUTOFF,
   IMPORT_DATE,
   planSaldoImport,
   summarizePlan,
   type MemberRef,
-} from "../src/lib/saldoImport/compute";
-import { loadBalances, writePlan } from "../src/lib/saldoImport/db";
+} from "../src/server/saldoImport/compute";
+import { loadBalances, writePlan } from "../src/server/saldoImport/db";
 
 const HEADER = ["Nama", "NIP", "JUMLAH SIMPANANWAJIB  S/D DESEMBER 2025", "SIMPANAN SUKARELA S/D 2025"];
 
@@ -25,17 +25,17 @@ describe("parseSaldoWorkbook", () => {
   it("membaca baris valid dengan NIP utuh sebagai teks", async () => {
     const r = await parseSaldoWorkbook(
       await book([
-        ["ADITIYA", "198504122012121004", 17_500_000, 0],
-        ["AHMAD", "198001032005011011", 20_600_000, 35_350],
+        ["ADITIYA", "199001010000000001", 17_500_000, 0],
+        ["AHMAD", "199001010000000002", 20_600_000, 35_350],
       ]),
     );
     assert.deepEqual(r.errors, []);
     assert.equal(r.rows.length, 2);
-    assert.deepEqual(r.rows[1], { line: 3, name: "AHMAD", nip: "198001032005011011", wajib: 20_600_000, sukarela: 35_350 });
+    assert.deepEqual(r.rows[1], { line: 3, name: "AHMAD", nip: "199001010000000002", wajib: 20_600_000, sukarela: 35_350 });
   });
 
   it("menolak NIP bertipe angka", async () => {
-    const r = await parseSaldoWorkbook(await book([["A", 198504122012121004, 1, 0]]));
+    const r = await parseSaldoWorkbook(await book([["A", 199001010000000001, 1, 0]]));
     assert.equal(r.rows.length, 0);
     assert.match(r.errors[0], /NIP/);
     assert.match(r.errors[0], /2/);

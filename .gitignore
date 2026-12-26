@@ -107,3 +107,23 @@ next-env.d.ts
 /data/skills/
 /graphify-out/
 /.superpowers/
+/.codewhale/
+/.cursor/
+/.factory/
+/.gemini/
+/.kilocode/
+/.opencode/
+/.warp/
+# .github hanya berisi salinan skill agen; workflow CI (bila ada nanti) ditaruh di .github/workflows
+/.github/prompts/
+
+# lokal Claude Code
+/.claude/worktrees/
+/.claude/settings.local.json
+
+# data nyata koperasi: jangan pernah masuk repo
+*.xlsx
+*.xls
+*.dump
+*.bak
+/backups/

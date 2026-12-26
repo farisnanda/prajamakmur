@@ -1,7 +1,7 @@
 # Import Saldo Simpanan 31 Des 2025 (Design, short)
 
 ## Intent
-Excel `simpanan_2025_dengan_NIP.xlsx` memuat saldo simpanan wajib dan sukarela tiap anggota per 31 Des 2025 (137 baris, total wajib Rp1.449.750.000, sukarela Rp54.167.564). Aplikasi sudah punya simpanan pokok dan data 2026. Menu import memasukkan saldo itu tanpa menghitung dobel.
+Excel `simpanan_2025_dengan_NIP.xlsx` memuat saldo simpanan wajib dan sukarela tiap anggota per 31 Des 2025. Aplikasi sudah punya simpanan pokok dan data 2026. Menu import memasukkan saldo itu tanpa menghitung dobel.
 
 ## Goals
 - Menu upload Excel -> pratinjau per anggota -> konfirmasi -> simpan.
