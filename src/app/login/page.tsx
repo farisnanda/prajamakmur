@@ -3,9 +3,9 @@ import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 import { landingData, mediaUrl } from "@/lib/landing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 
 import type { Metadata } from "next";
 

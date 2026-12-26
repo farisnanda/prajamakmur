@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { OperationalExpenseCategory, Prisma } from "@prisma/client";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { expenseEventType, postExpense, postManualCash } from "../src/lib/ledger/events";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { expenseEventType, postExpense, postManualCash } from "../src/server/ledger/events";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D = (n: number | string) => new Prisma.Decimal(n);

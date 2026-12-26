@@ -5,10 +5,10 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { prepareImage } from "@/lib/imageUpload";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { prepareImage } from "@/server/imageUpload";
+import { prisma } from "@/server/prisma";
 async function admin() {
   const s = await getServerSession(authOptions);
   if (!s || !["SUPER_ADMIN", "ADMIN_KOPERASI"].includes(s.user.role))

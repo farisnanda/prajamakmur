@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 import { mediaUrl } from "@/lib/landing";
 export default async function Page({
   params,

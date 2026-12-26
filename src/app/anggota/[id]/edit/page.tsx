@@ -6,8 +6,8 @@ import { updateMember } from "@/app/anggota/actions";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { MemberForm } from "@/components/members/MemberForm";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import { CardDescription } from "@/components/ui/card";
 

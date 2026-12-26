@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { reverseJournal } from "@/lib/ledger/post";
+import { reverseJournal } from "@/server/ledger/post";
 import { checkEligibility } from "./policy";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type { PrismaClient } from "@prisma/client";
-import { cashChannelCode, type CashChannel } from "@/lib/cashAccounts";
-import { postSavingsTransaction } from "@/lib/ledger/events";
+import { cashChannelCode, type CashChannel } from "@/server/cashAccounts";
+import { postSavingsTransaction } from "@/server/ledger/events";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 

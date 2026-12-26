@@ -6,7 +6,7 @@ import { createNews, deleteNews } from "./actions";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
 import {
@@ -16,7 +16,7 @@ import {
   pageWindow,
   parsePage,
 } from "@/lib/listing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 import { mediaUrl } from "@/lib/landing";
 import { PageMain } from "@/components/shared/PageMain";
 import { Alert } from "@/components/ui/alert";

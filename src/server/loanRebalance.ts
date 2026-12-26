@@ -1,8 +1,8 @@
 import { Prisma } from "@prisma/client";
 import type { PrismaClient } from "@prisma/client";
 import { allocatePayment } from "@/lib/annuity";
-import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
-import { postCorrection } from "@/lib/ledger/post";
+import { KAS_UMUM_BANK } from "@/server/cashAccounts";
+import { postCorrection } from "@/server/ledger/post";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 

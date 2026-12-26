@@ -5,7 +5,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 import {
   clampPage,
   dateRange,
@@ -13,7 +13,7 @@ import {
   pageWindow,
   parsePage,
 } from "@/lib/listing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,
@@ -24,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardTitle } from "@/components/ui/card";
-import { FUND_CATEGORY_LIST } from "@/lib/ledger/funds";
+import { FUND_CATEGORY_LIST } from "@/server/ledger/funds";
 import { StatCard } from "@/components/shared/StatCard";
 import { TableEmpty } from "@/components/shared/TableEmpty";
 

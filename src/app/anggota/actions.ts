@@ -6,12 +6,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { nextMemberNumber } from "@/lib/memberNumber";
-import { ledgerMessage } from "@/lib/ledger/post";
-import { recordPrincipalSavings } from "@/lib/principalSavings";
-import { audit } from "@/lib/audit";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { nextMemberNumber } from "@/server/memberNumber";
+import { ledgerMessage } from "@/server/ledger/post";
+import { recordPrincipalSavings } from "@/server/principalSavings";
+import { audit } from "@/server/audit";
+import { prisma } from "@/server/prisma";
 
 const allowedRoles = new Set(["SUPER_ADMIN", "ADMIN_KOPERASI", "PENGURUS"]);
 

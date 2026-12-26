@@ -2,8 +2,8 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import type { PostingRuleDef } from "../src/lib/ledger/defaults";
-import { applyBackfill, planBackfill } from "../src/lib/ledger/backfill";
+import type { PostingRuleDef } from "../src/server/ledger/defaults";
+import { applyBackfill, planBackfill } from "../src/server/ledger/backfill";
 import {
   BATCH_SIZE,
   USAGE,
@@ -14,9 +14,9 @@ import {
   formatReport,
   parseArgs,
   writeRefusals,
-} from "../src/lib/ledger/backfillCli";
-import { LedgerError } from "../src/lib/ledger/errors";
-import { openingState } from "../src/lib/ledger/openingBalance";
+} from "../src/server/ledger/backfillCli";
+import { LedgerError } from "../src/server/ledger/errors";
+import { openingState } from "../src/server/ledger/openingBalance";
 
 /*
  * Backfill jurnal buku besar dari transaksi lama.

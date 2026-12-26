@@ -1,8 +1,8 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { buildSaldoTemplate } from "@/lib/saldoImport/template";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
+import { buildSaldoTemplate } from "@/server/saldoImport/template";
 
 const allowedRoles = new Set(["SUPER_ADMIN", "ADMIN_KOPERASI", "BENDAHARA"]);
 

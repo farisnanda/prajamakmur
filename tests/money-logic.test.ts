@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
 import { clampPage, dateRange, PAGE_SIZE, pageWindow, parsePage } from "../src/lib/listing";
-import { nextMemberNumbers } from "../src/lib/memberNumber";
-import { planRebalance } from "../src/lib/loanRebalance";
-import { recordPrincipalSavings } from "../src/lib/principalSavings";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
+import { nextMemberNumbers } from "../src/server/memberNumber";
+import { planRebalance } from "../src/server/loanRebalance";
+import { recordPrincipalSavings } from "../src/server/principalSavings";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 

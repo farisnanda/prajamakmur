@@ -1,13 +1,13 @@
 import { getServerSession } from "next-auth";
 import type { NextRequest } from "next/server";
-import { audit } from "@/lib/audit";
-import { authOptions } from "@/lib/auth";
-import { handleNeracaExport } from "@/lib/ledger/exportNeraca";
-import { jakartaDayEnd, todayJakarta } from "@/lib/ledger/period";
-import { loadBalanceSheet } from "@/lib/ledger/reports";
-import { REPORT_ROLES } from "@/lib/ledger/roles";
-import { logError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
+import { audit } from "@/server/audit";
+import { authOptions } from "@/server/auth";
+import { handleNeracaExport } from "@/server/ledger/exportNeraca";
+import { jakartaDayEnd, todayJakarta } from "@/server/ledger/period";
+import { loadBalanceSheet } from "@/server/ledger/reports";
+import { REPORT_ROLES } from "@/server/ledger/roles";
+import { logError } from "@/server/logger";
+import { prisma } from "@/server/prisma";
 
 // The app has no per-tenant name setting; the UI uses this fixed name.
 const KOPERASI_NAME = "Koperasi Praja Makmur";

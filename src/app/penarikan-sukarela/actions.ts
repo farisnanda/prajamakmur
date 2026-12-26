@@ -4,8 +4,8 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 export async function requestVoluntaryWithdrawal(formData: FormData) {
   const session = await getServerSession(authOptions);
   if (!session || session.user.role !== "ANGGOTA")

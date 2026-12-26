@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { OperationalExpenseCategory } from "@prisma/client";
-import { DEFAULT_ACCOUNTS, DEFAULT_CASH_MAP, DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { ensureLedgerSeed, findUnmappedCash, unmappedCashWarning } from "../src/lib/ledger/seed";
+import { DEFAULT_ACCOUNTS, DEFAULT_CASH_MAP, DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { ensureLedgerSeed, findUnmappedCash, unmappedCashWarning } from "../src/server/ledger/seed";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 

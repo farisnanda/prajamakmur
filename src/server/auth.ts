@@ -2,8 +2,8 @@ import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { z } from "zod";
-import { assertLoginAllowed, clientIp, recordLoginAttempt } from "@/lib/loginLimiter";
-import { prisma } from "@/lib/prisma";
+import { assertLoginAllowed, clientIp, recordLoginAttempt } from "@/server/loginLimiter";
+import { prisma } from "@/server/prisma";
 
 const credentialsSchema = z.object({
   // NIP/NI anggota, atau email (Super Admin dan akun lama).

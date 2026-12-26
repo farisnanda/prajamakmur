@@ -4,10 +4,10 @@ import path from "path";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { prepareImage } from "@/lib/imageUpload";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { prepareImage } from "@/server/imageUpload";
+import { prisma } from "@/server/prisma";
 import { landingDefaults } from "@/lib/landing";
 export async function updateLanding(formData: FormData) {
   const s = await getServerSession(authOptions);

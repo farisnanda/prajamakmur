@@ -7,7 +7,7 @@ import { SaldoImportForm } from "@/components/savings/SaldoImportForm";
 import { Download } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 
 export const metadata = { title: "Impor Saldo Simpanan 2025" };
 

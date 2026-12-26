@@ -4,15 +4,15 @@ import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { LedgerError, ledgerMessageByCode } from "@/lib/ledger/errors";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
+import { LedgerError, ledgerMessageByCode } from "@/server/ledger/errors";
 import {
   computeOpening,
   openingState,
   parseManualInputs,
   type OpeningPreview,
-} from "@/lib/ledger/openingBalance";
+} from "@/server/ledger/openingBalance";
 import { postOpeningAction, voidOpeningAction } from "./actions";
 import { PageMain } from "@/components/shared/PageMain";
 import {

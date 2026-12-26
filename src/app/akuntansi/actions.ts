@@ -4,12 +4,12 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { prisma } from "@/lib/prisma";
-import { LedgerError } from "@/lib/ledger/errors";
-import { postExpense, postManualCash } from "@/lib/ledger/events";
-import { ALL_EXPENSE_CATEGORIES, FUNDS, fundBalance, isFundCategory, lockFund } from "@/lib/ledger/funds";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { prisma } from "@/server/prisma";
+import { LedgerError } from "@/server/ledger/errors";
+import { postExpense, postManualCash } from "@/server/ledger/events";
+import { ALL_EXPENSE_CATEGORIES, FUNDS, fundBalance, isFundCategory, lockFund } from "@/server/ledger/funds";
 async function access() {
   const s = await getServerSession(authOptions);
   if (

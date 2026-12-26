@@ -5,13 +5,13 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 import { allocatePayment } from "@/lib/annuity";
-import { KAS_UMUM_BANK } from "@/lib/cashAccounts";
-import { audit } from "@/lib/audit";
-import { prisma } from "@/lib/prisma";
-import { LedgerError } from "@/lib/ledger/errors";
-import { postLoanPayment } from "@/lib/ledger/events";
+import { KAS_UMUM_BANK } from "@/server/cashAccounts";
+import { audit } from "@/server/audit";
+import { prisma } from "@/server/prisma";
+import { LedgerError } from "@/server/ledger/errors";
+import { postLoanPayment } from "@/server/ledger/events";
 
 function ledgerRedirectUrl(error: LedgerError) {
   return `/pinjaman/pembayaran?error=ledger&code=${encodeURIComponent(error.code)}`;

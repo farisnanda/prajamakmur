@@ -7,9 +7,9 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { MemberForm } from "@/components/members/MemberForm";
 import { MemberImport } from "@/components/members/MemberImport";
-import { authOptions } from "@/lib/auth";
-import { nextMemberNumber } from "@/lib/memberNumber";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { nextMemberNumber } from "@/server/memberNumber";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import { Card, CardDescription } from "@/components/ui/card";
 

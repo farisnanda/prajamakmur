@@ -1,8 +1,8 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import { DEFAULT_ACCOUNTS, DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { ensureLedgerSeed, findUnmappedCash, unmappedCashWarning } from "../src/lib/ledger/seed";
+import { DEFAULT_ACCOUNTS, DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { ensureLedgerSeed, findUnmappedCash, unmappedCashWarning } from "../src/server/ledger/seed";
 
 // Idempotent: run after `prisma migrate deploy`; adds missing accounts/rules/cash mapping only.
 async function main() {

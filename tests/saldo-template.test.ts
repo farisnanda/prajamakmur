@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import ExcelJS from "exceljs";
-import { parseSaldoWorkbook } from "../src/lib/saldoImport/parse";
-import { buildSaldoTemplate } from "../src/lib/saldoImport/template";
+import { parseSaldoWorkbook } from "../src/server/saldoImport/parse";
+import { buildSaldoTemplate } from "../src/server/saldoImport/template";
 
 describe("template impor saldo", () => {
   it("berisi anggota, NIP bertipe teks, dan dapat dibaca parser setelah diisi", async () => {

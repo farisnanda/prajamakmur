@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { createRequest, decideRequest } from "../src/lib/voiding/requests";
+import { createRequest, decideRequest } from "../src/server/voiding/requests";
 import { makeDb, type Row } from "./helpers/fakeDb";
 
 const BEND = { id: "u-bend", role: "BENDAHARA" };

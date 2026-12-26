@@ -11,8 +11,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 import { AdminDashboard } from "@/components/dashboard/AdminDashboard";
 import { PageMain } from "@/components/shared/PageMain";
 import {

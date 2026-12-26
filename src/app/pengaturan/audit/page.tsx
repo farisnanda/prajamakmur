@@ -5,8 +5,8 @@ import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
 import { ListFilters } from "@/components/shared/ListFilters";
 import { Pagination } from "@/components/shared/Pagination";
-import { AUDIT_ACTIONS } from "@/lib/audit";
-import { authOptions } from "@/lib/auth";
+import { AUDIT_ACTIONS } from "@/server/audit";
+import { authOptions } from "@/server/auth";
 import {
   clampPage,
   dateRange,
@@ -14,7 +14,7 @@ import {
   pageWindow,
   parsePage,
 } from "@/lib/listing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,

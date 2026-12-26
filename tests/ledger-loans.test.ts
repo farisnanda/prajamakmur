@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { ledgerMessageByCode } from "../src/lib/ledger/errors";
-import { postLoanPayment } from "../src/lib/ledger/events";
-import { applyJournalForRebalance, rebalanceCorrection, type RebalanceChange } from "../src/lib/loanRebalance";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { ledgerMessageByCode } from "../src/server/ledger/errors";
+import { postLoanPayment } from "../src/server/ledger/events";
+import { applyJournalForRebalance, rebalanceCorrection, type RebalanceChange } from "../src/server/loanRebalance";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D = (n: number | string) => new Prisma.Decimal(n);

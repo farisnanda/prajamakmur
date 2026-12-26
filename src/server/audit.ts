@@ -1,8 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { logError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { logError } from "@/server/logger";
+import { prisma } from "@/server/prisma";
 
 /** Nama aksi yang tercatat, dan label untuk layar Jejak Audit. */
 export const AUDIT_ACTIONS = {

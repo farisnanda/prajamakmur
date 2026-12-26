@@ -1,14 +1,14 @@
 import { getServerSession } from "next-auth";
-import { ledgerMessageByCode } from "@/lib/ledger/errors";
+import { ledgerMessageByCode } from "@/server/ledger/errors";
 import { redirect } from "next/navigation";
 import { Info } from "lucide-react";
 import { rebalanceLoans } from "./actions";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
-import { authOptions } from "@/lib/auth";
-import { planRebalance } from "@/lib/loanRebalance";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { planRebalance } from "@/server/loanRebalance";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,

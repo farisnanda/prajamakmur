@@ -2,6 +2,28 @@
 
 Project koperasi digital berbasis Next.js 16, React 19, Prisma, dan PostgreSQL.
 
+## Struktur folder
+
+```
+src/
+  app/          FRONTEND (rute/halaman Next.js). actions.ts = server action milik halaman itu
+  components/   FRONTEND (UI): ui/ (shadcn), layout/, accounting/, savings/, loans/, members/ ...
+  lib/          Helper netral yang aman dipakai UI: utils (cn), annuity, listing, landing, passwordPolicy
+  styles/       CSS: index.css (pintu masuk), base/ (theme, tokens, base, utilities), pages/landing.css
+  server/       BACKEND (logika bisnis, tidak berisi UI)
+    prisma.ts, auth.ts, audit.ts, logger.ts, loginLimiter.ts   infrastruktur
+    ledger/     buku besar: jurnal, aturan posting, saldo awal, laporan, backfill
+    voiding/    pembatalan transaksi + persetujuan
+    saldoImport/ impor saldo simpanan 2025
+    tagihan/    tagihan bulanan
+    api/        REST API v1 (http.ts pembungkus + openapi.ts)
+    cashAccounts.ts, principalSavings.ts, loanRebalance.ts, memberNumber.ts, imageUpload.ts
+  proxy.ts      penjaga rute (login/peran)
+prisma/         skema + migrasi    scripts/  skrip CLI    tests/  tes    docs/  dokumentasi
+```
+
+Aturan: `components/` tidak boleh berisi query database; query dan aturan bisnis ada di `server/`.
+
 ## Fitur yang sudah ada
 
 - Login dan proteksi halaman

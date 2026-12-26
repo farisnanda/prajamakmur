@@ -1,7 +1,7 @@
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 import { SignOutLink } from "@/components/auth/SignOutLink";
 import { Card } from "@/components/ui/card";
 import type { Metadata } from "next";

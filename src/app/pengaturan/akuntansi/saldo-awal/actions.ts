@@ -3,11 +3,11 @@
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { prisma } from "@/lib/prisma";
-import { LedgerError } from "@/lib/ledger/errors";
-import { computeOpening, openingState, parseManualInputs, postOpening, voidOpening } from "@/lib/ledger/openingBalance";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { prisma } from "@/server/prisma";
+import { LedgerError } from "@/server/ledger/errors";
+import { computeOpening, openingState, parseManualInputs, postOpening, voidOpening } from "@/server/ledger/openingBalance";
 
 const BASE = "/pengaturan/akuntansi/saldo-awal";
 const EDIT_ROLES = ["SUPER_ADMIN", "BENDAHARA"];

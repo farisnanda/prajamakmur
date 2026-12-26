@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { OperationalExpenseCategory, Prisma } from "@prisma/client";
-import { DEFAULT_ACCOUNTS, DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { FUNDS, FUND_CATEGORIES, fundBalance, isFundCategory } from "../src/lib/ledger/funds";
+import { DEFAULT_ACCOUNTS, DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { FUNDS, FUND_CATEGORIES, fundBalance, isFundCategory } from "../src/server/ledger/funds";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D = (n: number | string) => new Prisma.Decimal(n);

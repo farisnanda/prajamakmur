@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { computeOpening } from "../src/lib/ledger/openingBalance";
-import { loadTagihan } from "../src/lib/tagihan/load";
+import { computeOpening } from "../src/server/ledger/openingBalance";
+import { loadTagihan } from "../src/server/tagihan/load";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -57,8 +57,8 @@ describe("semua query simpanan/belanja menyaring voidedAt", () => {
     "src/app/penarikan-sukarela/page.tsx",
     "src/app/simpanan/actions.ts",
     "src/components/dashboard/AdminDashboard.tsx",
-    "src/lib/principalSavings.ts",
-    "src/lib/tagihan/load.ts",
+    "src/server/principalSavings.ts",
+    "src/server/tagihan/load.ts",
     "src/app/akuntansi/hasil-usaha/page.tsx",
     "src/components/savings/SavingsLedger.tsx",
     "src/app/akuntansi/belanja-operasional/page.tsx",
@@ -86,7 +86,7 @@ describe("semua query simpanan/belanja menyaring voidedAt", () => {
   }
 
   it("principalSavings dan pembaca tagihan memakai voidedAt: null", () => {
-    assert.match(readFileSync("src/lib/principalSavings.ts", "utf8"), /voidedAt: null/);
-    assert.match(readFileSync("src/lib/tagihan/load.ts", "utf8"), /voidedAt: null/);
+    assert.match(readFileSync("src/server/principalSavings.ts", "utf8"), /voidedAt: null/);
+    assert.match(readFileSync("src/server/tagihan/load.ts", "utf8"), /voidedAt: null/);
   });
 });

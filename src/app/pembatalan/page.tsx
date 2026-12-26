@@ -7,9 +7,9 @@ import { DecideVoidForm } from "@/components/voiding/DecideVoidForm";
 import { VoidBadge } from "@/components/voiding/VoidBadge";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import { canDecide, canRequest } from "@/lib/voiding/policy";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
+import { canDecide, canRequest } from "@/server/voiding/policy";
 
 export const metadata = { title: "Pembatalan Transaksi" };
 

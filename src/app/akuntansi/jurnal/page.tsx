@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { Pagination } from "@/components/shared/Pagination";
-import { authOptions } from "@/lib/auth";
-import { formatRp } from "@/lib/ledger/format";
-import { REPORT_ROLES } from "@/lib/ledger/roles";
+import { authOptions } from "@/server/auth";
+import { formatRp } from "@/server/ledger/format";
+import { REPORT_ROLES } from "@/server/ledger/roles";
 import {
   clampPage,
   dateRange,
@@ -14,7 +14,7 @@ import {
   pageWindow,
   parsePage,
 } from "@/lib/listing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,

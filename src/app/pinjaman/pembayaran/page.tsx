@@ -6,7 +6,7 @@ import {
   ReceiptText,
   Search,
 } from "lucide-react";
-import { ledgerMessageByCode } from "@/lib/ledger/errors";
+import { ledgerMessageByCode } from "@/server/ledger/errors";
 import { getServerSession } from "next-auth";
 import { Prisma } from "@prisma/client";
 import Link from "next/link";
@@ -17,8 +17,8 @@ import {
   LoanPaymentsTable,
   type BorrowerPaymentRow,
 } from "@/components/loans/LoanPaymentsTable";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,

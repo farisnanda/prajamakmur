@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { formatRp } from "../src/lib/ledger/format";
+import { formatRp } from "../src/server/ledger/format";
 
 const D = (v: string) => new Prisma.Decimal(v);
 

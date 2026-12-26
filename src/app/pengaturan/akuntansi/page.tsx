@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { SettingsTabs } from "@/components/settings/SettingsTabs";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
-import type { PostingRuleDef } from "@/lib/ledger/defaults";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
+import type { PostingRuleDef } from "@/server/ledger/defaults";
 import {
   saveAccount,
   saveCashMapping,

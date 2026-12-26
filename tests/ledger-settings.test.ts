@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { DEFAULT_ACCOUNTS, DEFAULT_RULES, type PostingRuleDef } from "../src/lib/ledger/defaults";
-import { canDeactivate, validateRule } from "../src/lib/ledger/config";
+import { DEFAULT_ACCOUNTS, DEFAULT_RULES, type PostingRuleDef } from "../src/server/ledger/defaults";
+import { canDeactivate, validateRule } from "../src/server/ledger/config";
 
 const allActive = DEFAULT_ACCOUNTS.map((a) => ({ code: a.code, isActive: true }));
 

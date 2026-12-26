@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { LedgerError, ledgerMessageByCode } from "../src/lib/ledger/errors";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { LedgerError, ledgerMessageByCode } from "../src/server/ledger/errors";
 import {
   expensePostInput,
   loanDisbursementPostInput,
@@ -14,8 +14,8 @@ import {
   postManualCash,
   postSavingsTransaction,
   savingsPostInput,
-} from "../src/lib/ledger/events";
-import { applyBackfill, planBackfill } from "../src/lib/ledger/backfill";
+} from "../src/server/ledger/events";
+import { applyBackfill, planBackfill } from "../src/server/ledger/backfill";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D = (n: number | string) => new Prisma.Decimal(n);

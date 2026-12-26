@@ -4,13 +4,13 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/server/auth";
 import { MandatorySavingsForm } from "@/components/members/MandatorySavingsForm";
 import { RunningLoanForm } from "@/components/members/RunningLoanForm";
 import { VoluntarySavingsForm } from "@/components/members/VoluntarySavingsForm";
 import { Pagination } from "@/components/shared/Pagination";
 import { PAGE_SIZE, clampPage, parsePage } from "@/lib/listing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,
@@ -26,7 +26,7 @@ import { StatCard } from "@/components/shared/StatCard";
 import { DescriptionItem } from "@/components/shared/DescriptionItem";
 import { buttonVariants } from "@/components/ui/button";
 import { VoidCell } from "@/components/voiding/VoidCell";
-import { loadPendingIds } from "@/lib/voiding/requests";
+import { loadPendingIds } from "@/server/voiding/requests";
 
 const employmentLabels = {
   PNS: "PNS",

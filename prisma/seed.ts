@@ -2,7 +2,7 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { ensureLedgerSeed } from "../src/lib/ledger/seed";
+import { ensureLedgerSeed } from "../src/server/ledger/seed";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL!,

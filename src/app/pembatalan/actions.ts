@@ -2,11 +2,11 @@
 
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { logError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
-import { createRequest, decideRequest, isTargetType } from "@/lib/voiding/requests";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { logError } from "@/server/logger";
+import { prisma } from "@/server/prisma";
+import { createRequest, decideRequest, isTargetType } from "@/server/voiding/requests";
 
 export type VoidActionState = { message?: string; ok?: boolean };
 

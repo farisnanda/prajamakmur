@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { postSavingsTransaction, savingsEventType } from "../src/lib/ledger/events";
-import { recordPrincipalSavings } from "../src/lib/principalSavings";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { postSavingsTransaction, savingsEventType } from "../src/server/ledger/events";
+import { recordPrincipalSavings } from "../src/server/principalSavings";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D = (n: number | string) => new Prisma.Decimal(n);

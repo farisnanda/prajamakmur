@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { canDecide, canRequest, checkEligibility, validateReason } from "../src/lib/voiding/policy";
+import { canDecide, canRequest, checkEligibility, validateReason } from "../src/server/voiding/policy";
 
 describe("hak akses pembatalan", () => {
   it("pengaju dan pemutus", () => {

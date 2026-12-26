@@ -1,4 +1,4 @@
-import { canRequest } from "@/lib/voiding/policy";
+import { canRequest } from "@/server/voiding/policy";
 import { RequestVoidButton } from "./RequestVoidButton";
 import { VoidBadge } from "./VoidBadge";
 

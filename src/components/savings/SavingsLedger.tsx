@@ -1,5 +1,5 @@
 import { VoidCell } from "@/components/voiding/VoidCell";
-import { loadPendingIds } from "@/lib/voiding/requests";
+import { loadPendingIds } from "@/server/voiding/requests";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
@@ -7,9 +7,9 @@ import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { BulkMandatorySavingsForm } from "@/components/savings/BulkMandatorySavingsForm";
 import { SavingsEntryModal } from "@/components/savings/SavingsEntryModal";
-import { missingPrincipalWhere } from "@/lib/principalSavings";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { missingPrincipalWhere } from "@/server/principalSavings";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,

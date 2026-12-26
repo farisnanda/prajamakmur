@@ -4,11 +4,11 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { prisma } from "@/lib/prisma";
-import { canDeactivate, validateRule } from "@/lib/ledger/config";
-import type { PostingRuleDef } from "@/lib/ledger/defaults";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { prisma } from "@/server/prisma";
+import { canDeactivate, validateRule } from "@/server/ledger/config";
+import type { PostingRuleDef } from "@/server/ledger/defaults";
 
 const BASE = "/pengaturan/akuntansi";
 const EDIT_ROLES = ["SUPER_ADMIN", "BENDAHARA"];

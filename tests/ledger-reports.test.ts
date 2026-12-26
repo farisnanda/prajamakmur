@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_ACCOUNTS } from "../src/lib/ledger/defaults";
-import { jakartaDayEnd, jakartaDayStart, parseReportDate } from "../src/lib/ledger/period";
+import { DEFAULT_ACCOUNTS } from "../src/server/ledger/defaults";
+import { jakartaDayEnd, jakartaDayStart, parseReportDate } from "../src/server/ledger/period";
 import {
   buildBalanceSheet,
   buildCashFlow,
@@ -13,7 +13,7 @@ import {
   summarizeBalances,
   type BalanceRow,
   type CashRow,
-} from "../src/lib/ledger/reports";
+} from "../src/server/ledger/reports";
 
 const D = (n: number | string) => new Prisma.Decimal(n);
 const accounts = DEFAULT_ACCOUNTS;

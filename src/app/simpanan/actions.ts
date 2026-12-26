@@ -5,14 +5,14 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { cashChannelCode } from "@/lib/cashAccounts";
-import { audit } from "@/lib/audit";
-import { logError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
-import { ledgerMessage } from "@/lib/ledger/post";
-import { postSavingsTransaction } from "@/lib/ledger/events";
-import { recordPrincipalSavings } from "@/lib/principalSavings";
+import { authOptions } from "@/server/auth";
+import { cashChannelCode } from "@/server/cashAccounts";
+import { audit } from "@/server/audit";
+import { logError } from "@/server/logger";
+import { prisma } from "@/server/prisma";
+import { ledgerMessage } from "@/server/ledger/post";
+import { postSavingsTransaction } from "@/server/ledger/events";
+import { recordPrincipalSavings } from "@/server/principalSavings";
 
 export type SavingsFormState = {
   message?: string;

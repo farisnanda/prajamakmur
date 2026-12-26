@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_ACCOUNTS } from "../src/lib/ledger/defaults";
-import { LedgerError } from "../src/lib/ledger/errors";
-import { computeOpening, openingDate, openingState, parseManualInputs, postOpening, voidOpening } from "../src/lib/ledger/openingBalance";
+import { DEFAULT_ACCOUNTS } from "../src/server/ledger/defaults";
+import { LedgerError } from "../src/server/ledger/errors";
+import { computeOpening, openingDate, openingState, parseManualInputs, postOpening, voidOpening } from "../src/server/ledger/openingBalance";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const D = (n: number | string) => new Prisma.Decimal(n);

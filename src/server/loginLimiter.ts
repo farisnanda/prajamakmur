@@ -1,5 +1,5 @@
-import { logWarn } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
+import { logWarn } from "@/server/logger";
+import { prisma } from "@/server/prisma";
 
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILS_PER_IDENTIFIER = 5;

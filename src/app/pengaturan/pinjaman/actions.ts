@@ -3,11 +3,11 @@
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
-import { applyRebalance, planRebalance } from "@/lib/loanRebalance";
-import { audit } from "@/lib/audit";
-import { prisma } from "@/lib/prisma";
-import { LedgerError } from "@/lib/ledger/errors";
+import { authOptions } from "@/server/auth";
+import { applyRebalance, planRebalance } from "@/server/loanRebalance";
+import { audit } from "@/server/audit";
+import { prisma } from "@/server/prisma";
+import { LedgerError } from "@/server/ledger/errors";
 
 export async function rebalanceLoans(formData: FormData) {
   const session = await getServerSession(authOptions);

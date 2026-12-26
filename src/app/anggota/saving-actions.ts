@@ -5,10 +5,10 @@ import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
-import { logError } from "@/lib/logger";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
+import { logError } from "@/server/logger";
+import { prisma } from "@/server/prisma";
 
 export type VoluntarySavingsState = {
   message?: string;

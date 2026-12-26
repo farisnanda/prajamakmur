@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import type { BackfillPlan } from "../src/lib/ledger/backfill";
-import { BATCH_SIZE, ackDiff, balancesByAccount, chunk, parseAckFile, formatReport, parseArgs, writeRefusals } from "../src/lib/ledger/backfillCli";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
+import type { BackfillPlan } from "../src/server/ledger/backfill";
+import { BATCH_SIZE, ackDiff, balancesByAccount, chunk, parseAckFile, formatReport, parseArgs, writeRefusals } from "../src/server/ledger/backfillCli";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
 
 const D = (n: number) => new Prisma.Decimal(n);
 const plan = (over: Partial<BackfillPlan> = {}): BackfillPlan => ({

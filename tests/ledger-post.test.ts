@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { Prisma } from "@prisma/client";
-import { DEFAULT_RULES } from "../src/lib/ledger/defaults";
-import { LedgerError } from "../src/lib/ledger/errors";
-import { buildLines, ledgerMessage, postCorrection, postJournal, reverseJournal } from "../src/lib/ledger/post";
+import { DEFAULT_RULES } from "../src/server/ledger/defaults";
+import { LedgerError } from "../src/server/ledger/errors";
+import { buildLines, ledgerMessage, postCorrection, postJournal, reverseJournal } from "../src/server/ledger/post";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 

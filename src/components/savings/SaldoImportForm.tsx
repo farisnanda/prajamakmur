@@ -6,7 +6,7 @@ import { importSaldo, type ImportSaldoState } from "@/app/simpanan/impor/actions
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import type { PlanRow, TypeDelta } from "@/lib/saldoImport/compute";
+import type { PlanRow, TypeDelta } from "@/server/saldoImport/compute";
 
 const initial: ImportSaldoState = {};
 const rp = (n: number) => new Intl.NumberFormat("id-ID").format(n);

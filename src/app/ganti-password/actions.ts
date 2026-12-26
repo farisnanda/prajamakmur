@@ -3,10 +3,10 @@
 import bcrypt from "bcryptjs";
 import { getServerSession } from "next-auth";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { audit } from "@/lib/audit";
+import { authOptions } from "@/server/auth";
+import { audit } from "@/server/audit";
 import { passwordRulesMessage } from "@/lib/passwordPolicy";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 
 export type ChangePasswordState = { ok?: boolean; message?: string };
 

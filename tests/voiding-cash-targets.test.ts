@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { resolveCashRowTargets } from "../src/lib/voiding/requests";
+import { resolveCashRowTargets } from "../src/server/voiding/requests";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const db: any = {

@@ -4,8 +4,8 @@ import { Prisma } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 
 export type ProfileState = {
   ok?: boolean;

@@ -6,8 +6,8 @@ import { Topbar } from "@/components/layout/Topbar";
 import { MemberLoanApplicationForm } from "@/components/loans/MemberLoanApplicationForm";
 import { LoanSimulator } from "@/components/loans/LoanSimulator";
 import { LoanStatusBadge } from "@/components/loans/LoanStatusBadge";
-import { authOptions } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/server/auth";
+import { prisma } from "@/server/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,

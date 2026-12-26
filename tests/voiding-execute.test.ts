@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { VoidError, voidTarget } from "../src/lib/voiding/execute";
+import { VoidError, voidTarget } from "../src/server/voiding/execute";
 
 import { makeDb, type Row } from "./helpers/fakeDb";
 

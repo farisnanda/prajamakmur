@@ -1,6 +1,6 @@
 import { LandingView } from "@/components/landing/LandingView";
 import { landingData } from "@/lib/landing";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/server/prisma";
 
 export const dynamic = "force-dynamic";
 
