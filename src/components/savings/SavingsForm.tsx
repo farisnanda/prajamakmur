@@ -5,7 +5,7 @@ import { LoaderCircle, Save } from "lucide-react";
 import {
   createSavingsTransaction,
   type SavingsFormState,
-} from "@/app/simpanan/actions";
+} from "@/app/(app)/simpanan/actions";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import { Alert } from "@/components/ui/alert";
 import { Select } from "@/components/ui/select";

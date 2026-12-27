@@ -99,7 +99,7 @@ next-env.d.ts
 /.windsurf/
 /.zcode/
 /.zencoder/
-/.claude/skills/
+/.claude/
 /.graphifyignore
 /skills/
 /skills-lock.json

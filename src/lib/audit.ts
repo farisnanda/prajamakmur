@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/auth";
 import { logError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 
@@ -53,7 +52,7 @@ export type AuditEntry = {
  */
 export async function audit(entry: AuditEntry) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getCurrentSession();
     await prisma.auditLog.create({
       data: {
         actorId: session?.user.id ?? null,

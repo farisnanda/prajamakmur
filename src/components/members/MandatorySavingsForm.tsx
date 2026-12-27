@@ -8,14 +8,13 @@ import { LoaderCircle } from "lucide-react";
 import {
   addMandatorySavings,
   type VoluntarySavingsState,
-} from "@/app/anggota/saving-actions";
+} from "@/app/(app)/anggota/saving-actions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/shared/FormField";
+import { formatRupiahCompact as rupiah } from "@/lib/format";
 
 const initial: VoluntarySavingsState = {};
-const rupiah = (value: number) =>
-  `Rp${Math.round(value).toLocaleString("id-ID")}`;
 
 export function MandatorySavingsForm({
   memberId,

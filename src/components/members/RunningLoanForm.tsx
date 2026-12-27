@@ -8,20 +8,18 @@ import { LoaderCircle } from "lucide-react";
 import {
   addRunningLoan,
   type RunningLoanState,
-} from "@/app/anggota/loan-actions";
+} from "@/app/(app)/anggota/loan-actions";
 import { annuityPayment, annuitySchedule } from "@/lib/annuity";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/shared/FormField";
+import {
+  formatMonthYear as monthLabel,
+  formatRupiahCompact as rupiah,
+} from "@/lib/format";
 
 const initial: RunningLoanState = {};
 const RATE = 10;
-const rupiah = (value: number) =>
-  `Rp${Math.round(value).toLocaleString("id-ID")}`;
-const monthLabel = (date: Date) =>
-  new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric" }).format(
-    date,
-  );
 
 export function RunningLoanForm({ memberId }: { memberId: string }) {
   const [state, action, pending] = useActionState(

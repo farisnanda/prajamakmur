@@ -2,14 +2,14 @@
 
 import { useActionState, useState } from "react";
 import { CheckCircle2, FileSpreadsheet, Loader2, TriangleAlert, Upload } from "lucide-react";
-import { importSaldo, type ImportSaldoState } from "@/app/simpanan/impor/actions";
+import { importSaldo, type ImportSaldoState } from "@/app/(app)/simpanan/impor/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { PlanRow, TypeDelta } from "@/lib/saldoImport/compute";
+import { formatNumber as rp } from "@/lib/format";
 
 const initial: ImportSaldoState = {};
-const rp = (n: number) => new Intl.NumberFormat("id-ID").format(n);
 
 function DeltaCell({ d }: { d: TypeDelta | null }) {
   if (!d) return <span className="text-muted-foreground">-</span>;

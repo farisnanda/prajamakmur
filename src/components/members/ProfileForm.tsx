@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 
 import { useActionState } from "react";
 import { CheckCircle2, LoaderCircle } from "lucide-react";
-import { updateOwnProfile, type ProfileState } from "@/app/profil/actions";
+import { updateOwnProfile, type ProfileState } from "@/app/(app)/profil/actions";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";

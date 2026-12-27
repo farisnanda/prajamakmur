@@ -14,24 +14,11 @@ import {
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-
-const rupiah = (value: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-const rupiahDecimal = (value: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
-const periodLabel = (date: Date) =>
-  new Intl.DateTimeFormat("id-ID", { month: "short", year: "numeric" }).format(
-    date,
-  );
+import {
+  formatMonthYearShort as periodLabel,
+  formatRupiah as rupiah,
+  formatRupiahExact as rupiahDecimal,
+} from "@/lib/format";
 
 export function LoanSimulator() {
   const [employment, setEmployment] = useState<"PNS" | "PPPK">("PNS");

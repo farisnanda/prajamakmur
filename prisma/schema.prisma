@@ -32,14 +32,17 @@ enum SavingsTransactionType {
   SETORAN
   PENARIKAN
 }
+
 enum WithdrawalStatus {
   SUBMITTED
   TRANSFERRED
 }
+
 enum CashTransactionType {
   INFLOW
   OUTFLOW
 }
+
 enum OperationalExpenseCategory {
   KESEJAHTERAAN_MANAJER
   KESEJAHTERAAN_PEGAWAI
@@ -53,92 +56,109 @@ enum OperationalExpenseCategory {
   DANA_MANAJER
   DANA_PEMBANGUNAN
 }
+
 model CashAccount {
-  id String @id @default(cuid())
-  code String @unique
-  name String
-  balance Decimal @default(0) @db.Decimal(18,2)
-  accountCode String?
+  id           String               @id @default(cuid())
+  code         String               @unique
+  name         String
+  balance      Decimal              @default(0) @db.Decimal(18, 2)
+  accountCode  String?
   transactions CashTransaction[]
-  expenses OperationalExpense[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  expenses     OperationalExpense[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
   @@map("cash_accounts")
 }
+
 model CashTransaction {
-  id String @id @default(cuid())
-  reference String @unique
-  accountId String
-  account CashAccount @relation(fields:[accountId],references:[id],onDelete:Restrict)
-  type CashTransactionType
-  amount Decimal @db.Decimal(18,2)
-  transactionDate DateTime @default(now())
-  description String
-  note String?
-  createdAt DateTime @default(now())
-  @@index([accountId,transactionDate])
+  id              String              @id @default(cuid())
+  reference       String              @unique
+  accountId       String
+  account         CashAccount         @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  type            CashTransactionType
+  amount          Decimal             @db.Decimal(18, 2)
+  transactionDate DateTime            @default(now())
+  description     String
+  note            String?
+  createdAt       DateTime            @default(now())
+
+  @@index([accountId, transactionDate])
+  @@index([transactionDate])
+  @@index([type, transactionDate])
   @@map("cash_transactions")
 }
+
 model OperationalExpense {
-  id String @id @default(cuid())
-  expenseNumber String @unique
-  category OperationalExpenseCategory
-  accountId String
-  account CashAccount @relation(fields:[accountId],references:[id],onDelete:Restrict)
-  amount Decimal @db.Decimal(18,2)
-  transactionDate DateTime @default(now())
-  recipient String?
-  description String
-  note String?
-  createdAt DateTime @default(now())
-  voidedAt DateTime?
-  voidedById String?
-  voidRequestId String?
-  @@index([transactionDate,category])
+  id              String                     @id @default(cuid())
+  expenseNumber   String                     @unique
+  category        OperationalExpenseCategory
+  accountId       String
+  account         CashAccount                @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  amount          Decimal                    @db.Decimal(18, 2)
+  transactionDate DateTime                   @default(now())
+  recipient       String?
+  description     String
+  note            String?
+  createdAt       DateTime                   @default(now())
+  voidedAt        DateTime?
+  voidedById      String?
+  voidRequestId   String?
+
+  @@index([transactionDate, category])
+  @@index([voidedAt, transactionDate])
+  @@index([accountId])
   @@map("operational_expenses")
 }
+
 model BusinessIncome {
-  id String @id @default(cuid())
-  reference String @unique
-  loanId String
-  loan Loan @relation(fields:[loanId],references:[id],onDelete:Restrict)
-  loanPaymentId String? @unique
-  loanPayment LoanPayment? @relation(fields:[loanPaymentId],references:[id],onDelete:Restrict)
-  amount Decimal @db.Decimal(18,2)
-  recognizedAt DateTime @default(now())
-  description String
-  createdAt DateTime @default(now())
+  id            String       @id @default(cuid())
+  reference     String       @unique
+  loanId        String
+  loan          Loan         @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  loanPaymentId String?      @unique
+  loanPayment   LoanPayment? @relation(fields: [loanPaymentId], references: [id], onDelete: Restrict)
+  amount        Decimal      @db.Decimal(18, 2)
+  recognizedAt  DateTime     @default(now())
+  description   String
+  createdAt     DateTime     @default(now())
+
   @@index([recognizedAt])
+  @@index([loanId])
   @@map("business_income")
 }
 
 model SavingsWithdrawalRequest {
-  id String @id @default(cuid())
-  requestNumber String @unique
-  memberId String
-  member Member @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  amount Decimal @db.Decimal(18,2)
-  bankName String
-  accountNumber String
-  accountHolder String
-  note String?
-  status WithdrawalStatus @default(SUBMITTED)
+  id                String           @id @default(cuid())
+  requestNumber     String           @unique
+  memberId          String
+  member            Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  amount            Decimal          @db.Decimal(18, 2)
+  bankName          String
+  accountNumber     String
+  accountHolder     String
+  note              String?
+  status            WithdrawalStatus @default(SUBMITTED)
   transferReference String?
-  transferredAt DateTime?
-  createdAt DateTime @default(now())
+  transferredAt     DateTime?
+  createdAt         DateTime         @default(now())
+
   @@index([status, createdAt])
+  @@index([memberId, createdAt])
   @@map("savings_withdrawal_requests")
 }
 
+/// @deprecated Tabel pembukuan lama sebelum sistem jurnal buku besar; dipertahankan untuk kompatibilitas mundur.
 model BookkeepingEntry {
-  id String @id @default(cuid())
-  reference String @unique
+  id              String   @id @default(cuid())
+  reference       String   @unique
   transactionDate DateTime @default(now())
-  description String
-  debitAccount String
-  creditAccount String
-  amount Decimal @db.Decimal(18,2)
-  createdAt DateTime @default(now())
+  description     String
+  debitAccount    String
+  creditAccount   String
+  amount          Decimal  @db.Decimal(18, 2)
+  createdAt       DateTime @default(now())
+
   @@index([transactionDate])
   @@map("bookkeeping_entries")
 }
@@ -153,56 +173,59 @@ enum LoanStatus {
 }
 
 model Loan {
-  id              String     @id @default(cuid())
-  loanNumber      String     @unique
-  memberId        String
-  member          Member     @relation(fields: [memberId], references: [id], onDelete: Restrict)
-  principalAmount Decimal    @db.Decimal(18, 2)
-  interestRate    Decimal    @default(0) @db.Decimal(5, 2)
-  tenureMonths    Int
-  monthlyPayment  Decimal?   @db.Decimal(18, 2)
-  purpose         String
-  applicationDate DateTime   @default(now())
-  approvedAt      DateTime?
+  id                        String           @id @default(cuid())
+  loanNumber                String           @unique
+  memberId                  String
+  member                    Member           @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  principalAmount           Decimal          @db.Decimal(18, 2)
+  interestRate              Decimal          @default(0) @db.Decimal(5, 2)
+  tenureMonths              Int
+  monthlyPayment            Decimal?         @db.Decimal(18, 2)
+  purpose                   String
+  applicationDate           DateTime         @default(now())
+  approvedAt                DateTime?
   salaryTreasurerApprovedAt DateTime?
-  finalApprovedAt DateTime?
-  disbursedAt     DateTime?
-  transferReference String?
-  rejectionNote   String?
-  rejectedAt      DateTime?
-  startDate       DateTime?
-  dueDate         DateTime?
-  status          LoanStatus @default(SUBMITTED)
-  note            String?
-  createdById     String
-  createdBy       User       @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  payments        LoanPayment[]
-  businessIncome  BusinessIncome[]
+  finalApprovedAt           DateTime?
+  disbursedAt               DateTime?
+  transferReference         String?
+  rejectionNote             String?
+  rejectedAt                DateTime?
+  startDate                 DateTime?
+  dueDate                   DateTime?
+  status                    LoanStatus       @default(SUBMITTED)
+  note                      String?
+  createdById               String
+  createdBy                 User             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+  payments                  LoanPayment[]
+  businessIncome            BusinessIncome[]
 
   @@index([status, applicationDate])
   @@index([memberId])
+  @@index([memberId, status])
+  @@index([createdById])
   @@map("loans")
 }
 
 model LoanPayment {
-  id            String   @id @default(cuid())
-  receiptNumber String   @unique
-  loanId        String
-  loan          Loan     @relation(fields: [loanId], references: [id], onDelete: Restrict)
-  amount        Decimal  @db.Decimal(18, 2)
-  principalComponent Decimal @default(0) @db.Decimal(18, 2)
-  interestComponent Decimal @default(0) @db.Decimal(18, 2)
-  installmentNumber Int
-  paymentDate   DateTime @default(now())
-  periodKey     String?
-  note          String?
-  createdAt     DateTime @default(now())
-  businessIncome BusinessIncome?
+  id                 String          @id @default(cuid())
+  receiptNumber      String          @unique
+  loanId             String
+  loan               Loan            @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  amount             Decimal         @db.Decimal(18, 2)
+  principalComponent Decimal         @default(0) @db.Decimal(18, 2)
+  interestComponent  Decimal         @default(0) @db.Decimal(18, 2)
+  installmentNumber  Int
+  paymentDate        DateTime        @default(now())
+  periodKey          String?
+  note               String?
+  createdAt          DateTime        @default(now())
+  businessIncome     BusinessIncome?
 
-  @@index([loanId, paymentDate])
   @@unique([loanId, periodKey])
+  @@index([loanId, paymentDate])
+  @@index([paymentDate])
   @@map("loan_payments")
 }
 
@@ -233,6 +256,7 @@ model VoidRequest {
 
   @@index([status, requestedAt])
   @@index([targetType, targetId])
+  @@index([requestedById, requestedAt])
   @@map("void_requests")
 }
 
@@ -267,25 +291,28 @@ model SavingsTransaction {
   @@unique([memberId, savingsType, periodKey])
   @@index([memberId, transactionDate])
   @@index([savingsType, transactionDate])
+  @@index([voidedAt, transactionDate])
+  @@index([memberId, savingsType, voidedAt])
+  @@index([createdById])
   @@map("savings_transactions")
 }
 
 model Member {
-  id               String           @id @default(cuid())
-  memberNumber     String           @unique
-  nik              String?          @unique
-  employeeNumber   String?          @unique
-  name             String
-  employmentStatus EmploymentStatus
-  phone            String?
-  address          String?
-  joinedAt         DateTime         @default(now())
-  isActive         Boolean          @default(true)
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
-  savings          SavingsTransaction[]
-  loans            Loan[]
-  user             User?
+  id                 String                     @id @default(cuid())
+  memberNumber       String                     @unique
+  nik                String?                    @unique
+  employeeNumber     String?                    @unique
+  name               String
+  employmentStatus   EmploymentStatus
+  phone              String?
+  address            String?
+  joinedAt           DateTime                   @default(now())
+  isActive           Boolean                    @default(true)
+  createdAt          DateTime                   @default(now())
+  updatedAt          DateTime                   @updatedAt
+  savings            SavingsTransaction[]
+  loans              Loan[]
+  user               User?
   withdrawalRequests SavingsWithdrawalRequest[]
 
   @@index([name])
@@ -294,18 +321,18 @@ model Member {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  name      String
-  email     String   @unique
-  password  String
-  role      Role     @default(ANGGOTA)
-  isActive  Boolean  @default(true)
+  id                 String  @id @default(cuid())
+  name               String
+  email              String  @unique
+  password           String
+  role               Role    @default(ANGGOTA)
+  isActive           Boolean @default(true)
   mustChangePassword Boolean @default(false)
-  memberId String?   @unique
-  member   Member?   @relation(fields: [memberId], references: [id], onDelete: SetNull)
+  memberId           String? @unique
+  member             Member? @relation(fields: [memberId], references: [id], onDelete: SetNull)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
   savingsTransactions SavingsTransaction[]
   loansCreated        Loan[]
 
@@ -313,24 +340,26 @@ model User {
 }
 
 model LandingContent {
-  id String @id @default("default")
-  content Json
+  id        String   @id @default("default")
+  content   Json
   updatedAt DateTime @updatedAt
+
   @@map("landing_content")
 }
 
 model NewsPost {
-  id String @id @default(cuid())
-  title String
-  slug String @unique
-  excerpt String
-  content String
-  imageUrl String
-  eventDate DateTime
-  isPublished Boolean @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  @@index([isPublished,eventDate])
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  excerpt     String
+  content     String
+  imageUrl    String
+  eventDate   DateTime
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, eventDate])
   @@map("news_posts")
 }
 
@@ -349,16 +378,16 @@ model LoginAttempt {
 
 /// Jejak audit: siapa melakukan apa dan kapan pada aksi yang sensitif.
 model AuditLog {
-  id         String   @id @default(cuid())
-  createdAt  DateTime @default(now())
-  actorId    String?
-  actorName  String
-  actorRole  String
-  action     String
-  entity     String?
-  entityId   String?
-  summary    String
-  metadata   Json?
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  actorId   String?
+  actorName String
+  actorRole String
+  action    String
+  entity    String?
+  entityId  String?
+  summary   String
+  metadata  Json?
 
   @@index([createdAt])
   @@index([action, createdAt])
@@ -373,66 +402,77 @@ enum AccountCategory {
   PENDAPATAN
   BEBAN
 }
+
 enum NormalBalance {
   DEBIT
   KREDIT
 }
+
 enum ReportType {
   NERACA
   PHU
 }
+
 enum CashFlowCategory {
   OPERASI
   INVESTASI
   PENDANAAN
 }
+
 model Account {
-  id String @id @default(cuid())
-  code String @unique
-  name String
-  category AccountCategory
+  id            String          @id @default(cuid())
+  code          String          @unique
+  name          String
+  category      AccountCategory
   normalBalance NormalBalance
-  reportType ReportType
-  isActive Boolean @default(true)
-  details JournalDetail[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  reportType    ReportType
+  isActive      Boolean         @default(true)
+  details       JournalDetail[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
   @@map("accounts")
 }
+
 model Journal {
-  id String @id @default(cuid())
+  id              String          @id @default(cuid())
   transactionDate DateTime
-  referenceNo String @unique
-  description String
-  sourceType String
-  sourceId String?
-  ruleVersion Int
-  details JournalDetail[]
-  createdAt DateTime @default(now())
-  @@unique([sourceType,sourceId])
+  referenceNo     String          @unique
+  description     String
+  sourceType      String
+  sourceId        String?
+  ruleVersion     Int
+  details         JournalDetail[]
+  createdAt       DateTime        @default(now())
+
+  @@unique([sourceType, sourceId])
   @@index([transactionDate])
   @@map("journals")
 }
+
 model JournalDetail {
-  id String @id @default(cuid())
-  journalId String
-  journal Journal @relation(fields:[journalId],references:[id],onDelete:Restrict)
-  accountCode String
-  account Account @relation(fields:[accountCode],references:[code],onDelete:Restrict)
-  debit Decimal @default(0) @db.Decimal(18,2)
-  credit Decimal @default(0) @db.Decimal(18,2)
+  id               String            @id @default(cuid())
+  journalId        String
+  journal          Journal           @relation(fields: [journalId], references: [id], onDelete: Restrict)
+  accountCode      String
+  account          Account           @relation(fields: [accountCode], references: [code], onDelete: Restrict)
+  debit            Decimal           @default(0) @db.Decimal(18, 2)
+  credit           Decimal           @default(0) @db.Decimal(18, 2)
   cashFlowCategory CashFlowCategory?
+
   @@index([journalId])
   @@index([accountCode])
   @@map("journal_details")
 }
+
 model PostingRule {
-  id String @id @default(cuid())
-  eventType String @unique
+  id               String            @id @default(cuid())
+  eventType        String            @unique
   cashFlowCategory CashFlowCategory?
-  lines Json
-  version Int @default(1)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  lines            Json
+  version          Int               @default(1)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
   @@map("posting_rules")
 }

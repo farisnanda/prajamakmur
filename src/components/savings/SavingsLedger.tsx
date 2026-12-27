@@ -1,14 +1,12 @@
 import { VoidCell } from "@/components/voiding/VoidCell";
 import { loadPendingIds } from "@/lib/voiding/requests";
 import Link from "next/link";
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { BulkMandatorySavingsForm } from "@/components/savings/BulkMandatorySavingsForm";
 import { SavingsEntryModal } from "@/components/savings/SavingsEntryModal";
 import { missingPrincipalWhere } from "@/lib/principalSavings";
-import { authOptions } from "@/lib/auth";
+import { requirePageSession } from "@/lib/auth";
+import { formatDateShort, formatRupiah as rupiah } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
@@ -29,12 +27,6 @@ import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const SIZE = 25,
   labels = { POKOK: "Pokok", WAJIB: "Wajib", SUKARELA: "Sukarela" };
-const rupiah = (v: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(v);
 type Filters = {
   q?: string;
   from?: string;
@@ -54,9 +46,7 @@ export async function SavingsLedger({
   type?: "POKOK" | "WAJIB" | "SUKARELA";
   filters: Filters;
 }) {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
-  if (session.user.role === "ANGGOTA") redirect("/dashboard");
+  const session = await requirePageSession({ disallowRoles: ["ANGGOTA"] });
   const q = filters.q?.trim() ?? "",
     validType = ["POKOK", "WAJIB", "SUKARELA"].includes(
       filters.savingsType ?? "",
@@ -89,17 +79,19 @@ export async function SavingsLedger({
       where: { savingsType: type, voidedAt: null },
       _sum: { amount: true },
     }),
-    prisma.member.findMany({
-      // Simpanan pokok sekali per anggota: tampilkan yang belum punya saja.
-      where: type === "POKOK" ? missingPrincipalWhere : { isActive: true },
-      select: {
-        id: true,
-        name: true,
-        memberNumber: true,
-        employmentStatus: true,
-      },
-      orderBy: { name: "asc" },
-    }),
+    type
+      ? prisma.member.findMany({
+          // Simpanan pokok sekali per anggota: tampilkan yang belum punya saja.
+          where: type === "POKOK" ? missingPrincipalWhere : { isActive: true },
+          select: {
+            id: true,
+            name: true,
+            memberNumber: true,
+            employmentStatus: true,
+          },
+          orderBy: { name: "asc" },
+        })
+      : Promise.resolve([]),
   ]);
   const pages = Math.max(1, Math.ceil(count / SIZE)),
     page = Math.min(requested, pages);
@@ -146,7 +138,6 @@ export async function SavingsLedger({
   };
   return (
     <>
-      <AppSidebar />
       <Topbar
         user={session.user}
         title={title}
@@ -266,9 +257,7 @@ export async function SavingsLedger({
                       </p>
                     </TableCell>
                     <TableCell>
-                      {new Intl.DateTimeFormat("id-ID").format(
-                        t.transactionDate,
-                      )}
+                      {formatDateShort(t.transactionDate)}
                     </TableCell>
                     <TableCell>{labels[t.savingsType]}</TableCell>
                     <TableCell>

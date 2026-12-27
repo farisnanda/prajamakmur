@@ -10,9 +10,7 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { AppSidebar } from "@/components/layout/AppSidebar";
 import { Topbar } from "@/components/layout/Topbar";
-import { prisma } from "@/lib/prisma";
 import { PageMain } from "@/components/shared/PageMain";
 import {
   Table,
@@ -24,272 +22,75 @@ import {
 } from "@/components/ui/table";
 import { Alert } from "@/components/ui/alert";
 import { Card, CardTitle } from "@/components/ui/card";
-
-const rp = (v: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(v);
-const monthName = (d: Date) =>
-  new Intl.DateTimeFormat("id-ID", { month: "short" }).format(d);
+import { loadAdminDashboardData } from "@/lib/dashboard";
+import {
+  formatDateLong,
+  formatDateShort,
+  formatRupiah as rp,
+} from "@/lib/format";
+import { TrendChart } from "./TrendChart";
 
 export async function AdminDashboard({
   user,
 }: {
   user: Parameters<typeof Topbar>[0]["user"];
 }) {
-  const now = new Date(),
-    start = new Date(now.getFullYear(), now.getMonth() - 11, 1),
-    monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-  const [
-    members,
-    savings,
-    loans,
-    payments,
-    cashAccounts,
-    cashTx,
-    expenses,
-    incomes,
-    pendingWithdrawals,
-    recentSavings,
-    allSavings,
-    allPayments,
-    externalCashIn,
-    externalCashOut,
-  ] = await Promise.all([
-    prisma.member.count({ where: { isActive: true } }),
-    prisma.savingsTransaction.findMany({
-      where: { transactionDate: { gte: start }, voidedAt: null },
-      select: {
-        amount: true,
-        transactionType: true,
-        savingsType: true,
-        transactionDate: true,
-      },
-    }),
-    prisma.loan.findMany({
-      select: {
-        id: true,
-        status: true,
-        principalAmount: true,
-        monthlyPayment: true,
-        tenureMonths: true,
-        applicationDate: true,
-        loanNumber: true,
-        member: { select: { name: true } },
-      },
-    }),
-    prisma.loanPayment.findMany({
-      where: { paymentDate: { gte: start } },
-      select: { amount: true, paymentDate: true },
-    }),
-    prisma.cashAccount.findMany({
-      select: { name: true, balance: true },
-      orderBy: { name: "asc" },
-    }),
-    prisma.cashTransaction.findMany({
-      where: { transactionDate: { gte: start } },
-      select: { type: true, amount: true, transactionDate: true },
-    }),
-    prisma.operationalExpense.findMany({
-      where: { transactionDate: { gte: start }, voidedAt: null },
-      select: { amount: true, transactionDate: true },
-    }),
-    prisma.businessIncome.findMany({
-      where: { recognizedAt: { gte: start } },
-      select: { amount: true, recognizedAt: true },
-    }),
-    prisma.savingsWithdrawalRequest.count({ where: { status: "SUBMITTED" } }),
-    prisma.savingsTransaction.findMany({
-      take: 6,
-      where: { voidedAt: null },
-      orderBy: { transactionDate: "desc" },
-      select: {
-        id: true,
-        amount: true,
-        savingsType: true,
-        transactionType: true,
-        transactionDate: true,
-        member: { select: { name: true, memberNumber: true } },
-      },
-    }),
-    prisma.savingsTransaction.groupBy({
-      by: ["savingsType", "transactionType"],
-      where: { voidedAt: null },
-      _sum: { amount: true },
-    }),
-    prisma.loanPayment.groupBy({
-      by: ["loanId"],
-      _sum: { amount: true },
-    }),
-    prisma.cashTransaction.aggregate({
-      where: {
-        type: "INFLOW",
-        NOT: [
-          { description: { startsWith: "Setoran Simpanan" } },
-          { description: { startsWith: "Rekonsiliasi saldo bersih simpanan" } },
-        ],
-      },
-      _sum: { amount: true },
-    }),
-    prisma.cashTransaction.aggregate({
-      where: {
-        type: "OUTFLOW",
-        NOT: { description: { startsWith: "Penarikan Simpanan" } },
-      },
-      _sum: { amount: true },
-    }),
-  ]);
-  const months = Array.from(
-    { length: 12 },
-    (_, i) => new Date(now.getFullYear(), now.getMonth() - 11 + i, 1),
-  );
-  const key = (d: Date) => `${d.getFullYear()}-${d.getMonth()}`;
-  const trend = months.map((date) => {
-    const k = key(date);
-    const sv = savings
-      .filter((x) => key(x.transactionDate) === k)
-      .reduce(
-        (n, x) =>
-          n +
-          (x.transactionType === "SETORAN"
-            ? x.amount.toNumber()
-            : -x.amount.toNumber()),
-        0,
-      );
-    const ci = cashTx
-      .filter((x) => key(x.transactionDate) === k && x.type === "INFLOW")
-      .reduce((n, x) => n + x.amount.toNumber(), 0);
-    const co = cashTx
-      .filter((x) => key(x.transactionDate) === k && x.type === "OUTFLOW")
-      .reduce((n, x) => n + x.amount.toNumber(), 0);
-    return { label: monthName(date), savings: sv, inflow: ci, outflow: co };
-  });
-  const savingBalances = (["POKOK", "WAJIB", "SUKARELA"] as const).map(
-    (type) => ({
-      type,
-      value: allSavings
-        .filter((x) => x.savingsType === type)
-        .reduce(
-          (n, x) =>
-            n +
-            (x.transactionType === "SETORAN"
-              ? (x._sum.amount?.toNumber() ?? 0)
-              : -(x._sum.amount?.toNumber() ?? 0)),
-          0,
-        ),
-    }),
-  );
-  const totalSavings = savingBalances.reduce((n, x) => n + x.value, 0),
-    activeLoans = loans.filter((x) => x.status === "ACTIVE"),
-    loanValue = activeLoans.reduce(
-      (n, x) => n + x.principalAmount.toNumber(),
-      0,
-    ),
-    cashBalance = cashAccounts.reduce((n, x) => n + x.balance.toNumber(), 0);
-  const paidByLoan = new Map(
-    allPayments.map((x) => [x.loanId, x._sum.amount?.toNumber() ?? 0]),
-  );
-  const outstandingLoans = activeLoans.reduce(
-    (sum, loan) =>
-      sum +
-      Math.max(
-        0,
-        (loan.monthlyPayment?.toNumber() ?? 0) * loan.tenureMonths -
-          (paidByLoan.get(loan.id) ?? 0),
-      ),
-    0,
-  );
-  const savingsIn = allSavings
-    .filter((x) => x.transactionType === "SETORAN")
-    .reduce((n, x) => n + (x._sum.amount?.toNumber() ?? 0), 0);
-  const savingsOut = allSavings
-    .filter((x) => x.transactionType === "PENARIKAN")
-    .reduce((n, x) => n + (x._sum.amount?.toNumber() ?? 0), 0);
-  const installmentIn = allPayments.reduce(
-    (n, x) => n + (x._sum.amount?.toNumber() ?? 0),
-    0,
-  );
-  const cashIn = externalCashIn._sum.amount?.toNumber() ?? 0;
-  const cashOut = externalCashOut._sum.amount?.toNumber() ?? 0;
-  const globalIncome = savingsIn + installmentIn + cashIn,
-    globalExpense = savingsOut + cashOut,
-    netFlow = globalIncome - globalExpense,
-    totalManagedAssets = cashBalance;
-  const monthExpense = expenses
-      .filter((x) => x.transactionDate >= monthStart)
-      .reduce((n, x) => n + x.amount.toNumber(), 0),
-    totalIncome = incomes.reduce((n, x) => n + x.amount.toNumber(), 0);
-  const pending = loans.filter((x) =>
-    ["SUBMITTED", "SALARY_TREASURER_APPROVED", "FINAL_APPROVED"].includes(
-      x.status,
-    ),
-  );
+  const data = await loadAdminDashboardData();
+  const { counts } = data.loanSummary;
   const status = [
-    {
-      l: "Diajukan",
-      v: loans.filter((x) => x.status === "SUBMITTED").length,
-      c: "bg-amber-500",
-    },
+    { l: "Diajukan", v: counts.SUBMITTED, c: "bg-amber-500" },
     {
       l: "Bendahara setuju",
-      v: loans.filter((x) => x.status === "SALARY_TREASURER_APPROVED").length,
+      v: counts.SALARY_TREASURER_APPROVED,
       c: "bg-cyan-500",
     },
-    {
-      l: "Siap dicairkan",
-      v: loans.filter((x) => x.status === "FINAL_APPROVED").length,
-      c: "bg-violet-500",
-    },
-    { l: "Berjalan", v: activeLoans.length, c: "bg-primary" },
-    {
-      l: "Ditolak",
-      v: loans.filter((x) => x.status === "REJECTED").length,
-      c: "bg-red-500",
-    },
+    { l: "Siap dicairkan", v: counts.FINAL_APPROVED, c: "bg-violet-500" },
+    { l: "Berjalan", v: counts.ACTIVE, c: "bg-primary" },
+    { l: "Ditolak", v: counts.REJECTED, c: "bg-red-500" },
   ];
+  const waitingTotal = data.loanSummary.pendingCount + data.pendingWithdrawals;
+
   return (
     <>
-      <AppSidebar />
       <Topbar
         user={user}
         title="Dashboard Admin"
-        subtitle={`Ringkasan koperasi · ${new Intl.DateTimeFormat("id-ID", { dateStyle: "long" }).format(now)}`}
+        subtitle={`Ringkasan koperasi · ${formatDateLong(data.now)}`}
       />
       <PageMain>
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           <Stat
             icon={Users}
             label="Anggota Aktif"
-            value={String(members)}
+            value={String(data.members)}
             note="anggota terdaftar"
           />
           <Stat
             icon={Wallet}
             label="Total Simpanan"
-            value={rp(totalSavings)}
+            value={rp(data.totalSavings)}
             note="saldo 12 bulan"
           />
           <Stat
             icon={Landmark}
             label="Pinjaman Berjalan"
-            value={rp(loanValue)}
-            note={`${activeLoans.length} pinjaman aktif`}
+            value={rp(data.loanSummary.activeLoanPrincipal)}
+            note={`${data.loanSummary.activeLoanCount} pinjaman aktif`}
           />
           <Stat
             icon={Banknote}
             label="Total Saldo Kas"
-            value={rp(cashBalance)}
-            note={`${cashAccounts.length} rekening kas`}
+            value={rp(data.cashBalance)}
+            note={`${data.cashAccountCount} rekening kas`}
           />
           <Stat
             icon={TrendingUp}
             label="Hasil Usaha"
-            value={rp(totalIncome)}
+            value={rp(data.totalIncome)}
             note="Bunga jasa yang telah terealisasi"
           />
         </section>
+
         <section className="mt-6 overflow-hidden rounded-card bg-gradient-to-br from-blue-700 via-blue-800 to-blue-950 text-white shadow-md">
           <div className="grid lg:grid-cols-12">
             <div className="border-b border-white/10 p-6 sm:p-7 lg:col-span-4 lg:border-r lg:border-b-0">
@@ -297,7 +98,7 @@ export async function AdminDashboard({
                 Kondisi Keuangan Keseluruhan
               </p>
               <p className="mt-3 text-3xl font-bold">
-                {rp(totalManagedAssets)}
+                {rp(data.totalManagedAssets)}
               </p>
               <p className="mt-2 text-xs leading-5 text-blue-200">
                 Aset terpantau dari saldo kas dan sisa piutang pinjaman
@@ -305,9 +106,9 @@ export async function AdminDashboard({
               </p>
               <div className="mt-5 flex gap-2">
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-bold ${netFlow >= 0 ? "bg-emerald-400/15 text-emerald-300" : "bg-red-400/15 text-red-300"}`}
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${data.netFlow >= 0 ? "bg-emerald-400/15 text-emerald-300" : "bg-red-400/15 text-red-300"}`}
                 >
-                  {netFlow >= 0 ? "Arus positif" : "Arus negatif"}
+                  {data.netFlow >= 0 ? "Arus positif" : "Arus negatif"}
                 </span>
                 <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300">
                   Akumulasi keseluruhan
@@ -317,22 +118,23 @@ export async function AdminDashboard({
             <div className="grid sm:grid-cols-3 lg:col-span-8">
               <FinanceSummary
                 label="Pemasukan Global"
-                value={globalIncome}
+                value={data.globalIncome}
                 tone="green"
               />
               <FinanceSummary
                 label="Pengeluaran Global"
-                value={globalExpense}
+                value={data.globalExpense}
                 tone="red"
               />
               <FinanceSummary
                 label="Arus Bersih"
-                value={netFlow}
-                tone={netFlow >= 0 ? "blue" : "red"}
+                value={data.netFlow}
+                tone={data.netFlow >= 0 ? "blue" : "red"}
               />
             </div>
           </div>
         </section>
+
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-8">
             <div className="flex items-start justify-between">
@@ -346,8 +148,9 @@ export async function AdminDashboard({
                 Data aktual
               </span>
             </div>
-            <TrendChart data={trend} />
+            <TrendChart data={data.trend} />
           </Card>
+
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-4">
             <CardTitle>Pekerjaan Menunggu</CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -357,27 +160,25 @@ export async function AdminDashboard({
               <Task
                 href="/pinjaman"
                 label="Pengajuan pinjaman"
-                value={pending.length}
+                value={data.loanSummary.pendingCount}
               />
               <Task
                 href="/pinjaman"
                 label="Menunggu pencairan"
-                value={
-                  loans.filter((x) => x.status === "FINAL_APPROVED").length
-                }
+                value={data.loanSummary.finalApprovedCount}
               />
               <Task
                 href="/simpanan/sukarela/penarikan"
                 label="Penarikan sukarela"
-                value={pendingWithdrawals}
+                value={data.pendingWithdrawals}
               />
             </div>
-            {pending.length + pendingWithdrawals > 0 ? (
+            {waitingTotal > 0 ? (
               <div className="mt-5 flex gap-3 rounded-2xl bg-amber-50 p-4 text-amber-800">
                 <AlertTriangle className="shrink-0" size={20} />
                 <p className="text-xs font-semibold">
-                  Ada {pending.length + pendingWithdrawals} transaksi yang
-                  memerlukan tindak lanjut pengelola.
+                  Ada {waitingTotal} transaksi yang memerlukan tindak lanjut
+                  pengelola.
                 </p>
               </div>
             ) : (
@@ -387,6 +188,7 @@ export async function AdminDashboard({
             )}
           </Card>
         </section>
+
         <section className="mt-6 grid gap-6 xl:grid-cols-12">
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-5">
             <CardTitle>Komposisi Simpanan</CardTitle>
@@ -394,7 +196,7 @@ export async function AdminDashboard({
               Saldo bersih per jenis simpanan
             </p>
             <div className="mt-6 space-y-5">
-              {savingBalances.map((x) => (
+              {data.savingBalances.map((x) => (
                 <div key={x.type}>
                   <div className="mb-2 flex justify-between text-sm">
                     <span>{x.type[0] + x.type.slice(1).toLowerCase()}</span>
@@ -404,7 +206,7 @@ export async function AdminDashboard({
                     <div
                       className="h-full rounded-full bg-primary"
                       style={{
-                        width: `${totalSavings ? Math.max(2, (x.value / totalSavings) * 100) : 0}%`,
+                        width: `${data.totalSavings ? Math.max(2, (x.value / data.totalSavings) * 100) : 0}%`,
                       }}
                     />
                   </div>
@@ -412,6 +214,7 @@ export async function AdminDashboard({
               ))}
             </div>
           </Card>
+
           <Card padding="none" className="p-6 sm:p-7 xl:col-span-7">
             <CardTitle>Kondisi Pinjaman</CardTitle>
             <p className="text-sm text-muted-foreground">
@@ -428,12 +231,11 @@ export async function AdminDashboard({
             </div>
             <div className="mt-5 flex justify-between rounded-2xl bg-blue-50 p-4 text-sm">
               <span className="text-blue-700">Angsuran diterima 12 bulan</span>
-              <b className="text-blue-900">
-                {rp(payments.reduce((n, x) => n + x.amount.toNumber(), 0))}
-              </b>
+              <b className="text-blue-900">{rp(data.installment12m)}</b>
             </div>
           </Card>
         </section>
+
         <Card padding="none" className="mt-6 p-6 sm:p-7">
           <div className="flex justify-between">
             <div>
@@ -458,7 +260,7 @@ export async function AdminDashboard({
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {recentSavings.map((x) => (
+                {data.recentSavings.map((x) => (
                   <TableRow key={x.id}>
                     <TableCell>
                       <b>{x.member.name}</b>
@@ -467,11 +269,7 @@ export async function AdminDashboard({
                       </p>
                     </TableCell>
                     <TableCell>{x.savingsType}</TableCell>
-                    <TableCell>
-                      {new Intl.DateTimeFormat("id-ID").format(
-                        x.transactionDate,
-                      )}
-                    </TableCell>
+                    <TableCell>{formatDateShort(x.transactionDate)}</TableCell>
                     <TableCell>
                       <span
                         className={`inline-flex items-center gap-1 font-semibold ${x.transactionType === "SETORAN" ? "text-emerald-600" : "text-orange-600"}`}
@@ -499,6 +297,7 @@ export async function AdminDashboard({
     </>
   );
 }
+
 function Stat({
   icon: Icon,
   label,
@@ -525,6 +324,7 @@ function Stat({
     </Card>
   );
 }
+
 function FinanceSummary({
   label,
   value,
@@ -552,6 +352,7 @@ function FinanceSummary({
     </div>
   );
 }
+
 function Task({
   href,
   label,
@@ -574,100 +375,5 @@ function Task({
         {value}
       </b>
     </Link>
-  );
-}
-function TrendChart({
-  data,
-}: {
-  data: { label: string; savings: number; inflow: number; outflow: number }[];
-}) {
-  const max = Math.max(
-    1,
-    ...data.flatMap((x) => [x.savings, x.inflow, x.outflow]),
-  );
-  const points = (field: "savings" | "inflow" | "outflow") =>
-    data
-      .map(
-        (x, i) =>
-          `${(i * 100) / (data.length - 1)},${100 - (Math.max(0, x[field]) / max) * 88}`,
-      )
-      .join(" ");
-  return (
-    <div className="mt-6">
-      <div className="flex gap-5 text-xs font-semibold">
-        <Legend c="bg-primary" t="Simpanan bersih" />
-        <Legend c="bg-emerald-500" t="Kas masuk" />
-        <Legend c="bg-orange-500" t="Kas keluar" />
-      </div>
-      <svg
-        viewBox="0 0 100 105"
-        preserveAspectRatio="none"
-        className="mt-5 h-64 w-full overflow-visible"
-      >
-        <defs>
-          <linearGradient id="savingArea" x1="0" y1="0" x2="0" y2="1">
-            <stop
-              offset="0"
-              stopColor="var(--color-blue-600)"
-              stopOpacity=".22"
-            />
-            <stop
-              offset="1"
-              stopColor="var(--color-blue-600)"
-              stopOpacity="0"
-            />
-          </linearGradient>
-        </defs>
-        {[25, 50, 75, 100].map((y) => (
-          <line
-            key={y}
-            x1="0"
-            x2="100"
-            y1={y}
-            y2={y}
-            stroke="#e2e8f0"
-            strokeWidth=".3"
-          />
-        ))}
-        <polygon
-          points={`0,100 ${points("savings")} 100,100`}
-          fill="url(#savingArea)"
-        />
-        <polyline
-          points={points("savings")}
-          fill="none"
-          stroke="var(--color-blue-600)"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-        />
-        <polyline
-          points={points("inflow")}
-          fill="none"
-          stroke="#10b981"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-        />
-        <polyline
-          points={points("outflow")}
-          fill="none"
-          stroke="#f97316"
-          strokeWidth="1.5"
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
-      <div className="flex justify-between text-[10px] font-semibold text-slate-400">
-        {data.map((x) => (
-          <span key={x.label}>{x.label}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-function Legend({ c, t }: { c: string; t: string }) {
-  return (
-    <span className="flex items-center gap-2">
-      <i className={`h-2.5 w-2.5 rounded-full ${c}`} />
-      {t}
-    </span>
   );
 }

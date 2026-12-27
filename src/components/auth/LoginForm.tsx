@@ -7,6 +7,7 @@ import { Eye, EyeOff, LoaderCircle } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
+import { stripBasePath } from "@/lib/basePath";
 
 export function LoginForm() {
   const router = useRouter();
@@ -45,7 +46,7 @@ export function LoginForm() {
         const pathname = callbackUrl.startsWith("http")
           ? new URL(callbackUrl).pathname
           : callbackUrl;
-        const normalized = pathname.replace(/^(\/prajamakmur)+/, "");
+        const normalized = stripBasePath(pathname);
         if (
           normalized.startsWith("/") &&
           !normalized.startsWith("//") &&

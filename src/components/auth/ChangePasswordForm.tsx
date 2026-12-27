@@ -12,8 +12,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/shared/FormField";
 import { PASSWORD_RULES } from "@/lib/passwordPolicy";
+import { BASE_PATH } from "@/lib/basePath";
 
-const BASE_PATH = "/prajamakmur";
 const initial: ChangePasswordState = {};
 
 export function ChangePasswordForm() {

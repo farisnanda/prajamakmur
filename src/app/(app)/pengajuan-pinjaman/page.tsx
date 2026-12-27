@@ -1,0 +1,322 @@
+import { Check, Circle, Clock3, FileCheck2 } from "lucide-react";
+import { redirect } from "next/navigation";
+import { Topbar } from "@/components/layout/Topbar";
+import { MemberLoanApplicationForm } from "@/components/loans/MemberLoanApplicationForm";
+import { LoanSimulator } from "@/components/loans/LoanSimulator";
+import { LoanStatusBadge } from "@/components/loans/LoanStatusBadge";
+import { requirePageSession } from "@/lib/auth";
+import {
+  formatDate,
+  formatDateLong,
+  formatRupiah as rupiah,
+} from "@/lib/format";
+import { prisma } from "@/lib/prisma";
+import { PageMain } from "@/components/shared/PageMain";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Card, CardTitle } from "@/components/ui/card";
+import { StatCard } from "@/components/shared/StatCard";
+
+const statusInfo = {
+  SUBMITTED: { label: "Menunggu Bendahara Gaji", activeStep: 0 },
+  SALARY_TREASURER_APPROVED: {
+    label: "Menunggu Ketua Koperasi",
+    activeStep: 1,
+  },
+  FINAL_APPROVED: { label: "Menunggu Transfer Admin", activeStep: 2 },
+  ACTIVE: { label: "Sudah Dicairkan", activeStep: 3 },
+  REJECTED: { label: "Ditolak", activeStep: 0 },
+  LUNAS: { label: "Lunas", activeStep: 3 },
+} as const;
+const steps = [
+  "Bendahara Gaji",
+  "Ketua Koperasi",
+  "Transfer Admin",
+  "Pinjaman Berjalan",
+];
+
+export default async function MemberLoanApplicationPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ success?: string }>;
+}) {
+  const session = await requirePageSession({
+    roles: ["ANGGOTA"],
+    redirectTo: "/pinjaman",
+  });
+  const query = await searchParams;
+  const member = await prisma.member.findFirst({
+    where: { user: { id: session.user.id }, isActive: true },
+    include: {
+      loans: {
+        include: { payments: { orderBy: { paymentDate: "desc" } } },
+        orderBy: { applicationDate: "desc" },
+      },
+    },
+  });
+  if (!member) redirect("/dashboard");
+  const activeTotal = member.loans
+    .filter((loan) => loan.status === "ACTIVE")
+    .reduce((sum, loan) => sum + loan.principalAmount.toNumber(), 0);
+  const limit = member.employmentStatus === "PNS" ? 50_000_000 : 40_000_000;
+  const remainingLimit = Math.max(0, limit - activeTotal);
+  const pending = member.loans.find((loan) =>
+    ["SUBMITTED", "SALARY_TREASURER_APPROVED", "FINAL_APPROVED"].includes(
+      loan.status,
+    ),
+  );
+
+  return (
+    <>
+      <Topbar
+        user={session.user}
+        title="Pengajuan Pinjaman"
+        subtitle="Ajukan dan pantau proses persetujuan pinjaman Anda"
+      />
+      <PageMain>
+        {query.success && (
+          <div className="mb-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-700">
+            Pengajuan berhasil dikirim ke Bendahara Gaji.
+          </div>
+        )}
+        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <StatCard label="Plafon Anda" value={rupiah(limit)} />
+          <StatCard label="Pinjaman Berjalan" value={rupiah(activeTotal)} />
+          <StatCard
+            label="Sisa Limit"
+            value={rupiah(remainingLimit)}
+            highlight
+          />
+        </section>
+
+        <LoanSimulator />
+
+        {pending && (
+          <section className="mt-6 rounded-card border border-blue-100 bg-card p-7 shadow-sm">
+            <div className="flex items-start justify-between">
+              <div>
+                <div className="flex items-center gap-2 text-blue-700">
+                  <Clock3 size={20} />
+                  <h3 className="text-lg font-bold">
+                    Posisi Pengajuan Saat Ini
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {pending.loanNumber} ·{" "}
+                  {rupiah(pending.principalAmount.toNumber())} ·{" "}
+                  {pending.tenureMonths} bulan
+                </p>
+              </div>
+              <span className="rounded-full bg-amber-100 px-4 py-2 text-xs font-bold text-amber-700">
+                {statusInfo[pending.status].label}
+              </span>
+            </div>
+            <Progress activeStep={statusInfo[pending.status].activeStep} />
+            <div className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm">
+              <p className="font-bold text-slate-800">{pending.purpose}</p>
+              <p className="mt-1 text-muted-foreground">
+                Diajukan {formatDateLong(pending.applicationDate)} · Bunga
+                anuitas 10%
+              </p>
+            </div>
+          </section>
+        )}
+
+        {!pending && (
+          <Card className="mt-6">
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                <FileCheck2 size={23} />
+              </div>
+              <div>
+                <CardTitle>Ajukan Pinjaman Baru</CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Bunga tetap 10% per tahun, tenor maksimal 20 bulan.
+                </p>
+              </div>
+            </div>
+            <MemberLoanApplicationForm remainingLimit={remainingLimit} />
+          </Card>
+        )}
+
+        <Card className="mt-6">
+          <CardTitle>Kewajiban Pinjaman Saya</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Rincian total kewajiban, pembayaran, dan saldo yang belum dibayar
+          </p>
+          <div className="mt-5 space-y-4">
+            {member.loans
+              .filter((loan) => loan.status === "ACTIVE")
+              .map((loan) => {
+                const totalObligation =
+                  (loan.monthlyPayment?.toNumber() ?? 0) * loan.tenureMonths;
+                const paid = loan.payments.reduce(
+                  (sum, payment) => sum + payment.amount.toNumber(),
+                  0,
+                );
+                const outstanding = Math.max(0, totalObligation - paid);
+                const progress = totalObligation
+                  ? Math.min(100, (paid / totalObligation) * 100)
+                  : 0;
+                return (
+                  <div
+                    key={loan.id}
+                    className="rounded-2xl border border-border p-5"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <p className="font-bold text-slate-900">
+                          {loan.loanNumber}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Pokok {rupiah(loan.principalAmount.toNumber())} ·
+                          Angsuran{" "}
+                          {rupiah(loan.monthlyPayment?.toNumber() ?? 0)}/bulan
+                        </p>
+                      </div>
+                      <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+                        Berjalan
+                      </span>
+                    </div>
+                    <div className="mt-5 grid gap-4 sm:grid-cols-3">
+                      <Obligation
+                        label="Total Kewajiban"
+                        value={rupiah(totalObligation)}
+                      />
+                      <Obligation
+                        label="Sudah Dibayar"
+                        value={rupiah(paid)}
+                        positive
+                      />
+                      <Obligation
+                        label="Belum Dibayar"
+                        value={rupiah(outstanding)}
+                        warning
+                      />
+                    </div>
+                    <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-emerald-500"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                    <div className="mt-2 flex justify-between text-xs font-semibold text-muted-foreground">
+                      <span>{loan.payments.length} pembayaran tercatat</span>
+                      <span>{progress.toFixed(0)}% lunas</span>
+                    </div>
+                  </div>
+                );
+              })}
+            {!member.loans.some((loan) => loan.status === "ACTIVE") && (
+              <div className="py-10 text-center text-sm text-slate-400">
+                Belum ada pinjaman berjalan.
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card className="mt-6">
+          <CardTitle>Riwayat Pengajuan</CardTitle>
+          <div className="mt-5 overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nomor</TableHead>
+                  <TableHead>Nominal</TableHead>
+                  <TableHead>Tenor</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Tanggal</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {member.loans.map((loan) => (
+                  <TableRow key={loan.id}>
+                    <TableCell className="font-bold text-slate-800">
+                      {loan.loanNumber}
+                    </TableCell>
+                    <TableCell>
+                      {rupiah(loan.principalAmount.toNumber())}
+                    </TableCell>
+                    <TableCell>{loan.tenureMonths} bulan</TableCell>
+                    <TableCell>
+                      <LoanStatusBadge
+                        status={loan.status}
+                        label={statusInfo[loan.status].label}
+                        loanNumber={loan.loanNumber}
+                        rejectionNote={loan.rejectionNote}
+                      />
+                    </TableCell>
+                    <TableCell>{formatDate(loan.applicationDate)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </Card>
+      </PageMain>
+    </>
+  );
+}
+
+function Progress({ activeStep }: { activeStep: number }) {
+  return (
+    <div className="mt-8 grid grid-cols-4">
+      <div className="col-span-4 mx-[12.5%] mb-[-22px] h-1 bg-slate-200">
+        <div
+          className="h-full bg-primary transition-all"
+          style={{ width: `${(activeStep / 3) * 100}%` }}
+        />
+      </div>
+      {steps.map((step, index) => {
+        const done = index <= activeStep;
+        return (
+          <div
+            key={step}
+            className="relative flex flex-col items-center text-center"
+          >
+            <div
+              className={`z-[1] flex h-11 w-11 items-center justify-center rounded-full border-4 border-white ${done ? "bg-primary text-white" : "bg-slate-200 text-slate-400"}`}
+            >
+              {index < activeStep ? <Check size={19} /> : <Circle size={15} />}
+            </div>
+            <p
+              className={`mt-2 text-xs font-bold ${done ? "text-blue-700" : "text-slate-400"}`}
+            >
+              {step}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+function Obligation({
+  label,
+  value,
+  positive = false,
+  warning = false,
+}: {
+  label: string;
+  value: string;
+  positive?: boolean;
+  warning?: boolean;
+}) {
+  return (
+    <div
+      className={`rounded-xl p-4 ${positive ? "bg-emerald-50" : warning ? "bg-amber-50" : "bg-slate-50"}`}
+    >
+      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+      <p
+        className={`mt-1 text-lg font-bold ${positive ? "text-emerald-700" : warning ? "text-amber-700" : "text-slate-900"}`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}

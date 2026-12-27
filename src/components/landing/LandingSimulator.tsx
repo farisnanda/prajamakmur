@@ -3,14 +3,12 @@
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
 import { useState } from "react";
+import { formatRupiahCompact as rupiah } from "@/lib/format";
 
 const RATE = 10; // % per tahun, anuitas (sama dengan aturan pinjaman di sistem)
 const MAX_TENOR = 20;
 const LIMIT = { PNS: 50_000_000, PPPK: 40_000_000 } as const;
 type Status = keyof typeof LIMIT;
-
-const rupiah = (value: number) =>
-  `Rp${Math.round(value).toLocaleString("id-ID")}`;
 
 function monthlyInstallment(amount: number, months: number) {
   const r = RATE / 100 / 12;

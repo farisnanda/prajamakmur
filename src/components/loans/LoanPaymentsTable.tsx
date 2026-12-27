@@ -5,7 +5,7 @@ import { Banknote, CheckSquare, Eye } from "lucide-react";
 import {
   createBulkLoanPayments,
   createLoanInstallmentPayments,
-} from "@/app/pinjaman/pembayaran/actions";
+} from "@/app/(app)/pinjaman/pembayaran/actions";
 import {
   Table,
   TableBody,
@@ -20,6 +20,7 @@ import { Modal, ModalBody } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/shared/FormField";
 import { TableEmpty } from "@/components/shared/TableEmpty";
+import { formatRupiah as rupiah, localToday } from "@/lib/format";
 
 export type BorrowerPaymentRow = {
   id: string;
@@ -39,16 +40,6 @@ export type BorrowerPaymentRow = {
     outstanding: number;
   }[];
 };
-const rupiah = (value: number) =>
-  new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(value);
-const localToday = () =>
-  new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
 
 export function LoanPaymentsTable({
   borrowers,

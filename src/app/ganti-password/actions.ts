@@ -1,9 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { getServerSession } from "next-auth";
 import { z } from "zod";
-import { authOptions } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/auth";
 import { audit } from "@/lib/audit";
 import { passwordRulesMessage } from "@/lib/passwordPolicy";
 import { prisma } from "@/lib/prisma";
@@ -20,7 +19,7 @@ export async function changePassword(
   _state: ChangePasswordState,
   formData: FormData,
 ): Promise<ChangePasswordState> {
-  const session = await getServerSession(authOptions);
+  const session = await getCurrentSession();
   if (!session) return { message: "Sesi berakhir. Silakan masuk kembali." };
 
   const parsed = schema.safeParse({

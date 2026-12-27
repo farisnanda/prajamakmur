@@ -1,6 +1,6 @@
 "use client";
 import { MoneyInput } from "@/components/ui/MoneyInput";
-import { requestVoluntaryWithdrawal } from "@/app/penarikan-sukarela/actions";
+import { requestVoluntaryWithdrawal } from "@/app/(app)/penarikan-sukarela/actions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/shared/FormField";

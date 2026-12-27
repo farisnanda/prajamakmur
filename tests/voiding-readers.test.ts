@@ -50,22 +50,23 @@ describe("pembaca mengabaikan transaksi batal", () => {
 describe("semua query simpanan/belanja menyaring voidedAt", () => {
   // Query riwayat yang sengaja menampilkan baris batal (dengan lencana) dikecualikan eksplisit.
   const files = [
-    "src/app/anggota/[id]/page.tsx",
-    "src/app/dashboard/page.tsx",
-    "src/app/penarikan-sukarela/actions.ts",
-    "src/app/penarikan-sukarela/page.tsx",
-    "src/app/simpanan/actions.ts",
-    "src/components/dashboard/AdminDashboard.tsx",
+    "src/app/(app)/anggota/[id]/page.tsx",
+    "src/components/dashboard/MemberDashboard.tsx",
+    "src/app/(app)/penarikan-sukarela/actions.ts",
+    "src/app/(app)/penarikan-sukarela/page.tsx",
+    "src/app/(app)/simpanan/actions.ts",
+    "src/lib/dashboard.ts",
     "src/lib/principalSavings.ts",
     "src/lib/tagihan/load.ts",
-    "src/app/akuntansi/hasil-usaha/page.tsx",
+    "src/app/(app)/akuntansi/hasil-usaha/page.tsx",
     "src/components/savings/SavingsLedger.tsx",
-    "src/app/akuntansi/belanja-operasional/page.tsx",
+    "src/app/(app)/akuntansi/belanja-operasional/page.tsx",
   ];
   const listExceptions: Record<string, number> = {
-    // daftar riwayat: baris batal tampil dengan lencana, total tetap menyaring
+    // daftar riwayat: baris batal tampil dengan lencana, total/saldo tetap menyaring voidedAt: null
+    "src/app/(app)/anggota/[id]/page.tsx": 4, // 1 groupBy hitung baris + 3 findMany paginasi riwayat (pokok/wajib/sukarela)
     "src/components/savings/SavingsLedger.tsx": 2, // count + findMany daftar
-    "src/app/akuntansi/belanja-operasional/page.tsx": 2, // count + findMany daftar
+    "src/app/(app)/akuntansi/belanja-operasional/page.tsx": 2, // count + findMany daftar
   };
   const re = /\b(savingsTransaction|operationalExpense)\.(findMany|groupBy|count|aggregate)\(/g;
 
@@ -84,8 +85,9 @@ describe("semua query simpanan/belanja menyaring voidedAt", () => {
     });
   }
 
-  it("principalSavings dan pembaca tagihan memakai voidedAt: null", () => {
+  it("principalSavings, pembaca tagihan, dan agregasi SQL dashboard menyaring voidedAt", () => {
     assert.match(readFileSync("src/lib/principalSavings.ts", "utf8"), /voidedAt: null/);
     assert.match(readFileSync("src/lib/tagihan/load.ts", "utf8"), /voidedAt: null/);
+    assert.match(readFileSync("src/lib/dashboard.ts", "utf8"), /"voidedAt" IS NULL/);
   });
 });

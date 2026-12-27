@@ -1,7 +1,5 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
 import { ChangePasswordForm } from "@/components/auth/ChangePasswordForm";
-import { authOptions } from "@/lib/auth";
+import { requirePageSession } from "@/lib/auth";
 import { SignOutLink } from "@/components/auth/SignOutLink";
 import { Card } from "@/components/ui/card";
 import type { Metadata } from "next";
@@ -12,8 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ChangePasswordPage() {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
+  const session = await requirePageSession();
 
   const forced = session.user.mustChangePassword;
 

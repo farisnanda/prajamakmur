@@ -4,7 +4,7 @@ import { Alert } from "@/components/ui/alert";
 
 import { useActionState } from "react";
 import { LoaderCircle, Save } from "lucide-react";
-import type { MemberFormState } from "@/app/anggota/actions";
+import type { MemberFormState } from "@/app/(app)/anggota/actions";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";

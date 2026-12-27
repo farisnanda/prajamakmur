@@ -3,8 +3,7 @@
 import { useState } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const BASE_PATH = "/prajamakmur";
+import { BASE_PATH } from "@/lib/basePath";
 
 /*
  * Tombol unduh berkas dari route handler. Mengambil berkas lewat fetch supaya pengguna melihat

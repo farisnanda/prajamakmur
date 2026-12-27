@@ -59,7 +59,13 @@ work
 .windsurf
 .zcode
 .zencoder
-.claude/skills
+.claude
+.github
+docs
+deploy
+README.md
+AGENTS.md
+CLAUDE.md
 .graphifyignore
 skills
 skills-lock.json

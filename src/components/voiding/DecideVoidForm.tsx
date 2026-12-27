@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { Check, Loader2, X } from "lucide-react";
-import { decideVoid, type VoidActionState } from "@/app/pembatalan/actions";
+import { decideVoid, type VoidActionState } from "@/app/(app)/pembatalan/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

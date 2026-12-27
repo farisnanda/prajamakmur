@@ -5,7 +5,7 @@ import { LoaderCircle, Send } from "lucide-react";
 import {
   createLoanApplication,
   type LoanFormState,
-} from "@/app/pinjaman/actions";
+} from "@/app/(app)/pinjaman/actions";
 import { MoneyInput } from "@/components/ui/MoneyInput";
 import { Alert } from "@/components/ui/alert";
 import { Select } from "@/components/ui/select";

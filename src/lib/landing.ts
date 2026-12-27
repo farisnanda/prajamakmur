@@ -1,3 +1,5 @@
+import { withBasePath } from "@/lib/basePath";
+
 export type LandingData = {
   badge: string;
   heroTitle: string;
@@ -77,5 +79,5 @@ export function landingData(value: unknown): LandingData {
   };
 }
 export function mediaUrl(value: string) {
-  return value.startsWith("/uploads/") ? `/prajamakmur${value}` : value;
+  return value.startsWith("/uploads/") ? withBasePath(value) : value;
 }

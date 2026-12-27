@@ -5,16 +5,13 @@ import { MoneyInput } from "@/components/ui/MoneyInput";
 import {
   createCashTransaction,
   createOperationalExpense,
-} from "@/app/akuntansi/actions";
+} from "@/app/(app)/akuntansi/actions";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/shared/FormField";
+import { formatRupiahCompact as rupiah, localToday as today } from "@/lib/format";
 
-const today = () =>
-  new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
 type A = { id: string; name: string; balance: number };
 export type FundOption = { category: string; label: string; balance: number };
 const OPERATING: [string, string][] = [
@@ -25,7 +22,6 @@ const OPERATING: [string, string][] = [
   ["HONORARIUM_NARASUMBER", "Honorarium Narasumber"],
   ["HONORARIUM_SIDANG", "Honorarium Sidang"],
 ];
-const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 export function CashFlowForm({ accounts }: { accounts: A[] }) {
   return (
     <form

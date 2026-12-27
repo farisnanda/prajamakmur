@@ -69,11 +69,10 @@ memblokir klik di luar pohonnya dan akan membuat konfirmasi tak bisa diklik.
 | `TableEmpty` | baris "belum ada data" (`colSpan`) |
 | `ListFilters`, `Pagination` | filter + paginasi daftar (sudah ada) |
 
-Pola halaman:
+Pola halaman di bawah `src/app/(app)/` (`<AppSidebar />` dipasang otomatis oleh `src/app/(app)/layout.tsx`):
 
 ```tsx
 <>
-  <AppSidebar />
   <Topbar user={s.user} title="…" subtitle="…" />
   <PageMain>
     {error && <Alert variant="error" className="mb-5">…</Alert>}
@@ -88,16 +87,14 @@ Pola halaman:
 
 ## 5. Aturan proyek yang tetap berlaku
 
-- `basePath` `/prajamakmur`: `<Link href>` dan `formAction` memakai path tanpa
-  prefix; jangan hardcode prefix.
+- `basePath` diatur lewat `src/lib/basePath.ts` (bawaan `/prajamakmur`, dapat diubah melalui `NEXT_PUBLIC_BASE_PATH`): `<Link href>` dan `formAction` memakai path tanpa prefix; untuk `<a href>` / `fetch` / `signOut`, gunakan `withBasePath(...)`.
 - File `"use server"` hanya mengekspor fungsi async; jangan `redirect()` di
   dalam `try/catch`.
-- Logika bisnis, server action, `src/lib/ledger`, dan skema DB tidak disentuh
-  refactor ini.
+- Format mata uang dan tanggal memakai helper bersama di `src/lib/format.ts`; otorisasi halaman/aksi memakai `requirePageSession` / `requireActionSession` / `getAuthorizedSession` di `src/lib/auth.ts`.
 
 ## 6. Format
 
-`npm run format` memformat `src/**/*.tsx` dengan Prettier +
+`npm run format` memformat `src/**/*.{ts,tsx}`, `tests/**/*.ts`, dan `scripts/**/*.ts` dengan Prettier +
 `prettier-plugin-tailwindcss` (urutan class kanonik; mengenali `cn`, `cva`,
 `buttonVariants`). Konfigurasi di `.prettierrc.json`.
 
@@ -118,7 +115,7 @@ Periksa hasilnya terhadap token di atas; sesuaikan bila memakai warna literal.
 ## Status memuat
 
 - **Pindah halaman:** setiap bagian aplikasi punya `loading.tsx` yang memakai `PageSkeleton` (daftar/laporan) atau `DashboardSkeleton`
-  dari `src/components/shared/PageSkeleton.tsx`. Sidebar asli tetap tampil; topbar dan isi diganti blok `Skeleton`
+  dari `src/components/shared/PageSkeleton.tsx`. Sidebar dipasang permanen oleh `src/app/(app)/layout.tsx`; topbar dan isi diganti blok `Skeleton`
   (`src/components/ui/skeleton.tsx`). Halaman baru di bagian yang sudah ada otomatis ikut; bagian baru cukup menambah
   `loading.tsx` berisi `export { default } from "@/components/shared/PageSkeleton";`.
 - **Jeda tampil:** kerangka muncul 0,15 detik setelah navigasi mulai (`.skeleton-delay`), jadi halaman yang cepat

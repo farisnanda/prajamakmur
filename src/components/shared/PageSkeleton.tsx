@@ -1,18 +1,16 @@
-import { AppSidebar } from "@/components/layout/AppSidebar";
 import { PageMain } from "@/components/shared/PageMain";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /*
  * Kerangka tunggu halaman terautentikasi (dipakai oleh loading.tsx per bagian aplikasi).
- * Sidebar asli tetap tampil supaya navigasi tidak berkedip; hanya topbar dan isi halaman yang diganti blok abu-abu.
+ * Sidebar dipasang permanen oleh src/app/(app)/layout.tsx; hanya topbar dan isi halaman yang diganti blok abu-abu.
  * Kerangka muncul setelah jeda singkat (.skeleton-delay) sehingga halaman yang cepat dimuat tidak berkedip.
  */
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <AppSidebar />
       <header className="fixed top-0 right-0 left-0 z-30 flex h-16 items-center gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-xl sm:px-6 lg:left-sidebar lg:h-20 lg:px-10">
         <div className="min-w-0 flex-1 space-y-2">
           <Skeleton className="h-5 w-40" />

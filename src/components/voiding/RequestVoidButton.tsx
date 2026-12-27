@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Ban, Loader2 } from "lucide-react";
-import { requestVoid, type VoidActionState } from "@/app/pembatalan/actions";
+import { requestVoid, type VoidActionState } from "@/app/(app)/pembatalan/actions";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";

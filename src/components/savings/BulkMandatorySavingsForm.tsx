@@ -6,7 +6,7 @@ import {
   createBulkMandatorySavings,
   createBulkPrincipalSavings,
   type BulkMandatorySavingsState,
-} from "@/app/simpanan/actions";
+} from "@/app/(app)/simpanan/actions";
 import { Alert } from "@/components/ui/alert";
 
 import { Input } from "@/components/ui/input";

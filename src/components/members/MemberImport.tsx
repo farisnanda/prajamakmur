@@ -12,8 +12,9 @@ import {
   TriangleAlert,
   Upload,
 } from "lucide-react";
-import { importMembers, type ImportState } from "@/app/anggota/import-actions";
+import { importMembers, type ImportState } from "@/app/(app)/anggota/import-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { withBasePath } from "@/lib/basePath";
 
 const initial: ImportState = {};
 
@@ -145,7 +146,7 @@ export function MemberImport() {
           <li>Unggah file, lalu klik Impor Anggota.</li>
         </ol>
         <a
-          href="/prajamakmur/anggota/tambah/template"
+          href={withBasePath("/anggota/tambah/template")}
           className={buttonVariants({
             variant: "outline",
             className: "mt-5 h-10 font-semibold text-slate-800",

@@ -1,9 +1,8 @@
 import { ArrowLeft } from "lucide-react";
-import { getServerSession } from "next-auth";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/auth/LoginForm";
-import { authOptions } from "@/lib/auth";
+import { getCurrentSession } from "@/lib/auth";
 import { landingData, mediaUrl } from "@/lib/landing";
 import { prisma } from "@/lib/prisma";
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LoginPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getCurrentSession();
   if (session) redirect("/dashboard");
 
   // The same photo as the landing hero, when one is uploaded.

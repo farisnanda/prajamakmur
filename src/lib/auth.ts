@@ -1,9 +1,55 @@
+import type { Role } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import type { NextAuthOptions } from "next-auth";
+import {
+  getServerSession,
+  type NextAuthOptions,
+  type Session,
+} from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { redirect } from "next/navigation";
+import { cache } from "react";
 import { z } from "zod";
 import { assertLoginAllowed, clientIp, recordLoginAttempt } from "@/lib/loginLimiter";
 import { prisma } from "@/lib/prisma";
+
+export const ADMIN_ROLES = ["SUPER_ADMIN", "ADMIN_KOPERASI"] as const satisfies readonly Role[];
+export const FINANCE_ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN_KOPERASI",
+  "BENDAHARA",
+] as const satisfies readonly Role[];
+export const MEMBER_MANAGER_ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN_KOPERASI",
+  "PENGURUS",
+] as const satisfies readonly Role[];
+export const ACCOUNTING_WRITE_ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN_KOPERASI",
+  "BENDAHARA",
+  "PENGURUS",
+] as const satisfies readonly Role[];
+export const LEDGER_CONFIG_ROLES = [
+  "SUPER_ADMIN",
+  "BENDAHARA",
+] as const satisfies readonly Role[];
+export const AUDIT_ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN_KOPERASI",
+  "AUDITOR",
+] as const satisfies readonly Role[];
+export const STAFF_ROLES = [
+  "SUPER_ADMIN",
+  "ADMIN_KOPERASI",
+  "BENDAHARA",
+  "PENGURUS",
+  "AUDITOR",
+  "KETUA_KOPERASI",
+] as const satisfies readonly Role[];
+
+export function hasRole(role: Role, allowed: readonly Role[]): boolean {
+  return allowed.includes(role);
+}
 
 const credentialsSchema = z.object({
   // NIP/NI anggota, atau email (Super Admin dan akun lama).
@@ -107,3 +153,58 @@ export const authOptions: NextAuthOptions = {
     },
   },
 };
+
+/**
+ * Ambil sesi aktif sekali per request (dideduplikasi dengan React cache agar
+ * pemeriksaan status user ke database tidak berulang di halaman & audit log).
+ */
+export const getCurrentSession = cache(() => getServerSession(authOptions));
+
+/**
+ * Pastikan pengguna sudah masuk (dan memenuhi batasan role bila diberikan)
+ * di dalam Server Component / halaman. Redirect otomatis bila tidak memenuhi.
+ */
+export async function requirePageSession(options?: {
+  roles?: readonly Role[];
+  disallowRoles?: readonly Role[];
+  redirectTo?: string;
+}): Promise<Session> {
+  const session = await getCurrentSession();
+  if (!session) redirect("/login");
+  const fallback = options?.redirectTo ?? "/dashboard";
+  if (options?.roles && !options.roles.includes(session.user.role)) {
+    redirect(fallback);
+  }
+  if (options?.disallowRoles?.includes(session.user.role)) {
+    redirect(fallback);
+  }
+  return session;
+}
+
+/**
+ * Pastikan pengguna sudah masuk dan memiliki salah satu role yang diizinkan
+ * di dalam Server Action; lempar Error bila tidak berwenang.
+ */
+export async function requireActionSession(
+  roles?: readonly Role[],
+  errorMessage = "Anda tidak memiliki akses.",
+): Promise<Session> {
+  const session = await getCurrentSession();
+  if (!session || (roles && !roles.includes(session.user.role))) {
+    throw new Error(errorMessage);
+  }
+  return session;
+}
+
+/**
+ * Ambil sesi saat ini bila terautentikasi dan (opsional) termasuk role yang diizinkan;
+ * kembalikan null bila tidak memenuhi (cocok untuk Route Handler atau Action dengan state error).
+ */
+export async function getAuthorizedSession(
+  roles?: readonly Role[],
+): Promise<Session | null> {
+  const session = await getCurrentSession();
+  if (!session) return null;
+  if (roles && !roles.includes(session.user.role)) return null;
+  return session;
+}
