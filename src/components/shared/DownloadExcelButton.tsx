@@ -13,13 +13,18 @@ import { BASE_PATH } from "@/lib/basePath";
 export function DownloadExcelButton({
   path,
   field,
+  fields,
   label = "Unduh Excel",
+  className,
 }: {
   /** Path route tanpa basePath, mis. "/tagihan/export". */
   path: string;
-  /** Nama kolom form yang dikirim sebagai query, mis. "periode". */
-  field: string;
+  /** Nama kolom form tunggal yang dikirim sebagai query, mis. "periode". */
+  field?: string;
+  /** Daftar nama kolom form yang dikirim sebagai query, mis. ["q", "from", "to"]. */
+  fields?: readonly string[];
   label?: string;
+  className?: string;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -28,10 +33,18 @@ export function DownloadExcelButton({
     setError("");
     setPending(true);
     try {
-      const value = form ? new FormData(form).get(field) : null;
-      const query = value
-        ? `?${field}=${encodeURIComponent(String(value))}`
-        : "";
+      const names = fields ?? (field ? [field] : []);
+      const params = new URLSearchParams();
+      if (form && names.length > 0) {
+        const data = new FormData(form);
+        for (const name of names) {
+          const value = data.get(name);
+          const text = value === null ? "" : String(value).trim();
+          if (text) params.set(name, text);
+        }
+      }
+      const qs = params.toString();
+      const query = qs ? `?${qs}` : "";
       const response = await fetch(`${BASE_PATH}${path}${query}`, {
         credentials: "same-origin",
       });
@@ -61,7 +74,7 @@ export function DownloadExcelButton({
       <Button
         type="button"
         variant="outline"
-        className="gap-2 border-slate-300 px-5 text-slate-700"
+        className={`gap-2 border-slate-300 px-5 text-slate-700 ${className ?? ""}`.trim()}
         disabled={pending}
         onClick={(event) => void download(event.currentTarget.form)}
       >
@@ -73,7 +86,10 @@ export function DownloadExcelButton({
         {pending ? "Menyiapkan..." : label}
       </Button>
       {error && (
-        <p role="alert" className="basis-full text-sm font-medium text-red-700">
+        <p
+          role="alert"
+          className="col-span-full basis-full text-sm font-medium text-red-700"
+        >
           {error}
         </p>
       )}

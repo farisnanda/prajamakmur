@@ -20,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { DownloadExcelButton } from "@/components/shared/DownloadExcelButton";
 import { TableEmpty } from "@/components/shared/TableEmpty";
 import { VoidCell } from "@/components/voiding/VoidCell";
 import { loadPendingIds, resolveCashRowTargets } from "@/lib/voiding/requests";
@@ -130,19 +131,20 @@ export default async function Page({
             </div>
             <AccountingEntryModal kind="cash" accounts={options} />
           </div>
-          <form className="mt-5 grid grid-cols-6 gap-3">
+          <form className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <Input
               name="q"
               defaultValue={q.q}
               placeholder="Cari keterangan / referensi"
               size="compact"
               surface="plain"
-              className="col-span-2"
+              className="sm:col-span-2"
             />
             <Input
               name="from"
               type="date"
               defaultValue={q.from}
+              aria-label="Dari tanggal"
               size="compact"
               surface="plain"
             />
@@ -150,6 +152,7 @@ export default async function Page({
               name="to"
               type="date"
               defaultValue={q.to}
+              aria-label="Sampai tanggal"
               size="compact"
               surface="plain"
             />
@@ -176,9 +179,13 @@ export default async function Page({
               <option value="INFLOW">Kas masuk</option>
               <option value="OUTFLOW">Kas keluar</option>
             </Select>
-            <Button variant="dark" className="col-start-6">
-              Terapkan
-            </Button>
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-2 lg:col-span-6">
+              <Button variant="dark">Terapkan</Button>
+              <DownloadExcelButton
+                path="/akuntansi/arus-kas/export"
+                fields={["q", "from", "to", "accountId", "type"]}
+              />
+            </div>
           </form>
           <Table className="mt-5">
             <TableHeader>

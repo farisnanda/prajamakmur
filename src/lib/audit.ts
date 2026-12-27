@@ -28,6 +28,8 @@ export const AUDIT_ACTIONS = {
   SETTINGS_LANDING: "Ubah konten landing",
   NEWS_CHANGE: "Berita",
   NERACA_EXPORT: "Unduh Neraca (Excel)",
+  JURNAL_EXPORT: "Unduh Jurnal Umum (Excel)",
+  ARUS_KAS_EXPORT: "Unduh Arus Kas Tercatat (Excel)",
   TAGIHAN_EXPORT: "Unduh tagihan potongan gaji (Excel)",
   SALDO_IMPORT: "Impor saldo simpanan 2025 (Excel)",
   VOID_REQUEST: "Ajukan pembatalan transaksi",

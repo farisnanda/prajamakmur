@@ -23,6 +23,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { DownloadExcelButton } from "@/components/shared/DownloadExcelButton";
 import { TableEmpty } from "@/components/shared/TableEmpty";
 
 const rp = (v: Prisma.Decimal) => (v.isZero() ? "" : formatRp(v));
@@ -105,9 +106,13 @@ export default async function Page({ searchParams }: { searchParams: Params }) {
               size="compact"
               surface="plain"
             />
-            <Button variant="dark" className="sm:col-start-4">
-              Terapkan
-            </Button>
+            <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-4">
+              <Button variant="dark">Terapkan</Button>
+              <DownloadExcelButton
+                path="/akuntansi/jurnal/export"
+                fields={["q", "from", "to"]}
+              />
+            </div>
           </form>
 
           <div className="mt-5 overflow-x-auto">
