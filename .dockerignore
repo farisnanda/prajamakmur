@@ -62,10 +62,9 @@ work
 .claude
 .github
 docs
-deploy
+deploy/*
+!deploy/docker-entrypoint.sh
 README.md
-AGENTS.md
-CLAUDE.md
 .graphifyignore
 skills
 skills-lock.json

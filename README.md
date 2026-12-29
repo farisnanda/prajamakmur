@@ -1,158 +1,72 @@
 # Praja Makmur
 
-Project koperasi digital berbasis Next.js 16, React 19, Prisma, dan PostgreSQL.
+Aplikasi manajemen koperasi simpan pinjam berbasis **Next.js 16**, **React 19**, **Prisma 7**, dan **PostgreSQL**.
 
-## Fitur yang sudah ada
+## Fitur Utama
 
-- Login dan proteksi halaman
-- Dashboard utama
-- Master anggota
-- Simpanan pokok, wajib, sukarela
-- Pencatatan simpanan wajib bulanan massal
+- **Portal & Berita:** Halaman profil koperasi publik, berita/kegiatan, dan pengelolaan konten.
+- **Keanggotaan:** Master anggota, impor Excel, profil anggota, dan kontrol akses berbasis peran (RBAC).
+- **Simpanan:** Simpanan pokok, wajib (pencatatan bulanan massal), sukarela, verifikasi penarikan, dan impor saldo awal.
+- **Pinjaman & Tagihan:** Pengajuan, persetujuan, pencairan, pembayaran angsuran, serta ekspor tagihan potongan gaji (`.xlsx`).
+- **Akuntansi & Buku Besar:** Arus kas, belanja operasional, hasil usaha, jurnal umum otomatis, neraca, laporan arus kas, pembatalan transaksi (void + jurnal balik), serta ekspor Excel untuk **Neraca**, **Jurnal Umum**, dan **Arus Kas Tercatat**.
+- **Audit & Keamanan:** Jejak audit aktivitas, batas percobaan login, dan wajib ganti kata sandi awal.
 
-## Teknologi
+## Struktur Direktori
 
-- Next.js 16
-- React 19
-- Prisma 7
-- PostgreSQL
-- NextAuth
-- Tailwind CSS 4
-
-## Menjalankan project di PC ini
-
-1. Install dependency
-
-```bash
-npm install
+```text
+.
+├── .github/workflows/   # CI otomatis (lint, typecheck, test, build)
+├── deploy/              # Entrypoint Docker, skrip backup/restore, konfigurasi Apache
+├── docs/                # Panduan deploy production, backfill buku besar, konvensi UI
+├── prisma/              # Skema database, migrasi, dan seed
+├── scripts/             # Skrip operasional CLI (seed buku besar, backfill, buat user)
+├── src/
+│   ├── app/             # Next.js App Router (rute publik & route group (app) terautentikasi)
+│   ├── components/      # Komponen UI per domain (accounting, dashboard, loans, members, savings, ui, dll.)
+│   └── lib/             # Logika domain, auth, format, buku besar & ekspor Excel (lib/ledger/export/)
+└── tests/               # Unit test (Node test runner via tsx)
 ```
 
-2. Siapkan file environment
+## Menjalankan Secara Lokal
+
+1. **Install dependensi & siapkan environment:**
+   ```bash
+   npm ci
+   cp .env.example .env
+   ```
+   Isi minimal `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, dan `NEXT_PUBLIC_BASE_PATH` (default `/prajamakmur`).
+
+2. **Jalankan PostgreSQL & migrasi:**
+   ```bash
+   docker compose up -d
+   npm run db:generate
+   npm run db:migrate
+   npm run db:seed
+   ```
+
+3. **Jalankan server pengembangan:**
+   ```bash
+   npm run dev
+   ```
+   Buka `http://localhost:3000/prajamakmur`.
+
+## Perintah Penting
 
 ```bash
-copy .env.example .env
+npm run dev           # Mode pengembangan
+npm run lint          # Cek ESLint
+npm run typecheck     # Cek TypeScript
+npm test              # Jalankan seluruh unit test
+npm run build         # Build production (Next.js standalone)
+npm run format:check  # Cek format Prettier
 ```
 
-3. Sesuaikan isi `.env`
+## Deploy Production
 
-Minimal yang harus diisi:
-
-- `DATABASE_URL`
-- `AUTH_SECRET`
-- `AUTH_URL`
-- `NEXT_PUBLIC_APP_NAME`
-- `NEXT_PUBLIC_BASE_PATH`
-
-Untuk Docker dan seed awal, sebaiknya isi juga:
-
-- `POSTGRES_DB`
-- `POSTGRES_USER`
-- `POSTGRES_PASSWORD`
-- `SEED_ADMIN_EMAIL`
-- `SEED_ADMIN_PASSWORD`
-
-4. Jalankan database PostgreSQL
-
-Jika memakai Docker:
+Lihat panduan lengkap pada [docs/panduan-deploy-production.md](docs/panduan-deploy-production.md). Secara ringkas:
 
 ```bash
-docker compose up -d
+./deploy/backup.sh && ./deploy/restore-test.sh
+git pull origin main
+docker compose -f docker-compose.production.yml --env-file .env.production up -d --build
 ```
-
-5. Sinkronkan Prisma dan data awal
-
-```bash
-npm run db:generate
-npm run db:migrate
-npm run db:seed
-```
-
-6. Jalankan aplikasi
-
-```bash
-npm run dev
-```
-
-Lalu buka:
-
-[http://localhost:3000/prajamakmur](http://localhost:3000/prajamakmur)
-
-## Pindah ke PC kantor
-
-Supaya project ini bisa dilanjutkan di PC lain, siapkan tiga hal:
-
-- kode project
-- file `.env`
-- database PostgreSQL
-
-### 1. Kode project
-
-Simpan project ini ke repository Git private, misalnya GitHub atau GitLab.
-
-Di PC kantor nanti cukup:
-
-```bash
-git clone <url-repository>
-cd praja-makmur
-npm install
-```
-
-Catatan:
-
-- Di PC ini, `git` belum tersedia di terminal, jadi instal Git dulu sebelum melakukan `git init`, `git add`, `git commit`, dan `git push`.
-
-### 2. File environment
-
-File `.env` tidak ikut disimpan ke repository karena berisi data sensitif.
-
-Yang perlu dilakukan:
-
-1. Salin `.env` dari PC ini ke tempat aman.
-2. Pindahkan ke PC kantor.
-3. Simpan kembali sebagai `.env` di root project.
-
-Kalau URL lokal di kantor tetap sama, biasanya `AUTH_URL` bisa tetap `http://localhost:3000`.
-
-### 3. Database
-
-Database tidak ikut berpindah hanya dengan memindahkan kode.
-
-Anda punya dua pilihan:
-
-- Pakai satu database bersama di server/cloud.
-- Export database dari PC ini lalu import ke PC kantor.
-
-Jika database sekarang lokal, opsi paling mudah untuk pindah sementara adalah export lalu import.
-
-Contoh alurnya:
-
-1. Backup database dari PC ini.
-2. Pindahkan file backup ke PC kantor.
-3. Buat database tujuan.
-4. Restore backup ke database tersebut.
-5. Sesuaikan `DATABASE_URL` di `.env` PC kantor.
-
-## Login awal
-
-Seed bawaan membaca akun admin dari environment:
-
-- `SEED_ADMIN_EMAIL`
-- `SEED_ADMIN_PASSWORD`
-
-Jika `SEED_ADMIN_PASSWORD` tidak diisi, sistem akan membuat password acak saat seed dijalankan dan menampilkannya di terminal.
-
-## Perintah penting
-
-```bash
-npm run dev
-npm run lint
-npm run db:generate
-npm run db:migrate
-npm run db:seed
-```
-
-## Catatan keamanan
-
-- Jangan commit file `.env`
-- Jangan sebarkan `POSTGRES_PASSWORD` dan `SEED_ADMIN_PASSWORD`
-- Gunakan password database dan password admin awal yang berbeda untuk setiap lingkungan
