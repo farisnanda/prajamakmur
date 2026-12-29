@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import ExcelJS from "exceljs";
+import { MAX_EXPORT_ROWS } from "../src/lib/ledger/export/shared";
 import {
   buildJurnalWorkbook,
   handleJurnalExport,
   rangeFilename,
   resolveRangeParams,
-} from "../src/lib/ledger/exportJurnal";
+} from "../src/lib/ledger/export/jurnal";
 import {
   buildArusKasWorkbook,
   handleArusKasExport,
-} from "../src/lib/ledger/exportArusKas";
+} from "../src/lib/ledger/export/arusKas";
 import { REPORT_ROLES } from "../src/lib/ledger/roles";
 
 const money = (n: number) => ({ toFixed: (dp: number) => n.toFixed(dp) });
@@ -34,7 +35,7 @@ describe("exportJurnal & exportArusKas", () => {
     );
   });
 
-  it("enforces auth, RBAC, and validation on handleJurnalExport", async () => {
+  it("enforces auth, RBAC, validation, and row limit on handleJurnalExport", async () => {
     const baseDeps = {
       getSession: async () => ({ user: { role: "BENDAHARA" } }),
       loadJournals: async () => [],
@@ -61,6 +62,22 @@ describe("exportJurnal & exportArusKas", () => {
       baseDeps,
     );
     assert.equal(r400.status, 400);
+
+    const tooMany = await handleJurnalExport(
+      { q: null, from: null, to: null },
+      {
+        ...baseDeps,
+        loadJournals: async () =>
+          Array.from({ length: MAX_EXPORT_ROWS + 1 }, () => ({
+            transactionDate: new Date("2026-01-01T00:00:00Z"),
+            referenceNo: "JRN",
+            description: "x",
+            sourceType: "SIMPANAN",
+            details: [],
+          })),
+      },
+    );
+    assert.equal(tooMany.status, 400);
   });
 
   it("builds Jurnal Excel workbook with totals and formula-injection protection", async () => {
@@ -128,7 +145,7 @@ describe("exportJurnal & exportArusKas", () => {
     assert.ok(buf.length > 0);
   });
 
-  it("validates and builds Arus Kas Excel workbook with net flow and account summary", async () => {
+  it("enforces auth, RBAC, validation, row limit, and builds Arus Kas Excel workbook", async () => {
     let auditedCount = -1;
     const baseDeps = {
       getSession: async () => ({ user: { role: "AUDITOR" } }),
@@ -164,11 +181,42 @@ describe("exportJurnal & exportArusKas", () => {
       roles: REPORT_ROLES,
     };
 
+    const r401 = await handleArusKasExport(
+      { q: null, from: null, to: null, accountId: null, type: null },
+      { ...baseDeps, getSession: async () => null },
+    );
+    assert.equal(r401.status, 401);
+
+    const r403 = await handleArusKasExport(
+      { q: null, from: null, to: null, accountId: null, type: null },
+      { ...baseDeps, getSession: async () => ({ user: { role: "ANGGOTA" } }) },
+    );
+    assert.equal(r403.status, 403);
+
     const badType = await handleArusKasExport(
       { q: null, from: null, to: null, accountId: null, type: "INVALID" },
       baseDeps,
     );
     assert.equal(badType.status, 400);
+
+    const tooMany = await handleArusKasExport(
+      { q: null, from: null, to: null, accountId: null, type: null },
+      {
+        ...baseDeps,
+        loadData: async () => ({
+          accounts: [],
+          txs: Array.from({ length: MAX_EXPORT_ROWS + 1 }, () => ({
+            transactionDate: new Date("2026-02-01T00:00:00Z"),
+            reference: "KAS",
+            accountName: "Kas Tunai",
+            type: "INFLOW" as const,
+            description: "x",
+            amount: money(1000),
+          })),
+        }),
+      },
+    );
+    assert.equal(tooMany.status, 400);
 
     const res = await handleArusKasExport(
       {

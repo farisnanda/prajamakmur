@@ -1,13 +1,12 @@
 import type { NextRequest } from "next/server";
 import { audit } from "@/lib/audit";
 import { getCurrentSession } from "@/lib/auth";
+import { KOPERASI_NAME } from "@/lib/ledger/export/shared";
 import { REPORT_ROLES } from "@/lib/ledger/roles";
 import { logError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { handleTagihanExport } from "@/lib/tagihan/export";
 import { loadTagihan } from "@/lib/tagihan/load";
-
-const KOPERASI_NAME = "Koperasi Praja Makmur";
 
 export async function GET(request: NextRequest) {
   return handleTagihanExport(request.nextUrl.searchParams.get("periode"), {

@@ -1,17 +1,16 @@
 import type { NextRequest } from "next/server";
 import { audit } from "@/lib/audit";
 import { getCurrentSession } from "@/lib/auth";
+import { KOPERASI_NAME, MAX_EXPORT_ROWS } from "@/lib/ledger/export/shared";
 import {
   formatPeriodLabel,
   handleJurnalExport,
   type JurnalExportFilter,
-} from "@/lib/ledger/exportJurnal";
+} from "@/lib/ledger/export/jurnal";
 import { jakartaDayEnd, jakartaDayStart, todayJakarta } from "@/lib/ledger/period";
 import { REPORT_ROLES } from "@/lib/ledger/roles";
 import { logError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
-
-const KOPERASI_NAME = "Koperasi Praja Makmur";
 
 async function loadJournalsForExport(filter: JurnalExportFilter) {
   const transactionDate =
@@ -33,6 +32,7 @@ async function loadJournalsForExport(filter: JurnalExportFilter) {
         : undefined,
     },
     orderBy: [{ transactionDate: "desc" }, { createdAt: "desc" }],
+    take: MAX_EXPORT_ROWS + 1,
     include: {
       details: {
         include: { account: { select: { name: true } } },

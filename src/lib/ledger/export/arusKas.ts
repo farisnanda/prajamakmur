@@ -1,16 +1,26 @@
 import ExcelJS from "exceljs";
-import { toExcelNumber, XLSX_MIME } from "./exportNeraca";
+import {
+  addBanner,
+  dayFmt,
+  failExport as fail,
+  GREY,
+  MAX_EXPORT_ROWS,
+  type Money,
+  NO_STORE,
+  setText,
+  THIN,
+  toExcelNumber,
+  XLSX_MIME,
+} from "./shared";
 import {
   formatPeriodLabel,
   rangeFilename,
   resolveRangeParams,
-} from "./exportJurnal";
+} from "./jurnal";
 
 /*
  * Riwayat Arus Kas Tercatat -> .xlsx (single sheet). Static numbers only (no formulas). Pure: no DB, no session.
  */
-
-type Money = { toFixed(dp: number): string };
 
 export type CashFlowType = "INFLOW" | "OUTFLOW";
 
@@ -41,21 +51,6 @@ export type ArusKasExportFilter = {
   accountId?: string;
   type?: CashFlowType;
 };
-
-const dayFmt = new Intl.DateTimeFormat("id-ID", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Jakarta",
-});
-
-function setText(cell: ExcelJS.Cell, value: string) {
-  cell.value = value;
-  cell.numFmt = "@";
-}
-
-const GREY = "FFE2E8F0";
-const THIN = { style: "thin" as const };
 
 export async function buildArusKasWorkbook(
   data: ArusKasExportData,
@@ -104,22 +99,8 @@ export async function buildArusKasWorkbook(
     { width: 18 }, // G Kas Keluar
   ];
 
-  let r = 1;
-  const banner = (
-    text: string,
-    opts: { size?: number; bold?: boolean; db?: boolean } = {},
-  ) => {
-    ws.mergeCells(r, 1, r, 7);
-    const c = ws.getCell(r, 1);
-    if (opts.db) setText(c, text);
-    else c.value = text;
-    c.font = { bold: opts.bold ?? false, size: opts.size ?? 11 };
-    c.alignment = { horizontal: "center", vertical: "middle" };
-    r += 1;
-  };
-
-  banner("RIWAYAT ARUS KAS TERCATAT", { size: 14, bold: true });
-  banner(meta.koperasi, { bold: true, db: true });
+  addBanner(ws, 1, 7, "RIWAYAT ARUS KAS TERCATAT", { size: 14, bold: true });
+  addBanner(ws, 2, 7, meta.koperasi, { bold: true, db: true });
 
   const filterParts = [formatPeriodLabel(meta.filter.from, meta.filter.to)];
   if (meta.filter.accountId) {
@@ -132,10 +113,9 @@ export async function buildArusKasWorkbook(
     );
   }
   if (meta.filter.q) filterParts.push(`Pencarian: "${meta.filter.q}"`);
-  banner(filterParts.join(" | "), { db: true });
-  r += 1;
+  addBanner(ws, 3, 7, filterParts.join(" | "), { db: true });
 
-  const headerRow = r;
+  const headerRow = 5;
   const headers = [
     "Tanggal",
     "Referensi",
@@ -157,7 +137,7 @@ export async function buildArusKasWorkbook(
     cell.border = { top: THIN, bottom: THIN };
   });
   ws.views = [{ state: "frozen", ySplit: headerRow }];
-  r += 1;
+  let r = headerRow + 1;
 
   if (data.txs.length === 0) {
     ws.mergeCells(r, 1, r, 7);
@@ -279,10 +259,6 @@ export type ArusKasExportDeps = {
   onError?: (error: unknown, filter: ArusKasExportFilter) => void;
 };
 
-const NO_STORE = { "Cache-Control": "no-store" };
-const fail = (status: number, error: string) =>
-  Response.json({ error }, { status, headers: NO_STORE });
-
 /** Request decision for GET /akuntansi/arus-kas/export (all I/O injected so it is unit-testable). */
 export async function handleArusKasExport(
   params: {
@@ -323,6 +299,12 @@ export async function handleArusKasExport(
   let file: Buffer;
   try {
     data = await deps.loadData(filter);
+    if (data.txs.length > MAX_EXPORT_ROWS) {
+      return fail(
+        400,
+        `Data terlalu banyak (maksimal ${MAX_EXPORT_ROWS.toLocaleString("id-ID")} transaksi). Persempit rentang tanggal terlebih dahulu.`,
+      );
+    }
     file = await buildArusKasWorkbook(data, { koperasi: deps.koperasi, filter });
   } catch (error) {
     deps.onError?.(error, filter);

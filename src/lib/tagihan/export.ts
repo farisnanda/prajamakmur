@@ -1,5 +1,5 @@
 import { todayJakarta } from "@/lib/ledger/period";
-import { XLSX_MIME } from "@/lib/ledger/exportNeraca";
+import { XLSX_MIME } from "@/lib/ledger/export/shared";
 import { parsePeriod, type TagihanRow } from "./compute";
 import { buildTagihanWorkbook, tagihanFilename } from "./workbook";
 

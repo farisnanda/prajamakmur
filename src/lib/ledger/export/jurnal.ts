@@ -1,12 +1,22 @@
 import ExcelJS from "exceljs";
-import { toExcelNumber, XLSX_MIME } from "./exportNeraca";
-import { formatReportDate, parseReportDate } from "./period";
+import {
+  addBanner,
+  dayFmt,
+  failExport as fail,
+  GREY,
+  MAX_EXPORT_ROWS,
+  type Money,
+  NO_STORE,
+  setText,
+  THIN,
+  toExcelNumber,
+  XLSX_MIME,
+} from "./shared";
+import { formatReportDate, parseReportDate } from "../period";
 
 /*
  * Jurnal Umum -> .xlsx (single sheet). Static numbers only (no formulas). Pure: no DB, no session.
  */
-
-type Money = { toFixed(dp: number): string };
 
 export type JurnalExportDetail = {
   accountCode: string;
@@ -28,18 +38,6 @@ export type JurnalExportFilter = {
   from?: string;
   to?: string;
 };
-
-const dayFmt = new Intl.DateTimeFormat("id-ID", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Jakarta",
-});
-
-function setText(cell: ExcelJS.Cell, value: string) {
-  cell.value = value;
-  cell.numFmt = "@";
-}
 
 export function resolveRangeParams(
   rawFrom: string | null,
@@ -75,14 +73,12 @@ export function rangeFilename(
 }
 
 export function formatPeriodLabel(from?: string, to?: string): string {
-  if (from && to) return `Periode ${formatReportDate(from)} s.d. ${formatReportDate(to)}`;
+  if (from && to)
+    return `Periode ${formatReportDate(from)} s.d. ${formatReportDate(to)}`;
   if (from) return `Mulai ${formatReportDate(from)}`;
   if (to) return `Sampai ${formatReportDate(to)}`;
   return "Semua Periode";
 }
-
-const GREY = "FFE2E8F0";
-const THIN = { style: "thin" as const };
 
 export async function buildJurnalWorkbook(
   journals: JurnalExportRow[],
@@ -130,29 +126,14 @@ export async function buildJurnalWorkbook(
     { width: 18 }, // H Sumber
   ];
 
-  let r = 1;
-  const banner = (
-    text: string,
-    opts: { size?: number; bold?: boolean; db?: boolean } = {},
-  ) => {
-    ws.mergeCells(r, 1, r, 8);
-    const c = ws.getCell(r, 1);
-    if (opts.db) setText(c, text);
-    else c.value = text;
-    c.font = { bold: opts.bold ?? false, size: opts.size ?? 11 };
-    c.alignment = { horizontal: "center", vertical: "middle" };
-    r += 1;
-  };
-
-  banner("JURNAL UMUM", { size: 14, bold: true });
-  banner(meta.koperasi, { bold: true, db: true });
+  addBanner(ws, 1, 8, "JURNAL UMUM", { size: 14, bold: true });
+  addBanner(ws, 2, 8, meta.koperasi, { bold: true, db: true });
 
   const filterParts = [formatPeriodLabel(meta.filter.from, meta.filter.to)];
   if (meta.filter.q) filterParts.push(`Pencarian: "${meta.filter.q}"`);
-  banner(filterParts.join(" | "), { db: true });
-  r += 1;
+  addBanner(ws, 3, 8, filterParts.join(" | "), { db: true });
 
-  const headerRow = r;
+  const headerRow = 5;
   const headers = [
     "Tanggal",
     "Referensi",
@@ -175,7 +156,7 @@ export async function buildJurnalWorkbook(
     cell.border = { top: THIN, bottom: THIN };
   });
   ws.views = [{ state: "frozen", ySplit: headerRow }];
-  r += 1;
+  let r = headerRow + 1;
 
   if (journals.length === 0) {
     ws.mergeCells(r, 1, r, 8);
@@ -217,8 +198,7 @@ export async function buildJurnalWorkbook(
   }
 
   ws.mergeCells(r, 1, r, 5);
-  const lbl = ws.getCell(r, 1);
-  lbl.value = `TOTAL (${journals.length} jurnal, ${detailCount} baris)`;
+  ws.getCell(r, 1).value = `TOTAL (${journals.length} jurnal, ${detailCount} baris)`;
   const cTotDebit = ws.getCell(r, 6);
   cTotDebit.value = Number(totalDebit.toFixed(2));
   cTotDebit.numFmt = numFmt;
@@ -253,10 +233,6 @@ export type JurnalExportDeps = {
   onError?: (error: unknown, filter: JurnalExportFilter) => void;
 };
 
-const NO_STORE = { "Cache-Control": "no-store" };
-const fail = (status: number, error: string) =>
-  Response.json({ error }, { status, headers: NO_STORE });
-
 /** Request decision for GET /akuntansi/jurnal/export (all I/O injected so it is unit-testable). */
 export async function handleJurnalExport(
   params: { q: string | null; from: string | null; to: string | null },
@@ -277,6 +253,12 @@ export async function handleJurnalExport(
   let file: Buffer;
   try {
     rows = await deps.loadJournals(filter);
+    if (rows.length > MAX_EXPORT_ROWS) {
+      return fail(
+        400,
+        `Data terlalu banyak (maksimal ${MAX_EXPORT_ROWS.toLocaleString("id-ID")} jurnal). Persempit rentang tanggal terlebih dahulu.`,
+      );
+    }
     file = await buildJurnalWorkbook(rows, { koperasi: deps.koperasi, filter });
   } catch (error) {
     deps.onError?.(error, filter);

@@ -1,15 +1,13 @@
 import type { NextRequest } from "next/server";
 import { audit } from "@/lib/audit";
 import { getCurrentSession } from "@/lib/auth";
-import { handleNeracaExport } from "@/lib/ledger/exportNeraca";
+import { KOPERASI_NAME } from "@/lib/ledger/export/shared";
+import { handleNeracaExport } from "@/lib/ledger/export/neraca";
 import { jakartaDayEnd, todayJakarta } from "@/lib/ledger/period";
-import { loadBalanceSheet } from "@/lib/ledger/reports";
 import { REPORT_ROLES } from "@/lib/ledger/roles";
+import { loadBalanceSheet } from "@/lib/ledger/reports";
 import { logError } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
-
-// The app has no per-tenant name setting; the UI uses this fixed name.
-const KOPERASI_NAME = "Koperasi Praja Makmur";
 
 export async function GET(request: NextRequest) {
   return handleNeracaExport(request.nextUrl.searchParams.get("tanggal"), {

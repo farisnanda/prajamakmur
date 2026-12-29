@@ -52,6 +52,14 @@ export function DownloadExcelButton({
         const body = await response.json().catch(() => null);
         throw new Error(body?.error ?? "Gagal membuat file.");
       }
+      if (
+        response.redirected ||
+        !response.headers.get("content-type")?.includes("spreadsheetml")
+      ) {
+        throw new Error(
+          "Sesi berakhir. Muat ulang halaman lalu masuk kembali.",
+        );
+      }
       const name =
         /filename="([^"]+)"/.exec(
           response.headers.get("content-disposition") ?? "",

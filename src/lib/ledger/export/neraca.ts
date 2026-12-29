@@ -1,32 +1,18 @@
 import ExcelJS from "exceljs";
-import { type BalanceSheet, groupLines, type Line, MSG_OPENING_MISSING, MSG_OPENING_STALE, openingWarnings, SHU_ACCOUNT } from "./reports";
-import { formatReportDate, parseReportDate } from "./period";
+import {
+  addBanner,
+  failExport as fail,
+  GREY,
+  NO_STORE,
+  setText,
+  THIN,
+  toExcelNumber,
+  XLSX_MIME,
+} from "./shared";
+import { type BalanceSheet, groupLines, type Line, MSG_OPENING_MISSING, MSG_OPENING_STALE, openingWarnings, SHU_ACCOUNT } from "../reports";
+import { formatReportDate, parseReportDate } from "../period";
 
-/*
- * Neraca -> .xlsx (single sheet). Static numbers only (no formulas). Pure: no DB, no session.
- * Money: Prisma.Decimal -> JS number via Number(d.toFixed(2)). Decimal(18,2) can exceed 2^53, so we refuse
- * anything >= 1e13 (a koperasi cannot hold 10 trillion rupiah; below that, a double holds cents exactly enough
- * that the rounded 2-dp value equals the Decimal) rather than silently losing precision.
- */
-
-type Money = { toFixed(dp: number): string };
-
-const MAX_ABS = 1e13;
-export function toExcelNumber(d: Money): number {
-  const n = Number(d.toFixed(2));
-  if (!Number.isFinite(n) || Math.abs(n) >= MAX_ABS) throw new Error("Nominal di luar jangkauan ekspor Excel.");
-  return n;
-}
-
-/**
- * Formula-injection guard for DB-sourced text (account code/name, koperasi): the original text is kept
- * unchanged, written as a string-typed cell (never a formula) with the Text number format "@", so Excel
- * will not evaluate or re-interpret it even if the user edits the cell.
- */
-function setText(cell: ExcelJS.Cell, value: string) {
-  cell.value = value;
-  cell.numFmt = "@";
-}
+export { toExcelNumber, XLSX_MIME };
 
 /** Fixed, server-built filename: never derived from free text (tanggal must already be a validated date). */
 export function neracaFilename(tanggal: string): string {
@@ -51,8 +37,6 @@ export const NOTE_SHU = "SHU Neraca dihitung dari jurnal dan mencakup kas manual
 
 const RED = "FFC00000";
 const ORANGE = "FFFFC000";
-const GREY = "FFE2E8F0";
-const THIN = { style: "thin" as const };
 
 export async function buildNeracaWorkbook(sheet: BalanceSheet, meta: { koperasi: string; tanggal: string }): Promise<Buffer> {
   const all = [...sheet.aset, ...sheet.kewajiban, ...sheet.ekuitas];
@@ -76,20 +60,10 @@ export async function buildNeracaWorkbook(sheet: BalanceSheet, meta: { koperasi:
     { width: 20 }, // G jumlah
   ];
 
-  let r = 1;
-  const banner = (text: string, opts: { size?: number; bold?: boolean; db?: boolean } = {}) => {
-    ws.mergeCells(r, 1, r, 7);
-    const c = ws.getCell(r, 1);
-    if (opts.db) setText(c, text);
-    else c.value = text;
-    c.font = { bold: opts.bold ?? false, size: opts.size ?? 11 };
-    c.alignment = { horizontal: "center", vertical: "middle" };
-    r += 1;
-  };
-  banner(NERACA_TITLE, { size: 14, bold: true });
-  banner(meta.koperasi, { bold: true, db: true });
-  banner(`Per ${formatReportDate(meta.tanggal)}`);
-  r += 1;
+  addBanner(ws, 1, 7, NERACA_TITLE, { size: 14, bold: true });
+  addBanner(ws, 2, 7, meta.koperasi, { bold: true, db: true });
+  addBanner(ws, 3, 7, `Per ${formatReportDate(meta.tanggal)}`);
+  let r = 5;
 
   const warn = (text: string, fill: string, fontColor: string, value?: number) => {
     ws.mergeCells(r, 1, r, value === undefined ? 7 : 6);
@@ -213,8 +187,6 @@ export async function buildNeracaWorkbook(sheet: BalanceSheet, meta: { koperasi:
   return Buffer.from(await wb.xlsx.writeBuffer());
 }
 
-export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-
 export type ExportDeps = {
   getSession: () => Promise<{ user: { role: string } } | null>;
   loadSheet: (tanggal: string) => Promise<BalanceSheet>;
@@ -224,9 +196,6 @@ export type ExportDeps = {
   roles: readonly string[];
   onError?: (error: unknown, tanggal: string) => void;
 };
-
-const NO_STORE = { "Cache-Control": "no-store" };
-const fail = (status: number, error: string) => Response.json({ error }, { status, headers: NO_STORE });
 
 /** Request decision for GET /akuntansi/neraca/export (all I/O injected so it is unit-testable). */
 export async function handleNeracaExport(rawTanggal: string | null, deps: ExportDeps): Promise<Response> {
